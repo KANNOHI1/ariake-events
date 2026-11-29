@@ -1,59 +1,167 @@
+# イベント情報の取得 → コミット → 配置。
+#
+# 取得と配置を1つのワークフローで行う。GitHub Actions が行った push は別のワークフローを
+# 起動しないため、「push されたら配置」という分け方では配置が走らない。
 name: Scrape Events
 
 on:
   schedule:
-    # 毎日午前9時（JST）= UTC 0:00 に実行
-    - cron: '0 0 * * *'
-  workflow_dispatch: # 手動実行も可能
+    # 1日2回（日本時間 06:07 と 14:07）。毎時0分は GitHub 側が混むので避ける。
+    - cron: '7 21 * * *'
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+    inputs:
+      accept_drop:
+        description: イベント件数の急減を正しい変化として受け入れる
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   scrape:
+    name: 取得してコミット
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: scrape-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      exit_code: ${{ steps.scrape.outputs.exit_code }}
+      report: ${{ steps.scrape.outputs.report }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter scraper test
-
-      - name: Install Playwright browsers
-        run: pnpm --filter scraper exec playwright install --with-deps chromium
-
-      - name: Run scraper
-        run: pnpm --filter scraper start
-
-      - name: Check for changes
-        id: check_changes
+      - name: Scrape
+        id: scrape
+        env:
+          SCRAPE_ACCEPT_DROP: ${{ inputs.accept_drop && '1' || '0' }}
+          SCRAPE_REPORT_PATH: ${{ runner.temp }}/scrape-report.md
         run: |
-          changes=$(git status --porcelain packages/web/public/events.json packages/web/public/history/ 2>/dev/null)
-          if [ -z "$changes" ]; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
+          # 終了コード: 0 = 全施設正常 / 2 = 更新はしたが失敗・警告あり / それ以外 = 更新できず
+          set +e
+          pnpm --filter scraper start
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$SCRAPE_REPORT_PATH" ]; then
+            {
+              echo "report<<SCRAPE_REPORT_EOF"
+              cat "$SCRAPE_REPORT_PATH"
+              echo
+              echo "SCRAPE_REPORT_EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+            exit "$code"
           fi
 
-      - name: Commit and push changes
-        if: steps.check_changes.outputs.changed == 'true'
+      - name: Commit and push
         run: |
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@github.com"
-          git add packages/web/public/events.json packages/web/public/history/
-          git commit -m "chore: update events.json and congestion history [skip ci]"
-          git push
-          # Cloudflare Pages がこの push を検知して自動ビルド・デプロイする
+          # v1 からの移行: 旧形式のデータファイルが残っていれば消す（初回の実行だけ意味を持つ）
+          git rm -q --ignore-unmatch packages/web/public/events.json packages/web/public/history/congestion-scores.json
+          git add packages/web/public/data/events.json
+          if git diff --cached --quiet; then
+            echo "データに変更はありません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): update events.json [skip ci]"
+          # 取得中にブランチが進んでいても、取り込んでから push する
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  deploy:
+    name: 配置
+    needs: scrape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 本番への配置は1つずつ。コード変更側の配置（ci.yml）とも同じ列に並ぶ。
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'production-deploy' || format('preview-deploy-{0}', github.ref_name) }}
+      cancel-in-progress: false
+    steps:
+      # 直前のジョブが push したデータを含む、ブランチの最新を取る
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/deploy-pages
+        with:
+          # main なら本番、それ以外のブランチで手動実行した場合はプレビュー
+          branch: ${{ github.ref_name }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  report:
+    name: 取得状況の通知
+    needs: [scrape, deploy]
+    if: always() && needs.scrape.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      # 取得の失敗・警告は Issue にして残す（復旧したら自動で閉じる）
+      - name: Open or close the alert issue
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        env:
+          SCRAPE_EXIT_CODE: ${{ needs.scrape.outputs.exit_code }}
+          SCRAPE_REPORT: ${{ needs.scrape.outputs.report }}
+        with:
+          script: |
+            const LABEL = 'scrape-alert'
+            const degraded = process.env.SCRAPE_EXIT_CODE !== '0'
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL })
+
+            if (degraded) {
+              const body = [
+                'イベント情報の自動取得で、失敗または確認が必要な項目が出ています。',
+                '取得できなかった施設は前回のデータを表示し続けています（サイト上にもその旨が出ます）。',
+                '',
+                process.env.SCRAPE_REPORT || '（レポートを取得できませんでした）',
+                '',
+                `実行ログ: ${runUrl}`,
+                '',
+                '対応手順は `docs/OPERATIONS.md` を参照。復旧すると、この Issue は自動で閉じられます。',
+              ].join('\n')
+              if (open.length > 0) {
+                // 実行のたびにコメントを増やさず、本文を最新の状況に書き換える
+                await github.rest.issues.update({ ...context.repo, issue_number: open[0].number, body })
+              } else {
+                await github.rest.issues.create({
+                  ...context.repo,
+                  title: '🚨 イベント情報の自動取得に問題があります',
+                  body,
+                  labels: [LABEL],
+                })
+              }
+            } else {
+              for (const issue of open) {
+                await github.rest.issues.createComment({
+                  ...context.repo,
+                  issue_number: issue.number,
+                  body: `全施設の取得が正常に戻りました。\n\n実行ログ: ${runUrl}`,
+                })
+                await github.rest.issues.update({
+                  ...context.repo,
+                  issue_number: issue.number,
+                  state: 'closed',
+                  state_reason: 'completed',
+                })
+              }
+            }
+
+      # 配置まで終えたうえで、問題があったことを実行結果（赤）として残す
+      - name: Fail when degraded
+        if: needs.scrape.outputs.exit_code != '0'
+        run: |
+          echo "::error::取得に失敗した施設、または確認が必要な項目があります（取得ジョブのサマリーを参照）"
+          exit 1

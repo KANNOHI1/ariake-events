@@ -10,15 +10,21 @@ const config: Config = {
           100: '#ffd6de',
           400: '#ff6b83',
           500: '#ff385c',
-          700: '#e00b41',
+          // 白地の上の文字に使う濃い赤（コントラスト比 4.5 以上）
+          700: '#d70a3f',
         },
         'near-black': '#222222',
       },
       fontFamily: {
+        // 端末に入っているフォントだけを使う（外部フォントの読み込み待ちを作らない）
         sans: [
-          'Nunito',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"Hiragino Sans"',
+          '"Hiragino Kaku Gothic ProN"',
           '"Noto Sans JP"',
-          'Hiragino Sans',
+          '"Yu Gothic UI"',
+          'Meiryo',
           'sans-serif',
         ],
       },
@@ -26,11 +32,8 @@ const config: Config = {
         '2xl': '20px',
       },
       boxShadow: {
-        'airbnb-card':
-          'rgba(0,0,0,0.02) 0px 0px 0px 1px, rgba(0,0,0,0.04) 0px 2px 6px, rgba(0,0,0,0.1) 0px 4px 8px',
-        'airbnb-card-hover':
-          'rgba(0,0,0,0.04) 0px 0px 0px 1px, rgba(0,0,0,0.08) 0px 4px 12px, rgba(0,0,0,0.14) 0px 8px 20px',
-        'airbnb-popover': 'rgba(0,0,0,0.08) 0px 4px 12px',
+        card: 'rgba(0,0,0,0.02) 0px 0px 0px 1px, rgba(0,0,0,0.04) 0px 2px 6px, rgba(0,0,0,0.1) 0px 4px 8px',
+        'card-hover': 'rgba(0,0,0,0.04) 0px 0px 0px 1px, rgba(0,0,0,0.08) 0px 4px 12px, rgba(0,0,0,0.14) 0px 8px 20px',
       },
     },
   },

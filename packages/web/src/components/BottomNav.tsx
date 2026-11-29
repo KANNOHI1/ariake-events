@@ -1,35 +1,40 @@
-import type { ViewType } from './ViewTabs'
+import type { ComponentType } from 'react'
+import type { ViewId } from '../lib/urlState'
+import { BusIcon, CalendarDayIcon, CalendarGridIcon, CalendarListIcon } from './icons'
 
 interface Props {
-  activeView: ViewType
-  onChangeView: (view: ViewType) => void
+  view: ViewId
+  onChange: (view: ViewId) => void
 }
 
-const NAV_ITEMS: { id: ViewType; label: string; icon: string }[] = [
-  { id: 'today', label: '日', icon: 'calendar_today' },
-  { id: 'month', label: '月', icon: 'calendar_month' },
-  { id: 'calendar', label: 'カレンダー', icon: 'event_note' },
-  { id: 'transport', label: '交通', icon: 'directions_bus' },
+const ITEMS: Array<{ id: ViewId; label: string; Icon: ComponentType<{ size?: number }> }> = [
+  { id: 'day', label: '日', Icon: CalendarDayIcon },
+  { id: 'month', label: '月', Icon: CalendarListIcon },
+  { id: 'calendar', label: 'カレンダー', Icon: CalendarGridIcon },
+  { id: 'transport', label: '交通', Icon: BusIcon },
 ]
 
-export default function BottomNav({ activeView, onChangeView }: Props) {
+export default function BottomNav({ view, onChange }: Props) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-100">
-      <div className="flex justify-around items-center px-2 py-2 max-w-6xl mx-auto">
-        {NAV_ITEMS.map((item) => {
-          const active = activeView === item.id
+    <nav
+      aria-label="表示の切り替え"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="mx-auto flex max-w-5xl justify-around px-2">
+        {ITEMS.map(({ id, label, Icon }) => {
+          const active = view === id
           return (
             <button
-              key={item.id}
-              onClick={() => onChangeView(item.id)}
-              className={`flex flex-col items-center gap-0.5 cursor-pointer transition-colors ${
-                active ? 'text-primary-500' : 'text-slate-400 hover:text-slate-600'
+              key={id}
+              type="button"
+              onClick={() => onChange(id)}
+              aria-current={active ? 'page' : undefined}
+              className={`flex min-w-[4rem] flex-col items-center gap-0.5 py-2 transition-colors ${
+                active ? 'text-primary-700' : 'text-slate-500 hover:text-slate-700'
               }`}
-              aria-selected={active}
-              role="tab"
             >
-              <span className="material-symbols-outlined" style={{ fontSize: '24px' }}>{item.icon}</span>
-              <span className={`text-[10px] ${active ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
+              <Icon size={24} />
+              <span className={`text-[11px] ${active ? 'font-bold' : 'font-medium'}`}>{label}</span>
             </button>
           )
         })}

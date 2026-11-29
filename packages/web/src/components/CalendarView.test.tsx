@@ -1,171 +1,151 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { TODAY, makeDataset } from '../test/fixtures'
+import { NO_FILTERS, type Filters } from '../lib/urlState'
 import CalendarView from './CalendarView'
-import type { EventItem } from '../types'
 
-// Mock getTodayString for stable test date
-vi.mock('../lib/dateUtils', () => ({
-  getTodayString: () => '2026-03-18',
-  toDateStr: (d: Date) => {
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    const day = String(d.getDate()).padStart(2, '0')
-    return `${y}-${m}-${day}`
-  },
-}))
+const setup = (filters: Filters = NO_FILTERS) => {
+  const onOpenDate = vi.fn()
+  const { container } = render(
+    <CalendarView dataset={makeDataset()} today={TODAY} filters={filters} layout="list" onOpenDate={onOpenDate} onResetFilters={vi.fn()} />
+  )
+  const cell = (date: string) => container.querySelector(`button[data-date="${date}"]`) as HTMLButtonElement
+  return { container, cell, onOpenDate }
+}
 
-const makeEvent = (overrides: Partial<EventItem>): EventItem => ({
-  id: 'e1',
-  eventName: 'Test',
-  facility: '有明ガーデン',
-  category: 'music',
-  startDate: '2026-03-18',
-  endDate: '2026-03-18',
-  sourceURL: 'https://example.com',
-  lastUpdated: '2026-03-18',
-  ...overrides,
+/** PC 幅として振る舞わせる（jsdom には matchMedia が無い） */
+const mockDesktop = () => {
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+  )
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
 })
 
-describe('CalendarView', () => {
-  it('uses full-width layout without max width centering', () => {
-    const { container } = render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    const innerPad = container.querySelector('.p-4')
-
-    expect(innerPad).not.toBeNull()
-    expect(container.firstChild).not.toHaveClass('max-w-2xl')
-    expect(container.firstChild).not.toHaveClass('mx-auto')
+describe('CalendarView: 月のマス目', () => {
+  it('その月の全日を、月曜始まりで並べる', () => {
+    const { container } = setup()
+    expect(screen.getByRole('heading', { level: 2, name: '2026年11月' })).toBeInTheDocument()
+    const cells = container.querySelectorAll('button[data-date]')
+    expect(cells).toHaveLength(30)
+    // 2026-11-01 は日曜 → 月曜始まりでは6マス空ける
+    const grid = cells[0]?.parentElement as HTMLElement
+    expect(grid.children).toHaveLength(6 + 30)
+    expect(grid.children[6]).toBe(cells[0])
   })
 
-  it('renders the desktop side panel container', () => {
-    const { container } = render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    const sidePanel = container.querySelector('.hidden.lg\\:flex')
-
-    expect(sidePanel).not.toBeNull()
+  it('各日に混雑度と件数を持たせ、読み上げ用のラベルを付ける', () => {
+    const { cell } = setup()
+    expect(cell('2026-11-29')).toHaveAttribute('data-level', '3')
+    expect(cell('2026-11-29')).toHaveAccessibleName('11月29日(日)、今日、混雑予想 非常に混雑、イベント4件')
+    expect(cell('2026-11-30')).toHaveAccessibleName('11月30日(月)、混雑予想 やや混雑、イベント1件')
+    expect(cell('2026-11-23')).toHaveAccessibleName('11月23日(月)、勤労感謝の日、混雑予想 空いている、イベントなし')
   })
 
-  it('shows placeholder text in the desktop side panel when no date is selected', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-
-    expect(screen.getByText('日付を選択するとイベントが表示されます')).toBeInTheDocument()
+  it('件数は絞り込みを反映し、混雑度はエリア全体の値のままにする', () => {
+    const { cell } = setup({ facility: 'tokyo-garden-theater', category: null })
+    expect(cell('2026-11-29')).toHaveAccessibleName('11月29日(日)、今日、混雑予想 非常に混雑、イベント1件')
   })
 
-  it('renders the correct month heading', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    expect(screen.getByText('2026年3月')).toBeInTheDocument()
+  it('前後の月に移動できる', () => {
+    const { container } = setup()
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    expect(screen.getByRole('heading', { level: 2, name: '2026年12月' })).toBeInTheDocument()
+    expect(container.querySelectorAll('button[data-date]')).toHaveLength(31)
+    expect(container.querySelector('button[data-date="2026-12-03"]')).toHaveAttribute('data-level', '1')
+
+    fireEvent.click(screen.getByRole('button', { name: '前の月' }))
+    fireEvent.click(screen.getByRole('button', { name: '前の月' }))
+    expect(screen.getByRole('heading', { level: 2, name: '2026年10月' })).toBeInTheDocument()
+  })
+})
+
+describe('CalendarView: スマホ（日付を押すとシートが開く）', () => {
+  it('最初は何も開いていない', () => {
+    setup()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('renders 7 weekday headers', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    const days = ['日', '月', '火', '水', '木', '金', '土']
-    days.forEach(d => expect(screen.getByText(d)).toBeInTheDocument())
+  it('日付を押すと、その日の混雑予想とイベントをシートに出す', () => {
+    const { cell } = setup()
+    fireEvent.click(cell('2026-11-30'))
+
+    const dialog = screen.getByRole('dialog', { name: '11月30日(月)' })
+    expect(within(dialog).getByText('やや混雑')).toBeInTheDocument()
+    expect(within(dialog).getByText('Endless SHOCK Memories -CONTINUE-')).toBeInTheDocument()
+    expect(within(dialog).getByText('開演 13:00')).toBeInTheDocument()
   })
 
-  it('marks today cell with data-today attribute', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    const todayCell = document.querySelector('[data-today]')
-    expect(todayCell).not.toBeNull()
+  it('イベントの無い日も開ける', () => {
+    const { cell } = setup()
+    fireEvent.click(cell('2026-11-10'))
+    const dialog = screen.getByRole('dialog', { name: '11月10日(火)' })
+    expect(within(dialog).getByText('この日のイベントはありません')).toBeInTheDocument()
+    expect(within(dialog).getByText('空いている')).toBeInTheDocument()
   })
 
-  it('navigates to previous month on prev button click', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    fireEvent.click(screen.getByLabelText('前の月'))
-    expect(screen.getByText('2026年2月')).toBeInTheDocument()
+  it('閉じるボタン・背景・Esc で閉じる', () => {
+    const { cell } = setup()
+
+    fireEvent.click(cell('2026-11-30'))
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(cell('2026-11-30'))
+    fireEvent.click(screen.getByTestId('sheet-backdrop'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    fireEvent.click(cell('2026-11-30'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('navigates to next month on next button click', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    fireEvent.click(screen.getByLabelText('次の月'))
-    expect(screen.getByText('2026年4月')).toBeInTheDocument()
+  it('シートを開いている間は背面をスクロールさせず、閉じたら戻す', () => {
+    const { cell } = setup()
+    fireEvent.click(cell('2026-11-30'))
+    expect(document.body.style.overflow).toBe('hidden')
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(document.body.style.overflow).toBe('')
   })
 
-  it('renders event category dots for events on a date', () => {
-    const events = [
-      makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', category: 'music' }),
-    ]
-    render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    // Music dot has title="music"
-    const dot = document.querySelector('[title="music"]')
-    expect(dot).not.toBeNull()
+  it('「この日を日ビューで開く」で日ビューに移る', () => {
+    const { cell, onOpenDate } = setup()
+    fireEvent.click(cell('2026-11-30'))
+    fireEvent.click(screen.getByRole('button', { name: 'この日を日ビューで開く' }))
+    expect(onOpenDate).toHaveBeenCalledWith('2026-11-30')
+  })
+})
+
+describe('CalendarView: PC（横のパネルに出す）', () => {
+  it('今月を開いたら、今日のイベントを最初から出す', () => {
+    mockDesktop()
+    setup()
+    const panel = screen.getByRole('complementary', { name: '選択した日のイベント' })
+    expect(within(panel).getByRole('heading', { level: 3, name: '11月29日(日)' })).toBeInTheDocument()
+    expect(within(panel).getByText('COMIC CITY 東京153')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('shows empty state and reset button when no events', () => {
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    expect(screen.getByText('条件に一致するイベントがありません')).toBeInTheDocument()
-    expect(screen.getByText('フィルタをリセット')).toBeInTheDocument()
+  it('日付を押すと、パネルの内容がその日に変わる（シートは開かない）', () => {
+    mockDesktop()
+    const { cell } = setup()
+    fireEvent.click(cell('2026-11-30'))
+
+    const panel = screen.getByRole('complementary', { name: '選択した日のイベント' })
+    expect(within(panel).getByRole('heading', { level: 3, name: '11月30日(月)' })).toBeInTheDocument()
+    expect(cell('2026-11-30')).toHaveAttribute('aria-pressed', 'true')
+    expect(cell('2026-11-29')).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(document.body.style.overflow).toBe('')
   })
 
-  it('calls onResetFilters when reset button clicked', () => {
-    const onResetFilters = vi.fn()
-    render(<CalendarView events={[]} onResetFilters={onResetFilters} />)
-    fireEvent.click(screen.getByText('フィルタをリセット'))
-    expect(onResetFilters).toHaveBeenCalledTimes(1)
-  })
-
-  it('navigates across year boundary (Dec -> Jan)', () => {
-    // Start at 2026-03, go back to Dec, then check year changes
-    render(<CalendarView events={[]} onResetFilters={vi.fn()} />)
-    // Go back 3 months to Dec 2025
-    fireEvent.click(screen.getByLabelText('前の月'))
-    fireEvent.click(screen.getByLabelText('前の月'))
-    fireEvent.click(screen.getByLabelText('前の月'))
-    expect(screen.getByText('2025年12月')).toBeInTheDocument()
-  })
-
-  it('congestionRisk が 0.5 のイベントがある日にカラーバーが表示される', () => {
-    const events = [makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', congestionRisk: 0.5 })]
-    const { container } = render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    // bg-amber-400 クラスを持つ要素が存在する（やや混雑）
-    const bar = container.querySelector('.bg-amber-400')
-    expect(bar).not.toBeNull()
-  })
-
-  it('congestionRisk が null のイベントのみの日はカラーバーが表示されない', () => {
-    const events = [makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', congestionRisk: null })]
-    const { container } = render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    expect(container.querySelector('.bg-amber-400')).toBeNull()
-    expect(container.querySelector('.bg-emerald-400')).toBeNull()
-    expect(container.querySelector('.bg-orange-400')).toBeNull()
-    expect(container.querySelector('.bg-rose-500')).toBeNull()
-  })
-
-  it('congestionRisk が 0.85 のイベントがある日に rose バーが表示される', () => {
-    const events = [makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', congestionRisk: 0.85 })]
-    const { container } = render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    const bar = container.querySelector('.bg-rose-500')
-    expect(bar).not.toBeNull()
-  })
-
-  it('モーダル内のイベントに混雑度バッジが表示される', () => {
-    const events = [
-      makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', congestionRisk: 0.5 }),
-    ]
-    render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    const cell = document.querySelector('[data-date="2026-03-18"]')
-    expect(cell).not.toBeNull()
-    fireEvent.click(cell!)
-    expect(screen.getAllByText('やや混雑').length).toBeGreaterThan(0)
-  })
-
-  it('congestionRisk が null のイベントはモーダル内にバッジが表示されない', () => {
-    const events = [
-      makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18', congestionRisk: null }),
-    ]
-    render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-    const cell = document.querySelector('[data-date="2026-03-18"]')
-    fireEvent.click(cell!)
-    expect(screen.queryByText('やや混雑')).toBeNull()
-    expect(screen.queryByText('混雑')).toBeNull()
-  })
-
-  it('uses the taller modal max height so the bottom remains visible', () => {
-    const events = [makeEvent({ startDate: '2026-03-18', endDate: '2026-03-18' })]
-    const { container } = render(<CalendarView events={events} onResetFilters={vi.fn()} />)
-
-    const cell = document.querySelector('[data-date="2026-03-18"]')
-    fireEvent.click(cell!)
-
-    const panel = container.querySelector('.max-h-\\[85dvh\\]')
-    expect(panel).not.toBeNull()
-    expect(panel?.className).not.toContain('max-h-[70vh]')
+  it('別の月では、日付を選ぶまで案内を出す', () => {
+    mockDesktop()
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    expect(screen.getByText('日付を選ぶと、その日のイベントを表示します')).toBeInTheDocument()
   })
 })

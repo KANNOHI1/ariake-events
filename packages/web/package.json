@@ -1,14 +1,16 @@
 {
   "name": "web",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "typecheck": "tsc --noEmit",
     "test": "node --require ./scripts/vite-safe-realpath.cjs ./node_modules/vitest/vitest.mjs run --configLoader runner",
     "test:watch": "node --require ./scripts/vite-safe-realpath.cjs ./node_modules/vitest/vitest.mjs --configLoader runner"
   },
   "dependencies": {
+    "@ariake/shared": "workspace:*",
     "leaflet": "^1.9.4",
     "next": "15.1.6",
     "react": "^19.0.0",

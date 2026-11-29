@@ -1,0 +1,73 @@
+# テスト → 配置。
+#   - プルリクエスト: テストし、プレビューを配置する
+#   - main への push: テストし、本番に配置する
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 型チェック・テスト・ビルド
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - name: Typecheck
+        run: pnpm -r typecheck
+
+      - name: Test
+        run: pnpm -r test
+
+      - name: Build
+        run: pnpm --filter web build
+
+  deploy-production:
+    name: 本番に配置
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 本番への配置は1つずつ。スクレイプ側の配置（scrape.yml）とも同じ列に並ぶ。
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      # 待っている間にスクレイプがデータを更新していても古い内容で上書きしないよう、
+      # イベント時点のコミットではなく main の最新を取る
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/deploy-pages
+        with:
+          branch: main
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy-preview:
+    name: プレビューを配置
+    # フォークからのプルリクエストにはシークレットが渡らないので、同じリポジトリのブランチに限る
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: preview-deploy-${{ github.head_ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/deploy-pages
+        with:
+          branch: ${{ github.head_ref }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -1,176 +1,152 @@
-import * as cheerio from "cheerio";
-import { parseDateRange } from "../lib/date.js";
-import { makeEventId, mapCategory, normalizeWhitespace } from "../lib/normalize.js";
-import type {
-  EventItem,
-  FacilityScraper,
-  ScrapeContext,
-  ScrapeResult,
-} from "../types.js";
+/**
+ * TOYOTA ARENA TOKYO
+ *
+ * 月別ページは /events/?year=YYYY&month=MM で直接開ける（ボタン操作は不要）。
+ * 1日 = 1項目で掲載され、「設営日」「PRIVATE」など一般公開されない利用も同じ一覧に混ざる。
+ * クラス名は Tailwind のユーティリティで変わりやすいので、日付表記を手がかりに項目を見つける。
+ */
+import { createHash } from 'node:crypto'
+import * as cheerio from 'cheerio'
+import { makeISODate, shiftMonth, splitISODate } from '@ariake/shared'
+import { classifyStageEvent } from '../lib/category'
+import { cleanText, hasClockTime, textOrNull, toAbsoluteUrl } from '../lib/text'
+import type { EventDraft, Source, SourceContext, SourceResult } from './types'
+import { splitStatus } from './types'
 
-const FACILITY = "TOYOTA ARENA TOKYO";
-const BASE_URL = "https://toyota-arena-tokyo.jp";
-const LIST_URL = `${BASE_URL}/events/`;
+const FACILITY = 'toyota-arena-tokyo' as const
+const ORIGIN = 'https://www.toyota-arena-tokyo.jp'
+const MONTHS_AHEAD = 12
 
-export const parseToyotaArenaTokyoEvents = (
-  html: string,
-  nowISO: string,
-): EventItem[] => {
-  const $ = cheerio.load(html);
-  const events: EventItem[] = [];
+const DATE_LABEL = /^(\d{4})\.(\d{1,2})\.(\d{1,2})\s*[（(].[）)]$/
+const NON_PUBLIC_TITLE = /^(?:設営日|撤去日|PRIVATE|プライベート)$/i
+const EVENT_PATH = /^\/events\/([A-Za-z0-9_-]+)\/?$/
 
-  $("li.bg-gray-f5").each((_, el) => {
-    const $li = $(el);
+const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-    // Title: from img[alt] (most reliable) or first substantial text
-    const $img = $li.find("img[alt]").first();
-    const imgAlt = $img.attr("alt") ?? "";
-    const title = normalizeWhitespace(imgAlt);
-    if (!title || title.length < 3) return;
+export const monthUrl = (year: number, month: number): string =>
+  `${ORIGIN}/events/?year=${year}&month=${pad2(month)}`
 
-    // Image URL: resolve relative src to absolute
-    const imgSrc = $img.attr("src") ?? "";
-    const imageUrl = imgSrc
-      ? imgSrc.startsWith("http") ? imgSrc : `${BASE_URL}${imgSrc}`
-      : null;
+/** next/image のプロキシ URL から元画像の URL を取り出し、表示用に縮小指定を付ける。 */
+function resolveImageUrl(src: string | undefined): string | null {
+  const absolute = toAbsoluteUrl(src, ORIGIN)
+  if (!absolute) return null
+  const url = new URL(absolute)
+  const original = url.pathname.startsWith('/_next/image') ? url.searchParams.get('url') : absolute
+  const resolved = toAbsoluteUrl(original, ORIGIN)
+  if (!resolved) return null
+  if (new URL(resolved).host === 'images.microcms-assets.io') {
+    return `${resolved.split('?')[0]}?w=640&q=75&fm=webp`
+  }
+  return resolved
+}
 
-    // Date: look for YYYY.M.D pattern in spans or any descendant
-    let dateText = "";
-    $li.find("span, p, div").each((_, el) => {
-      const text = $(el).text().trim();
-      if (/\d{4}\.\d{1,2}\.\d{1,2}/.test(text) && text.length < 60) {
-        dateText = text;
-        return false; // break
-      }
-    });
+export interface ToyotaPageResult {
+  drafts: EventDraft[]
+  /** 一覧にあったが一般公開ではない項目（設営日・PRIVATE）の数 */
+  nonPublic: number
+  warnings: string[]
+}
 
-    const range = parseDateRange(dateText);
-    if (!range) return;
+export function parseToyotaPage(html: string, pageUrl: string): ToyotaPageResult {
+  const $ = cheerio.load(html)
+  const drafts: EventDraft[] = []
+  const warnings: string[] = []
+  let nonPublic = 0
 
-    // Event detail URL
-    const eventHref =
-      $li.find("a[href^='/events/']").first().attr("href") ?? "";
-    const sourceURL =
-      eventHref && eventHref !== "/events/"
-        ? `${BASE_URL}${eventHref}`
-        : LIST_URL;
+  $('li').each((_, el) => {
+    const $li = $(el)
+    // 日付ラベル（"2026.11.29(日)"）を直接持つ li だけが公演項目
+    const dateSpan = $li
+      .find('span')
+      .filter((_, span) => DATE_LABEL.test(cleanText($(span).text())))
+      .first()
+    if (dateSpan.length === 0 || $li.find('li').length > 0) return
 
-    events.push({
-      id: makeEventId(FACILITY, title, range.start, sourceURL),
-      eventName: title,
-      facility: FACILITY,
-      category: mapCategory(title),
-      startDate: range.start,
-      endDate: range.end,
-      peakTimeStart: null,
-      peakTimeEnd: null,
-      estimatedAttendees: null,
-      congestionRisk: null,
-      imageUrl,
-      sourceURL,
-      lastUpdated: nowISO,
-    });
-  });
+    const m = DATE_LABEL.exec(cleanText(dateSpan.text()))
+    const date = m ? makeISODate(Number(m[1]), Number(m[2]), Number(m[3])) : null
+    if (!date) return
 
-  return events;
-};
+    const paragraphs = $li.find('p')
+    const titleP = paragraphs.first()
+    const rawTitle = cleanText(
+      titleP
+        .contents()
+        .filter((_, node) => node.type === 'text')
+        .text()
+    )
+    const href = $li.find('a[href]').first().attr('href')
 
-export const toyotaArenaTokyoScraper: FacilityScraper = {
-  facility: FACILITY,
-  sourceURL: LIST_URL,
-  run: async (ctx: ScrapeContext): Promise<ScrapeResult> => {
-    const warnings: string[] = [];
-    const errors: string[] = [];
-    let allEvents: EventItem[] = [];
-
-    const page = await ctx.newPage();
-    try {
-      await page.goto(LIST_URL, {
-        waitUntil: "networkidle",
-        timeout: 60_000,
-      });
-
-      // Parse current month (SSR + hydrated)
-      allEvents.push(
-        ...parseToyotaArenaTokyoEvents(await page.content(), ctx.nowISO),
-      );
-
-      // Find future month buttons: all month buttons after the active one
-      // Active month has bg-black class, future months have bg-gray-f5
-      // Buttons contain spans with year (opacity-70) and month text
-      const futureButtons = await page.evaluate(() => {
-        const buttons = Array.from(document.querySelectorAll("button"));
-        const monthButtons = buttons.filter((btn) => {
-          const text = btn.textContent ?? "";
-          return /\d{4}\D*\d{1,2}月/.test(text);
-        });
-
-        let foundActive = false;
-        const futureIndices: number[] = [];
-        monthButtons.forEach((btn, idx) => {
-          if (btn.className.includes("bg-black")) {
-            foundActive = true;
-            return;
-          }
-          if (foundActive) {
-            futureIndices.push(idx);
-          }
-        });
-        return futureIndices;
-      });
-
-      ctx.log(
-        `${FACILITY}: ${futureButtons.length} future month buttons found`,
-      );
-
-      // Click each future month button and collect events
-      for (let i = 0; i < futureButtons.length; i++) {
-        try {
-          // Re-query buttons each time (DOM may change after click)
-          const clicked = await page.evaluate((targetIdx) => {
-            const buttons = Array.from(document.querySelectorAll("button"));
-            const monthButtons = buttons.filter((btn) => {
-              const text = btn.textContent ?? "";
-              return /\d{4}\D*\d{1,2}月/.test(text);
-            });
-            const btn = monthButtons[targetIdx];
-            if (btn) {
-              btn.click();
-              return true;
-            }
-            return false;
-          }, futureButtons[i]);
-
-          if (!clicked) break;
-
-          // Wait for content to update
-          await page.waitForTimeout(2000);
-          const html = await page.content();
-          const events = parseToyotaArenaTokyoEvents(html, ctx.nowISO);
-          allEvents.push(...events);
-        } catch {
-          warnings.push(`Failed to click month button ${i + 1}`);
-          break;
-        }
-      }
-
-      if (allEvents.length === 0) {
-        warnings.push("No events found");
-      }
-
-      ctx.log(`${FACILITY}: ${allEvents.length} events total`);
-    } catch (error) {
-      errors.push(`Failed: ${(error as Error).message}`);
-    } finally {
-      await page.close();
+    if (!rawTitle) {
+      warnings.push(`${pageUrl}: ${date} にタイトルの無い項目`)
+      return
+    }
+    if (!href || NON_PUBLIC_TITLE.test(rawTitle)) {
+      nonPublic++
+      return
     }
 
-    return {
+    const performers = textOrNull(
+      cleanText(titleP.find('span').first().text()).replace(/^(?:アーティスト|出演者?)\s*[:：]\s*/, '')
+    )
+    const timeText = cleanText(paragraphs.eq(1).find('span').first().text())
+    const venue = textOrNull(
+      dateSpan
+        .siblings('span')
+        .map((_, span) => cleanText($(span).text()))
+        .get()
+        .join(' ')
+    )
+
+    const url = toAbsoluteUrl(href, ORIGIN) ?? pageUrl
+    const parsedUrl = new URL(url)
+    const internalEvent = parsedUrl.origin === ORIGIN ? EVENT_PATH.exec(parsedUrl.pathname) : null
+    const key = internalEvent?.[1] ?? `x${createHash('sha1').update(`${date}|${rawTitle}`).digest('hex').slice(0, 10)}`
+    // 施設自身の案内ページ（館内ツアーなど）は集客イベントとして数えない
+    const isFacilityPage = parsedUrl.origin === ORIGIN && !internalEvent
+
+    const { title, status } = splitStatus(rawTitle)
+    drafts.push({
       facility: FACILITY,
-      sourceURL: LIST_URL,
-      events: allEvents,
-      warnings,
-      errors,
-    };
-  },
-};
+      key,
+      title,
+      performers,
+      category: classifyStageEvent({ title, performers, timeText }),
+      status,
+      periods: [{ start: date, end: date }],
+      times: hasClockTime(timeText) ? { [date]: timeText } : {},
+      timeNote: null,
+      venue,
+      audience: null,
+      description: null,
+      imageUrl: resolveImageUrl($li.find('img').last().attr('src')),
+      url: internalEvent ? `${ORIGIN}/events/${key}/` : url,
+      ...(isFacilityPage ? { noCrowd: true } : {}),
+    })
+  })
+
+  return { drafts, nonPublic, warnings }
+}
+
+async function collect(ctx: SourceContext): Promise<SourceResult> {
+  const { year, month } = splitISODate(ctx.today)
+  const byKey = new Map<string, EventDraft>()
+  const warnings: string[] = []
+  let nonPublic = 0
+  let listedItems = 0
+
+  for (let offset = -1; offset <= MONTHS_AHEAD; offset++) {
+    const target = shiftMonth(year, month, offset)
+    const url = monthUrl(target.year, target.month)
+    const page = parseToyotaPage(await ctx.fetchText(url), url)
+    warnings.push(...page.warnings)
+    nonPublic += page.nonPublic
+    listedItems += page.drafts.length + page.nonPublic
+    for (const draft of page.drafts) byKey.set(draft.key, draft)
+  }
+
+  ctx.log(`TOYOTA ARENA TOKYO: 掲載 ${listedItems} 件 → 公演 ${byKey.size} 件、設営日・非公開 ${nonPublic} 件`)
+  const problems = listedItems === 0 ? ['どの月にも項目が見つからない（ページ構造が変わった可能性）'] : []
+  return { drafts: [...byKey.values()], problems, warnings }
+}
+
+export const toyotaArenaTokyoSource: Source = { facility: FACILITY, collect }

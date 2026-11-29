@@ -1,23 +1,21 @@
 {
   "name": "scraper",
   "private": true,
-  "version": "0.2.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx src/index.ts",
-    "start": "tsx src/index.ts",
+    "start": "tsx src/main.ts",
+    "check": "tsx src/main.ts --dry-run",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "update-fixtures": "tsx scripts/update-fixtures.ts"
+    "typecheck": "tsc --noEmit",
+    "capture-fixtures": "tsx scripts/capture-fixtures.ts"
   },
   "dependencies": {
+    "@ariake/shared": "workspace:*",
     "cheerio": "^1.0.0",
-    "date-holidays": "^3.26.11",
-    "luxon": "^3.5.0",
-    "playwright": "^1.49.1"
+    "date-holidays": "^3.26.11"
   },
   "devDependencies": {
-    "@types/luxon": "^3.4.2",
     "@types/node": "^22.0.0",
     "tsx": "^4.7.1",
     "typescript": "^5.4.5",

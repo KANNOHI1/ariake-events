@@ -1,147 +1,121 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import TransportView from './TransportView'
 
 vi.mock('next/dynamic', () => ({
   default: () => () => <div data-testid="map-view" />,
 }))
 
-vi.mock('./MapView', () => ({
-  default: () => <div data-testid="map-view" />,
-}))
+const HOLIDAYS = { '2026-11-23': '勤労感謝の日' }
 
-beforeEach(() => {
-  vi.useFakeTimers()
-  vi.setSystemTime(new Date('2026-04-06T14:30:00+09:00'))
-})
+// 時刻はすべて UTC で与える。テストを動かす環境のタイムゾーンに左右されないことを確かめるため。
+const MONDAY_AFTERNOON = new Date('2026-04-06T05:30:00Z') // 日本時間 4/6(月) 14:30
+const MONDAY_NIGHT = new Date('2026-04-06T14:59:00Z') // 日本時間 4/6(月) 23:59
+const SATURDAY_MORNING = new Date('2026-04-11T00:00:00Z') // 日本時間 4/11(土) 09:00
+const HOLIDAY_MONDAY = new Date('2026-11-23T05:30:00Z') // 日本時間 11/23(月・祝) 14:30
+const LATE_UTC_SUNDAY = new Date('2026-04-12T15:30:00Z') // UTC では日曜、日本時間では 4/13(月) 00:30
 
-afterEach(() => {
-  vi.useRealTimers()
-})
+const renderAt = (now: Date) => render(<TransportView now={now} holidays={HOLIDAYS} />)
 
-describe('TransportView タブ', () => {
-  it('タブに鉄道、BRT、バスが表示される', () => {
-    render(<TransportView />)
-
-    expect(screen.getByRole('tab', { name: '鉄道' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'BRT' })).toBeInTheDocument()
+describe('TransportView: 路線の切り替え', () => {
+  it('鉄道・BRT・バスのタブがあり、最初は鉄道', () => {
+    renderAt(MONDAY_AFTERNOON)
+    expect(screen.getByRole('tab', { name: '鉄道' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'BRT' })).toHaveAttribute('aria-selected', 'false')
     expect(screen.getByRole('tab', { name: 'バス' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'りんかい線' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'ゆりかもめ' })).toBeInTheDocument()
   })
 
-  it('初期表示は鉄道タブ', () => {
-    render(<TransportView />)
-
-    expect(screen.getByText('りんかい線')).toBeInTheDocument()
-    expect(screen.getByText('ゆりかもめ')).toBeInTheDocument()
-    expect(screen.queryByText('有明BRT停留所')).not.toBeInTheDocument()
-  })
-
-  it('BRTタブをクリックするとBRTが表示される', () => {
-    render(<TransportView />)
-
+  it('BRT・バスに切り替えられる', () => {
+    renderAt(MONDAY_AFTERNOON)
     fireEvent.click(screen.getByRole('tab', { name: 'BRT' }))
-
     expect(screen.getByText('有明BRT停留所')).toBeInTheDocument()
-    expect(screen.queryByText('りんかい線')).not.toBeInTheDocument()
-  })
-
-  it('バスタブをクリックするとバス路線が表示される', () => {
-    render(<TransportView />)
+    expect(screen.queryByRole('heading', { name: 'りんかい線' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'バス' }))
+    expect(screen.getByRole('heading', { name: '都バス' })).toBeInTheDocument()
+  })
 
-    expect(screen.getByText('都バス')).toBeInTheDocument()
-    expect(screen.queryByText('りんかい線')).not.toBeInTheDocument()
+  it('駅名と徒歩分数を出す', () => {
+    renderAt(MONDAY_AFTERNOON)
+    const card = screen.getByRole('heading', { name: 'ゆりかもめ' }).closest('article') as HTMLElement
+    expect(within(card).getByText('有明駅')).toBeInTheDocument()
+    expect(within(card).getByText('徒歩2分')).toBeInTheDocument()
   })
 })
 
-describe('TransportView 時刻フィルタ', () => {
-  it('現在時刻より前の便は表示されない', () => {
-    render(<TransportView />)
-
-    expect(screen.queryAllByText('09:01')).toHaveLength(0)
+describe('TransportView: 日本時間での判定', () => {
+  it('現在時刻（日本時間）とダイヤ種別を出す', () => {
+    renderAt(MONDAY_AFTERNOON)
+    expect(screen.getByText('14:30 現在・平日ダイヤ')).toBeInTheDocument()
   })
 
-  it('現在時刻以降の便は表示される', () => {
-    render(<TransportView />)
-
+  it('現在時刻より前の便は出さず、以降の便を出す', () => {
+    renderAt(MONDAY_AFTERNOON)
+    expect(screen.queryAllByText('09:01')).toHaveLength(0)
     expect(screen.getAllByText('14:34').length).toBeGreaterThan(0)
   })
-})
 
-describe('TransportView 土曜ダイヤ', () => {
-  it('土曜日は土曜ダイヤを表示する', () => {
-    vi.setSystemTime(new Date('2026-04-11T09:00:00+09:00'))
-    render(<TransportView />)
+  it('土曜は土曜ダイヤ', () => {
+    renderAt(SATURDAY_MORNING)
+    expect(screen.getByText('09:00 現在・土曜ダイヤ')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'バス' }))
+    const card = screen.getAllByRole('heading', { name: '海01' })[0]?.closest('article') as HTMLElement
+    expect(within(card).getByText('09:02')).toBeInTheDocument()
+  })
 
-    const route = screen.getAllByText('海01')[0]
-    const card = route.closest('article')
+  it('平日の祝日は休日ダイヤ', () => {
+    renderAt(HOLIDAY_MONDAY)
+    expect(screen.getByText('14:30 現在・休日ダイヤ')).toBeInTheDocument()
+  })
 
-    expect(card).not.toBeNull()
-    expect(within(card as HTMLElement).getByText('09:02')).toBeInTheDocument()
+  it('UTC で日付が変わっていなくても、日本時間の曜日で判定する', () => {
+    renderAt(LATE_UTC_SUNDAY)
+    expect(screen.getByText('00:30 現在・平日ダイヤ')).toBeInTheDocument()
+  })
+
+  it('最終便のあとは、運行終了を知らせる', () => {
+    renderAt(MONDAY_NIGHT)
+    expect(screen.getAllByText('本日の運行は終了しました').length).toBeGreaterThan(0)
   })
 })
 
-describe('TransportView 路線情報', () => {
-  it('駅名と徒歩分数が表示される', () => {
-    render(<TransportView />)
+describe('TransportView: 停留所一覧', () => {
+  it('押すと開き、最寄りの停留所（★）を含む一覧を出す', () => {
+    renderAt(MONDAY_AFTERNOON)
+    const toggle = screen.getAllByRole('button', { name: '停留所一覧を見る' })[0] as HTMLElement
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('国際展示場★')).not.toBeInTheDocument()
 
-    expect(screen.getByText('有明テニスの森駅')).toBeInTheDocument()
-    expect(screen.getByText('徒歩3分')).toBeInTheDocument()
-  })
-
-  it('終電後は終了メッセージを表示する', () => {
-    vi.setSystemTime(new Date('2026-04-06T23:59:00+09:00'))
-    render(<TransportView />)
-
-    expect(screen.getAllByText('本日の終電は終了しました').length).toBeGreaterThan(0)
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('国際展示場★')).toBeInTheDocument()
+    expect(screen.getByText('新木場')).toBeInTheDocument()
   })
 })
 
-describe('TransportView A案切り替え', () => {
-  it('マップボタンでマップモードに切り替わる', () => {
-    render(<TransportView />)
-
-    fireEvent.click(screen.getByRole('button', { name: '📍 マップ' }))
+describe('TransportView: マップ', () => {
+  it('マップに切り替えると地図と絞り込みを出し、時刻表に戻せる', () => {
+    renderAt(MONDAY_AFTERNOON)
+    fireEvent.click(screen.getByRole('button', { name: 'マップ' }))
 
     expect(screen.getByTestId('map-view')).toBeInTheDocument()
-  })
+    for (const name of ['全て', '鉄道', 'BRT', 'バス']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('tab', { name: '鉄道' })).not.toBeInTheDocument()
 
-  it('マップモードではフィルターボタンが表示される', () => {
-    render(<TransportView />)
-
-    fireEvent.click(screen.getByRole('button', { name: '📍 マップ' }))
-
-    expect(screen.getByRole('button', { name: '全て' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '鉄道' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'BRT' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'バス' })).toBeInTheDocument()
-  })
-
-  it('時刻表ボタンで時刻表モードに戻る', () => {
-    render(<TransportView />)
-
-    fireEvent.click(screen.getByRole('button', { name: '📍 マップ' }))
-    fireEvent.click(screen.getByRole('button', { name: '🕐 時刻表' }))
-
+    fireEvent.click(screen.getByRole('button', { name: '時刻表' }))
     expect(screen.queryByTestId('map-view')).not.toBeInTheDocument()
     expect(screen.getByRole('tab', { name: '鉄道' })).toBeInTheDocument()
   })
+})
 
-  it('時刻表モードで停留所一覧を見るボタンが表示される', () => {
-    render(<TransportView />)
-
-    expect(screen.getAllByRole('button', { name: '停留所一覧を見る ▼' }).length).toBeGreaterThan(0)
-  })
-
-  it('停留所一覧を見るをクリックすると停留所チップが展開される', () => {
-    render(<TransportView />)
-
-    fireEvent.click(screen.getAllByRole('button', { name: '停留所一覧を見る ▼' })[0])
-
-    expect(screen.getByText('国際展示場★')).toBeInTheDocument()
-    expect(screen.getByText('新木場')).toBeInTheDocument()
+describe('TransportView: 注意書き', () => {
+  it('時刻表がいつ時点のものかを明記する', () => {
+    renderAt(MONDAY_AFTERNOON)
+    expect(screen.getByText(/時刻表は2026年4月時点の通常ダイヤです/)).toBeInTheDocument()
   })
 })

@@ -1,0 +1,43 @@
+name: Deploy to Cloudflare Pages
+description: Web をビルドして Cloudflare Pages に配置する
+
+inputs:
+  branch:
+    description: 配置先のブランチ名。main なら本番、それ以外はプレビュー。
+    required: true
+  api-token:
+    description: Cloudflare API トークン
+    required: true
+  account-id:
+    description: Cloudflare アカウント ID
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      run: pnpm --filter web build
+
+    - name: Deploy
+      shell: bash
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ inputs.api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.account-id }}
+        DEPLOY_BRANCH: ${{ inputs.branch }}
+      run: |
+        # wrangler-action は pnpm ワークスペースのルートで失敗するため、npx で直接呼ぶ
+        npx -y wrangler@4 pages deploy packages/web/out \
+          --project-name=ariake-events \
+          --branch="$DEPLOY_BRANCH" \
+          --commit-dirty=true | tee wrangler-deploy.log
+
+        {
+          if [ "$DEPLOY_BRANCH" = "main" ]; then
+            echo "### 本番に配置しました"
+            echo "https://ariake-events.pages.dev/"
+          else
+            echo "### プレビューを配置しました"
+            grep -Eo 'https://[A-Za-z0-9.-]+\.pages\.dev' wrangler-deploy.log | sort -u
+          fi
+        } >> "$GITHUB_STEP_SUMMARY"

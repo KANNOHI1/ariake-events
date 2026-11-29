@@ -1,120 +1,128 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { TODAY, makeDataset } from '../test/fixtures'
+import { NO_FILTERS, type Filters } from '../lib/urlState'
 import DayView from './DayView'
-import type { EventItem } from '../types'
-import { FACILITIES } from '../types'
 
-vi.mock('../lib/dateUtils', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../lib/dateUtils')>()
-  return {
-    ...actual,
-    getTodayString: () => '2026-04-05',
-  }
+const setup = (date = TODAY, filters: Filters = NO_FILTERS) => {
+  const onChangeDate = vi.fn()
+  const onResetFilters = vi.fn()
+  render(
+    <DayView
+      dataset={makeDataset()}
+      date={date}
+      today={TODAY}
+      filters={filters}
+      layout="list"
+      onChangeDate={onChangeDate}
+      onResetFilters={onResetFilters}
+    />
+  )
+  return { onChangeDate, onResetFilters }
+}
+
+const titles = () => screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+
+describe('DayView: 今日', () => {
+  it('日付と「今日」を見出しに出す', () => {
+    setup()
+    expect(screen.getByRole('heading', { level: 2, name: '11月29日(日)' })).toBeInTheDocument()
+    expect(screen.getByText('今日')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '今日に戻る' })).not.toBeInTheDocument()
+  })
+
+  it('開催中の公演（昨日始まった複数日公演を含む）を、ライブ → 一般イベントの順に出す', () => {
+    setup()
+    expect(titles()).toEqual([
+      'GLAY ARENA TOUR 2026-2027 “EXOFIRE”',
+      'Endless SHOCK Memories -CONTINUE-',
+      'COMIC CITY 東京153',
+      '2026 P1Harmony ASIA STAGE [BE UNIQUE] IN JAPAN', // 中止公演は最後
+    ])
+  })
+
+  it('その日の混雑予想と施設別の内訳を出す', () => {
+    setup()
+    const summary = screen.getByRole('region', { name: 'この日の混雑予想' })
+    expect(within(summary).getByText('非常に混雑')).toBeInTheDocument()
+    expect(within(summary).getByText('約6.3万人')).toBeInTheDocument()
+    // 多い順: ビッグサイト 2.4万 → ガーデンシアター 1.4万 → 有明アリーナ 1.4万 → …
+    expect(within(summary).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'ビッグサイト2.4万人',
+      'ガーデンシアター1.4万人',
+      '有明アリーナ1.4万人',
+      'TOYOTA ARENA9,000人',
+      '有明ガーデン2,000人',
+    ])
+  })
+
+  it('有明ガーデンの長期キャンペーンは折りたたみ、押すと開く', () => {
+    setup()
+    const toggle = screen.getByRole('button', { name: /有明ガーデンの催事（1件）/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('有明ガーデンで、みんなで乾杯！')).not.toBeInTheDocument()
+
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('有明ガーデンで、みんなで乾杯！')).toBeInTheDocument()
+  })
 })
 
-const makeEvent = (overrides: Partial<EventItem>): EventItem => ({
-  id: 'e1',
-  eventName: 'Test Event',
-  facility: FACILITIES[0],
-  category: 'music',
-  startDate: '2026-04-05',
-  endDate: '2026-04-05',
-  sourceURL: 'https://example.com',
-  lastUpdated: '2026-04-05',
-  ...overrides,
-})
-
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
-describe('DayView', () => {
-  it('renders events sorted by category priority (sortEvents)', () => {
-    const events: EventItem[] = [
-      makeEvent({ id: '1', category: 'sports', eventName: 'Event A' }),
-      makeEvent({ id: '2', category: 'music', eventName: 'Event B' }),
-    ]
-
-    render(<DayView events={events} onResetFilters={vi.fn()} viewMode="list" />)
-
-    const cards = screen.getAllByRole('article')
-    expect(cards[0]).toHaveTextContent('Event B') // music (priority 0) before sports (priority 1)
-    expect(cards[1]).toHaveTextContent('Event A')
-  })
-
-  it('shows empty state with reset button when no events', () => {
-    const onResetFilters = vi.fn()
-    render(<DayView events={[]} onResetFilters={onResetFilters} viewMode="list" />)
-
-    expect(screen.getByText('この日のイベントはありません')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('絞り込みをリセット'))
-    expect(onResetFilters).toHaveBeenCalledTimes(1)
-  })
-
-  it('grid mode uses the responsive CSS grid layout', () => {
-    const events: EventItem[] = [makeEvent({ id: '1' })]
-    const { container } = render(<DayView events={events} onResetFilters={vi.fn()} viewMode="grid" />)
-
-    const grid = container.querySelector('.grid.grid-cols-2')
-    expect(grid).not.toBeNull()
-    expect(grid).toHaveClass('lg:grid-cols-3', 'xl:grid-cols-4', 'gap-3', 'p-4')
-  })
-
-  it('filters events to show only those matching the selected date', () => {
-    const events: EventItem[] = [
-      makeEvent({ id: '1', eventName: 'Today Only', startDate: '2026-04-05', endDate: '2026-04-05' }),
-      makeEvent({ id: '2', eventName: 'Tomorrow Only', startDate: '2026-04-06', endDate: '2026-04-06' }),
-    ]
-    render(<DayView events={events} onResetFilters={vi.fn()} viewMode="list" />)
-
-    expect(screen.getByText('Today Only')).toBeInTheDocument()
-    expect(screen.queryByText('Tomorrow Only')).not.toBeInTheDocument()
-  })
-
-  it('navigates to next day on 次の日 click', () => {
-    const events: EventItem[] = [
-      makeEvent({ id: '1', eventName: 'Tomorrow Event', startDate: '2026-04-06', endDate: '2026-04-06' }),
-    ]
-    render(<DayView events={events} onResetFilters={vi.fn()} viewMode="list" />)
-
-    expect(screen.queryByText('Tomorrow Event')).not.toBeInTheDocument()
+describe('DayView: 日付の移動', () => {
+  it('前の日・次の日に移動できる（月またぎも）', () => {
+    const { onChangeDate } = setup('2026-11-30')
     fireEvent.click(screen.getByRole('button', { name: '次の日' }))
-    expect(screen.getByText('Tomorrow Event')).toBeInTheDocument()
-  })
-
-  it('navigates to previous day on 前の日 click', () => {
-    const events: EventItem[] = [
-      makeEvent({ id: '1', eventName: 'Yesterday Event', startDate: '2026-04-04', endDate: '2026-04-04' }),
-    ]
-    render(<DayView events={events} onResetFilters={vi.fn()} viewMode="list" />)
-
-    expect(screen.queryByText('Yesterday Event')).not.toBeInTheDocument()
+    expect(onChangeDate).toHaveBeenLastCalledWith('2026-12-01')
     fireEvent.click(screen.getByRole('button', { name: '前の日' }))
-    expect(screen.getByText('Yesterday Event')).toBeInTheDocument()
+    expect(onChangeDate).toHaveBeenLastCalledWith('2026-11-29')
   })
 
-  it('shows 今日 label and no 今日に戻る button when on today', () => {
-    render(<DayView events={[makeEvent({ id: '1' })]} onResetFilters={vi.fn()} viewMode="list" />)
-
-    expect(screen.getByText('今日')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '今日に戻る' })).not.toBeInTheDocument()
-  })
-
-  it('shows 今日に戻る button when navigated away from today', () => {
-    render(<DayView events={[]} onResetFilters={vi.fn()} viewMode="list" />)
-
-    fireEvent.click(screen.getByRole('button', { name: '次の日' }))
-    expect(screen.getByRole('button', { name: '今日に戻る' })).toBeInTheDocument()
-  })
-
-  it('clicking 今日に戻る button returns to 今日 label', () => {
-    render(<DayView events={[makeEvent({ id: '1' })]} onResetFilters={vi.fn()} viewMode="list" />)
-
-    fireEvent.click(screen.getByRole('button', { name: '次の日' }))
-    expect(screen.getByRole('button', { name: '今日に戻る' })).toBeInTheDocument()
-
+  it('今日以外を表示中は「今日に戻る」を出す', () => {
+    const { onChangeDate } = setup('2026-12-06')
+    expect(screen.queryByText('今日')).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '今日に戻る' }))
-    expect(screen.getByText('今日')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '今日に戻る' })).not.toBeInTheDocument()
+    expect(onChangeDate).toHaveBeenCalledWith(TODAY)
+  })
+
+  it('その日の公演と、その日の時刻を出す', () => {
+    setup('2026-11-30')
+    expect(titles()).toEqual(['Endless SHOCK Memories -CONTINUE-'])
+    expect(screen.getByText('開演 13:00')).toBeInTheDocument()
+    expect(screen.getByText('11/28〜11/30・3日目')).toBeInTheDocument()
+    expect(screen.getByText('やや混雑')).toBeInTheDocument()
+  })
+
+  it('祝日の名前を出す', () => {
+    setup('2026-11-23')
+    expect(screen.getByText('勤労感謝の日')).toBeInTheDocument()
+  })
+})
+
+describe('DayView: イベントの無い日', () => {
+  it('その旨と「空いている」を出す', () => {
+    setup('2026-12-10', { facility: 'ariake-arena', category: null })
+    expect(screen.getByText('空いている')).toBeInTheDocument()
+    expect(screen.getByText('大きなイベントの予定はありません')).toBeInTheDocument()
+  })
+
+  it('絞り込みが無ければ、解除ボタンは出さない', () => {
+    // 12/1 はキャンペーンだけ（折りたたみ）なので、空ではない
+    setup('2026-12-01')
+    expect(screen.queryByText('この日のイベントはありません')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /有明ガーデンの催事（1件）/ })).toBeInTheDocument()
+  })
+
+  it('絞り込みで0件になったら、解除ボタンを出す', () => {
+    const { onResetFilters } = setup(TODAY, { facility: null, category: 'sports' })
+    expect(screen.getByText('条件に合うイベントはありません')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '絞り込みを解除' }))
+    expect(onResetFilters).toHaveBeenCalledOnce()
+  })
+
+  it('絞り込み中でも、混雑予想はエリア全体の値を出す', () => {
+    setup(TODAY, { facility: 'tokyo-garden-theater', category: null })
+    expect(titles()).toEqual(['Endless SHOCK Memories -CONTINUE-'])
+    expect(screen.getByText('非常に混雑')).toBeInTheDocument()
+    expect(screen.getByText('約6.3万人')).toBeInTheDocument()
   })
 })

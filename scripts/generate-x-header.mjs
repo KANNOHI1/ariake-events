@@ -1,11 +1,20 @@
+// X アカウント用画像の生成スクリプト（必要になったときだけ手動で実行する）。
+// Playwright を使うが、このリポジトリの常設の依存には含めていない。実行するときは:
+//   pnpm add -w -D playwright && pnpm exec playwright install chromium
+//   node scripts/generate-x-header.mjs
+//   pnpm remove -w playwright
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRequire } from "node:module";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const scraperPkg = path.join(__dirname, "..", "packages", "scraper", "package.json");
-const requireFromScraper = createRequire(pathToFileURL(scraperPkg).href);
-const { chromium } = requireFromScraper("playwright");
+
+let chromium;
+try {
+  ({ chromium } = await import("playwright"));
+} catch {
+  console.error("Playwright が見つかりません。このファイル冒頭の手順でインストールしてから実行してください。");
+  process.exit(1);
+}
 
 const templatePath = path.join(__dirname, "x-header-template.html");
 const outputPath = path.join(__dirname, "..", "packages", "web", "public", "x-header.png");

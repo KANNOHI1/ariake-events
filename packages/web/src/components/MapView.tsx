@@ -4,9 +4,11 @@ import 'leaflet/dist/leaflet.css'
 import { CircleMarker, MapContainer, Popup, TileLayer } from 'react-leaflet'
 import type { RouteData } from '../data/timetable'
 
+export type MapFilter = 'all' | RouteData['tabGroup']
+
 interface Props {
   routes: RouteData[]
-  activeFilter: 'all' | 'rail' | 'brt' | 'bus'
+  activeFilter: MapFilter
 }
 
 const COLORS: Record<RouteData['tabGroup'], string> = {
@@ -16,16 +18,14 @@ const COLORS: Record<RouteData['tabGroup'], string> = {
 }
 
 export default function MapView({ routes, activeFilter }: Props) {
-  const visibleRoutes =
-    activeFilter === 'all' ? routes : routes.filter((route) => route.tabGroup === activeFilter)
+  const visibleRoutes = activeFilter === 'all' ? routes : routes.filter((route) => route.tabGroup === activeFilter)
 
   return (
     <MapContainer center={[35.6345, 139.793]} zoom={15} style={{ height: '100%', width: '100%' }}>
       <TileLayer
-        attribution="&copy; OpenStreetMap contributors"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-
       {visibleRoutes.map((route) => (
         <CircleMarker
           key={`${route.name}-${route.station}`}

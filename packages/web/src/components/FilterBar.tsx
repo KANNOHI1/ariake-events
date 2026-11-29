@@ -1,163 +1,165 @@
 'use client'
 
-import { useState } from 'react'
-import { CATEGORY_LABELS } from '../lib/colorMap'
-import type { FilterState } from '../lib/filter'
-import { CATEGORIES, FACILITIES, type EventCategory } from '../types'
-import FilterSheet from './FilterSheet'
-
-export type ViewMode = 'list' | 'grid'
+import { useEffect, useState } from 'react'
+import { CATEGORIES, FACILITIES, getCategoryLabel, getFacility, type CategoryId, type FacilityId } from '@ariake/shared'
+import { useIsDesktop } from '../lib/useIsDesktop'
+import { hasActiveFilters, type Filters } from '../lib/urlState'
+import type { CardLayout } from './EventCard'
+import { GridIcon, ListIcon, SlidersIcon } from './icons'
+import Sheet from './Sheet'
 
 interface Props {
-  filters: FilterState
-  onSetFacility: (facility: string | null) => void
-  onSetCategory: (category: EventCategory | null) => void
-  viewMode: ViewMode
-  onToggleViewMode: () => void
+  filters: Filters
+  onChange: (filters: Filters) => void
+  layout: CardLayout
+  onToggleLayout: () => void
 }
 
-const CHIP_BASE = 'shrink-0 rounded-full px-3 py-1 text-sm font-medium transition-colors cursor-pointer'
-const CHIP_ACTIVE = 'bg-primary-500 text-white'
-const CHIP_INACTIVE = 'bg-white border border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-white'
+const CHIP = 'rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors'
+const CHIP_ON = 'bg-primary-500 text-white'
+const CHIP_OFF = 'border border-slate-200 bg-white text-slate-700 hover:border-slate-400'
 
-function chipClass(active: boolean) {
-  return `${CHIP_BASE} ${active ? CHIP_ACTIVE : CHIP_INACTIVE}`
+interface ChipProps {
+  label: string
+  selected: boolean
+  onSelect: () => void
 }
 
-export default function FilterBar({
-  filters,
-  onSetFacility,
-  onSetCategory,
-  viewMode,
-  onToggleViewMode,
-}: Props) {
-  const [isOpen, setIsOpen] = useState(false)
+function Chip({ label, selected, onSelect }: ChipProps) {
+  return (
+    <button type="button" onClick={onSelect} aria-pressed={selected} className={`${CHIP} ${selected ? CHIP_ON : CHIP_OFF}`}>
+      {label}
+    </button>
+  )
+}
 
-  const activeCount =
-    (filters.facility !== null ? 1 : 0) +
-    (filters.category !== null ? 1 : 0)
+function FilterOptions({ filters, onChange }: Pick<Props, 'filters' | 'onChange'>) {
+  const setFacility = (facility: FacilityId | null) => onChange({ ...filters, facility })
+  const setCategory = (category: CategoryId | null) => onChange({ ...filters, category })
 
+  return (
+    <div className="space-y-5">
+      <fieldset>
+        <legend className="mb-2 text-xs font-bold text-slate-500">施設</legend>
+        <div className="flex flex-wrap gap-2">
+          <Chip label="すべての施設" selected={filters.facility === null} onSelect={() => setFacility(null)} />
+          {FACILITIES.map((facility) => (
+            <Chip
+              key={facility.id}
+              label={facility.name}
+              selected={filters.facility === facility.id}
+              onSelect={() => setFacility(facility.id)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="mb-2 text-xs font-bold text-slate-500">カテゴリ</legend>
+        <div className="flex flex-wrap gap-2">
+          <Chip label="すべてのカテゴリ" selected={filters.category === null} onSelect={() => setCategory(null)} />
+          {CATEGORIES.map((category) => (
+            <Chip
+              key={category.id}
+              label={category.label}
+              selected={filters.category === category.id}
+              onSelect={() => setCategory(category.id)}
+            />
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  )
+}
+
+export default function FilterBar({ filters, onChange, layout, onToggleLayout }: Props) {
+  const [open, setOpen] = useState(false)
+  const isDesktop = useIsDesktop()
+
+  const activeCount = (filters.facility ? 1 : 0) + (filters.category ? 1 : 0)
+  const active = hasActiveFilters(filters)
   const activeLabel = [
-    filters.facility,
-    filters.category !== null ? CATEGORY_LABELS[filters.category] : null,
+    filters.facility ? getFacility(filters.facility).name : null,
+    filters.category ? getCategoryLabel(filters.category) : null,
   ]
     .filter(Boolean)
     .join(' / ')
 
+  // PC のポップオーバーは Esc で閉じる（スマホのシートは Sheet 側が処理する）
+  useEffect(() => {
+    if (!open || !isDesktop) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, isDesktop])
+
   return (
-    <>
-      <div className='bg-white border-b border-slate-100 px-4 py-3 flex items-center gap-3'>
-        {/* Trigger button + Desktop Popover */}
-        <div className='relative'>
-          <button
-            onClick={() => setIsOpen((v) => !v)}
-            className={[
-              'flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium transition-colors cursor-pointer',
-              activeCount > 0
-                ? 'bg-primary-500 text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-white',
-            ].join(' ')}
+    <div className="relative flex items-center gap-3 border-b border-slate-100 bg-white px-4 py-2.5">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className={`flex shrink-0 items-center gap-1.5 ${CHIP} ${active ? CHIP_ON : CHIP_OFF}`}
+      >
+        <SlidersIcon size={16} />
+        絞り込み
+        {activeCount > 0 ? (
+          <span
+            data-testid="filter-count"
+            className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-xs font-bold text-primary-700"
           >
-            <span className='material-symbols-outlined' style={{ fontSize: '16px' }}>tune</span>
-            絞り込み
-            {activeCount > 0 && (
-              <span
-                data-testid='filter-badge'
-                className='bg-white text-primary-500 text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center'
-              >
-                {activeCount}
-              </span>
-            )}
-          </button>
+            {activeCount}
+          </span>
+        ) : null}
+      </button>
 
-          {/* Desktop Popover Panel */}
-          {isOpen && (
-            <div
-              data-testid='filter-popover'
-              className='hidden lg:block absolute left-0 top-full mt-2 w-[540px] bg-white rounded-2xl shadow-airbnb-card-hover border border-slate-100 p-5 z-50'
-            >
-              <section className='mb-5'>
-                <p className='mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide'>施設</p>
-                <div className='flex flex-wrap gap-2'>
-                  <button
-                    type='button'
-                    onClick={() => onSetFacility(null)}
-                    className={chipClass(filters.facility === null)}
-                  >
-                    すべての施設
-                  </button>
-                  {FACILITIES.map((facility) => (
-                    <button
-                      key={facility}
-                      type='button'
-                      onClick={() => onSetFacility(facility)}
-                      className={chipClass(filters.facility === facility)}
-                    >
-                      {facility}
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              <section>
-                <p className='mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wide'>カテゴリ</p>
-                <div className='flex flex-wrap gap-2'>
-                  <button
-                    type='button'
-                    onClick={() => onSetCategory(null)}
-                    className={chipClass(filters.category === null)}
-                  >
-                    すべて
-                  </button>
-                  {CATEGORIES.map((category) => (
-                    <button
-                      key={category}
-                      type='button'
-                      onClick={() => onSetCategory(category)}
-                      className={chipClass(filters.category === category)}
-                    >
-                      {CATEGORY_LABELS[category]}
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
-        </div>
-
-        {activeLabel && (
-          <span className='text-sm text-slate-500 truncate flex-1'>{activeLabel}</span>
-        )}
-
-        <div className='ml-auto'>
+      {active ? (
+        <>
+          <span className="min-w-0 truncate text-sm text-slate-600">{activeLabel}</span>
           <button
-            onClick={onToggleViewMode}
-            aria-label={viewMode === 'list' ? 'グリッド表示に切り替え' : 'リスト表示に切り替え'}
-            className='w-8 h-8 flex items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-primary-500 transition-colors cursor-pointer'
+            type="button"
+            onClick={() => onChange({ facility: null, category: null })}
+            className="shrink-0 text-sm font-medium text-primary-700 underline underline-offset-2"
           >
-            <span className='material-symbols-outlined' style={{ fontSize: '18px' }}>
-              {viewMode === 'list' ? 'grid_view' : 'view_list'}
-            </span>
+            解除
           </button>
-        </div>
-      </div>
+        </>
+      ) : null}
 
-      {/* Desktop backdrop (click outside to close) */}
-      {isOpen && (
-        <div
-          className='hidden lg:block fixed inset-0 z-40'
-          onClick={() => setIsOpen(false)}
-        />
-      )}
+      <button
+        type="button"
+        onClick={onToggleLayout}
+        aria-label={layout === 'list' ? 'グリッド表示に切り替え' : 'リスト表示に切り替え'}
+        className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-slate-400"
+      >
+        {layout === 'list' ? <GridIcon size={18} /> : <ListIcon size={18} />}
+      </button>
 
-      {/* Mobile BottomSheet */}
-      <FilterSheet
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        filters={filters}
-        onSetFacility={onSetFacility}
-        onSetCategory={onSetCategory}
-      />
-    </>
+      {open && isDesktop ? (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden="true" />
+          <div
+            role="dialog"
+            aria-label="絞り込み"
+            className="absolute left-4 top-full z-50 mt-1 w-[34rem] rounded-2xl border border-slate-100 bg-white p-5 shadow-card-hover"
+          >
+            <FilterOptions filters={filters} onChange={onChange} />
+          </div>
+        </>
+      ) : null}
+
+      <Sheet open={open && !isDesktop} onClose={() => setOpen(false)} title="絞り込み">
+        <FilterOptions filters={filters} onChange={onChange} />
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="mt-6 w-full rounded-xl bg-near-black px-4 py-3 text-sm font-bold text-white"
+        >
+          この条件で表示
+        </button>
+      </Sheet>
+    </div>
   )
 }

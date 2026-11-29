@@ -1,132 +1,133 @@
-import * as cheerio from "cheerio";
-import { parseDateRange } from "../lib/date.js";
-import {
-  makeEventId,
-  mapCategory,
-  normalizeWhitespace,
-  removeNewTabNotice,
-} from "../lib/normalize.js";
-import type {
-  EventItem,
-  FacilityScraper,
-  ScrapeContext,
-  ScrapeResult,
-} from "../types.js";
+/**
+ * 東京ビッグサイト
+ *
+ * イベント一覧は10件ずつのページ送り。ページ番号のリンクは5ページ分しか出ないので、
+ * リンクは当てにせず、「検索結果N件」に達するまで順番に取得する。
+ */
+import { createHash } from 'node:crypto'
+import * as cheerio from 'cheerio'
+import { makeISODate, type Audience } from '@ariake/shared'
+import { classifyBigSightEvent } from '../lib/category'
+import { cleanText, hasClockTime, textOrNull, toAbsoluteUrl } from '../lib/text'
+import type { EventDraft, Source, SourceContext, SourceResult } from './types'
+import { splitStatus } from './types'
 
-const FACILITY = "東京ビッグサイト";
-const LIST_URL = "https://www.bigsight.jp/visitor/event/";
-const PAGE_URL = "https://www.bigsight.jp/visitor/event/search.php?page=";
+const FACILITY = 'tokyo-big-sight' as const
+const ORIGIN = 'https://www.bigsight.jp'
+const LIST_URL = `${ORIGIN}/visitor/event/`
+const MAX_PAGES = 60
 
-export const parseTokyoBigSightEvents = (
-  html: string,
-  nowISO: string,
-): EventItem[] => {
-  const $ = cheerio.load(html);
-  const events: EventItem[] = [];
+export const pageUrl = (page: number): string =>
+  page === 1 ? LIST_URL : `${ORIGIN}/visitor/event/search.php?page=${page}`
 
-  $("article.lyt-event-01").each((_, el) => {
-    const $el = $(el);
-    const titleEl = $el.find("h3.hdg-01 a").first();
-    const rawTitle = normalizeWhitespace(titleEl.text());
-    const title = removeNewTabNotice(rawTitle);
-    if (!title) return;
+const AUDIENCE_LABELS: Record<string, Audience> = {
+  一般: 'general',
+  商談: 'business',
+  '商談/一般': 'mixed',
+  '一般/商談': 'mixed',
+  関係者のみ: 'closed',
+}
 
-    // Extract info from dl.list-01
-    const info: Record<string, string> = {};
-    $el.find("dl.list-01 div").each((_, row) => {
-      const dt = normalizeWhitespace($(row).find("dt").first().text());
-      const dd = normalizeWhitespace($(row).find("dd").first().text());
-      if (dt) info[dt] = dd;
-    });
+const NEW_TAB_NOTICE = /新規タブで開きます/g
+const FULL_DATE = /(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日/g
 
-    const dateText = info["開催期間"] ?? "";
-    const range = parseDateRange(dateText);
-    if (!range) return;
+const text = (value: string): string => cleanText(value.replace(NEW_TAB_NOTICE, ''))
 
-    // Get URL: prefer explicit URL field, fallback to title link
-    const urlDd = $el
-      .find("dt")
-      .filter((_, dt) => $(dt).text().trim() === "URL")
-      .first()
-      .next("dd")
-      .find("a")
-      .attr("href");
-    const titleHref = titleEl.attr("href");
-    const rawUrl = urlDd ?? titleHref ?? LIST_URL;
-    const sourceURL = rawUrl.startsWith("http")
-      ? rawUrl
-      : `https://www.bigsight.jp${rawUrl}`;
+export interface BigSightPageResult {
+  drafts: EventDraft[]
+  /** 「検索結果N件」の N。読み取れなければ null。 */
+  totalCount: number | null
+  /** このページに並んでいた件数（読み取れなかったものも含む） */
+  itemCount: number
+  warnings: string[]
+}
 
-    // Image URL from thumbnail
-    const imgSrc = $el.find("img").first().attr("src") ?? "";
-    const imageUrl = imgSrc
-      ? imgSrc.startsWith("http") ? imgSrc : `https://www.bigsight.jp${imgSrc}`
-      : null;
+export function parseBigSightPage(html: string): BigSightPageResult {
+  const $ = cheerio.load(html)
+  const drafts: EventDraft[] = []
+  const warnings: string[] = []
 
-    events.push({
-      id: makeEventId(FACILITY, title, range.start, sourceURL),
-      eventName: title,
-      facility: FACILITY,
-      category: mapCategory(title),
-      startDate: range.start,
-      endDate: range.end,
-      peakTimeStart: null,
-      peakTimeEnd: null,
-      estimatedAttendees: null,
-      congestionRisk: null,
-      imageUrl,
-      sourceURL,
-      lastUpdated: nowISO,
-    });
-  });
+  const totalMatch = /検索結果\s*(\d+)\s*件/.exec($('body').text())
+  const totalCount = totalMatch ? Number(totalMatch[1]) : null
+  const articles = $('article.lyt-event-01')
 
-  return events;
-};
-
-export const tokyoBigSightScraper: FacilityScraper = {
-  facility: FACILITY,
-  sourceURL: LIST_URL,
-  run: async (ctx: ScrapeContext): Promise<ScrapeResult> => {
-    const warnings: string[] = [];
-    const errors: string[] = [];
-    let allEvents: EventItem[] = [];
-
-    try {
-      // First page
-      const firstHtml = await ctx.fetchHtml(LIST_URL);
-      allEvents.push(...parseTokyoBigSightEvents(firstHtml, ctx.nowISO));
-
-      // Detect max page from pagination links
-      const $ = cheerio.load(firstHtml);
-      let maxPage = 1;
-      $("a[href*='search.php?page=']").each((_, el) => {
-        const href = $(el).attr("href") ?? "";
-        const m = href.match(/page=(\d+)/);
-        if (m) maxPage = Math.max(maxPage, +m[1]);
-      });
-      maxPage = Math.min(maxPage, 10); // safety cap
-
-      // Remaining pages
-      for (let page = 2; page <= maxPage; page++) {
-        try {
-          const html = await ctx.fetchHtml(`${PAGE_URL}${page}`);
-          allEvents.push(...parseTokyoBigSightEvents(html, ctx.nowISO));
-        } catch (e) {
-          warnings.push(`Page ${page}: ${(e as Error).message}`);
-        }
-      }
-
-      ctx.log(`${FACILITY}: ${allEvents.length} events from ${maxPage} pages`);
-    } catch (error) {
-      errors.push(`Failed: ${(error as Error).message}`);
+  articles.each((_, el) => {
+    const $el = $(el)
+    const titleLink = $el.find('h3 a').first()
+    const rawTitle = text(titleLink.length > 0 ? titleLink.text() : $el.find('h3').first().text())
+    if (!rawTitle) {
+      warnings.push('タイトルの無い項目')
+      return
     }
 
-    return {
+    const info = new Map<string, string>()
+    $el.find('dl > div').each((_, row) => {
+      const label = text($(row).find('dt').first().text())
+      if (label) info.set(label, text($(row).find('dd').first().text()))
+    })
+
+    const dates = [...(info.get('開催期間') ?? '').matchAll(FULL_DATE)]
+      .map((m) => makeISODate(Number(m[1]), Number(m[2]), Number(m[3])))
+      .filter((d): d is string => d !== null)
+    const start = dates[0]
+    const end = dates[dates.length - 1]
+    if (!start || !end || start > end) {
+      warnings.push(`開催期間を読み取れない: ${rawTitle} (${info.get('開催期間') ?? '記載なし'})`)
+      return
+    }
+
+    const audience = AUDIENCE_LABELS[(info.get('入場区分') ?? '').replace(/\s+/g, '')] ?? null
+    const timeText = info.get('開催時間') ?? ''
+    const { title, status } = splitStatus(rawTitle)
+
+    drafts.push({
       facility: FACILITY,
-      sourceURL: LIST_URL,
-      events: allEvents,
-      warnings,
-      errors,
-    };
-  },
-};
+      key: createHash('sha1').update(`${rawTitle}|${start}|${end}`).digest('hex').slice(0, 12),
+      title,
+      performers: null,
+      category: classifyBigSightEvent(audience),
+      status,
+      periods: [{ start, end }],
+      times: {},
+      timeNote: hasClockTime(timeText) ? timeText : null,
+      venue: textOrNull(info.get('利用施設')),
+      audience,
+      description: textOrNull(text($el.children('p').first().text())),
+      imageUrl: toAbsoluteUrl($el.find('.img img').first().attr('src'), ORIGIN),
+      url: toAbsoluteUrl(titleLink.attr('href'), ORIGIN) ?? LIST_URL,
+    })
+  })
+
+  return { drafts, totalCount, itemCount: articles.length, warnings }
+}
+
+async function collect(ctx: SourceContext): Promise<SourceResult> {
+  const byKey = new Map<string, EventDraft>()
+  const warnings: string[] = []
+  let totalCount: number | null = null
+  let itemCount = 0
+  let pages = 0
+
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const result = parseBigSightPage(await ctx.fetchText(pageUrl(page)))
+    if (page === 1) totalCount = result.totalCount
+    if (result.itemCount === 0) break
+    pages = page
+    itemCount += result.itemCount
+    warnings.push(...result.warnings)
+    for (const draft of result.drafts) byKey.set(draft.key, draft)
+    if (totalCount !== null && itemCount >= totalCount) break
+  }
+
+  const problems: string[] = []
+  if (totalCount === null) {
+    problems.push('「検索結果N件」の表示を読み取れない（ページ構造が変わった可能性）')
+  } else if (itemCount !== totalCount) {
+    problems.push(`公式サイトの表示は ${totalCount} 件だが、取得できたのは ${itemCount} 件`)
+  }
+
+  ctx.log(`東京ビッグサイト: ${pages} ページ・${itemCount} 件掲載 → ${byKey.size} 件`)
+  return { drafts: [...byKey.values()], problems, warnings }
+}
+
+export const tokyoBigSightSource: Source = { facility: FACILITY, collect }
