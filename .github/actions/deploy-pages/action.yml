@@ -1,5 +1,5 @@
 name: Deploy to Cloudflare Pages
-description: Web をビルドして Cloudflare Pages に配置する
+description: 型チェックとテストを通したうえで、Web をビルドして Cloudflare Pages に配置する
 
 inputs:
   branch:
@@ -15,6 +15,16 @@ inputs:
 runs:
   using: composite
   steps:
+    # 配置するのはブランチの最新で、テスト済みのコミットとは限らない（取得ジョブがデータを積んだ直後など）。
+    # 配置の直前に、配置する内容そのものを検証する。通らなければ配置しない（サイトは前回のまま残る）。
+    - name: Typecheck
+      shell: bash
+      run: pnpm -r typecheck
+
+    - name: Test
+      shell: bash
+      run: pnpm -r test
+
     - name: Build
       shell: bash
       run: pnpm --filter web build
