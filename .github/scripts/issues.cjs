@@ -98,12 +98,28 @@ async function syncAlertIssue({ github, context, results }) {
   return decision
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+/**
+ * 作った Issue が、ラベルでの検索に出てくるまで待つ。何回目の検索で見つかったかを返す（見つからなければ null）。
+ * GitHub 側の反映には数秒かかることがある（作成の1秒後に検索すると、まだ出てこない）。
+ */
+async function waitUntilListed(github, repo, label, number, { attempts = 6, intervalMs = 5000, wait = sleep } = {}) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const open = await listOpenIssues(github, repo, label)
+    if (open.some((entry) => entry.number === number)) return attempt
+    if (attempt < attempts) await wait(intervalMs)
+  }
+  return null
+}
+
 /**
  * 通知の経路が実際に動くことを確かめる（手動実行で test_alert を選んだときだけ）。
  * 本番の通知と同じ権限・同じ呼び出し（ラベル作成 → Issue 作成 → ラベルで検索 → 更新 → コメント → クローズ）を通す。
  * テスト用の Issue は、作ってすぐ閉じる。
+ * @returns {Promise<{ number: number, attempts: number }>} 作った Issue の番号と、ラベル検索で見つかるまでの回数
  */
-async function testAlertChannel({ github, context }) {
+async function testAlertChannel({ github, context, wait }) {
   const runUrl = runUrlOf(context)
   await ensureLabel(github, context.repo, {
     name: ALERT_LABEL,
@@ -116,11 +132,12 @@ async function testAlertChannel({ github, context }) {
     body: `通知の動作確認のために作成した Issue です。対応は不要で、このあと自動で閉じます。\n\n実行ログ: ${runUrl}`,
     labels: [ALERT_LABEL],
   })
+  let attempts = null
   try {
     const labelled = (issue.labels ?? []).some((label) => (typeof label === 'string' ? label : label.name) === ALERT_LABEL)
     if (!labelled) throw new Error(`作成した Issue #${issue.number} に、ラベル ${ALERT_LABEL} が付いていません`)
-    const open = await listOpenIssues(github, context.repo, ALERT_LABEL)
-    if (!open.some((entry) => entry.number === issue.number)) {
+    attempts = await waitUntilListed(github, context.repo, ALERT_LABEL, issue.number, { wait })
+    if (attempts === null) {
       throw new Error(`作成した Issue #${issue.number} を、ラベル ${ALERT_LABEL} で見つけられません`)
     }
     await github.rest.issues.update({
@@ -137,7 +154,7 @@ async function testAlertChannel({ github, context }) {
     // 途中で失敗しても、テスト用の Issue を開いたままにしない（本物の通知と取り違えるため）
     await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' })
   }
-  return issue.number
+  return { number: issue.number, attempts }
 }
 
 /** 交通タブの手入力データを見直すための Issue の内容。 */

@@ -26,7 +26,7 @@ interface IssuesModule {
   decideAlert(input: AlertInput): Decision
   ensureLabel(github: unknown, repo: unknown, label: Label): Promise<void>
   syncAlertIssue(args: { github: unknown; context: unknown; results: Omit<AlertInput, 'runUrl'> }): Promise<Decision>
-  testAlertChannel(args: { github: unknown; context: unknown }): Promise<number>
+  testAlertChannel(args: { github: unknown; context: unknown; wait?: (ms: number) => Promise<void> }): Promise<{ number: number; attempts: number }>
   buildTransportReminder(now: Date): { title: string; body: string }
   createTransportReminder(args: { github: unknown; context: unknown; now?: Date }): Promise<number>
 }
@@ -46,10 +46,16 @@ interface FakeIssue {
 }
 type Call = [name: string, args: Record<string, unknown>]
 
-/** GitHub の Issue API の代役。呼び出しを記録し、開いている Issue の一覧を持つ。 */
-function fakeGithub(options: { open?: FakeIssue[]; labelError?: number; dropLabels?: boolean; failOn?: string } = {}) {
+/**
+ * GitHub の Issue API の代役。呼び出しを記録し、開いている Issue の一覧を持つ。
+ * `listLag`: 作ったばかりの Issue が、ラベルでの検索に出てくるまでの検索回数（実際の GitHub でも反映に数秒かかる）。
+ */
+function fakeGithub(
+  options: { open?: FakeIssue[]; labelError?: number; dropLabels?: boolean; failOn?: string; listLag?: number } = {}
+) {
   const calls: Call[] = []
   const open: FakeIssue[] = [...(options.open ?? [])]
+  const notYetListed = new Map<number, number>()
   let nextNumber = 100
   const record = (name: string, args: Record<string, unknown>) => {
     calls.push([name, args])
@@ -62,13 +68,19 @@ function fakeGithub(options: { open?: FakeIssue[]; labelError?: number; dropLabe
     },
     listForRepo: async (args: Record<string, unknown>) => {
       record('listForRepo', args)
-      return { data: open.filter((issue) => issue.labels.some((label) => label.name === args.labels)) }
+      const visible = open.filter((issue) => {
+        const remaining = notYetListed.get(issue.number) ?? 0
+        if (remaining > 0) notYetListed.set(issue.number, remaining - 1)
+        return remaining === 0
+      })
+      return { data: visible.filter((issue) => issue.labels.some((label) => label.name === args.labels)) }
     },
     create: async (args: Record<string, unknown>) => {
       record('create', args)
       const labels = options.dropLabels ? [] : (args.labels as string[]).map((name) => ({ name }))
       const issue: FakeIssue = { number: nextNumber++, title: args.title as string, labels }
       open.push(issue)
+      if (options.listLag) notYetListed.set(issue.number, options.listLag)
       return { data: issue }
     },
     update: async (args: Record<string, unknown>) => {
@@ -208,12 +220,42 @@ describe('syncAlertIssue: 問題があれば Issue を作り、復旧したら�
 })
 
 describe('testAlertChannel: 通知の経路の動作確認', () => {
+  /** 待ち時間を実際には待たず、何ミリ秒待とうとしたかだけを記録する */
+  const recordWaits = () => {
+    const waits: number[] = []
+    return { waits, wait: async (ms: number) => void waits.push(ms) }
+  }
+
   it('作成 → ラベルで検索 → 更新 → コメント → クローズを通し、Issue を開いたままにしない', async () => {
     const fake = fakeGithub()
-    const number = await issues.testAlertChannel({ github: fake.github, context: CONTEXT })
+    const { waits, wait } = recordWaits()
+    const result = await issues.testAlertChannel({ github: fake.github, context: CONTEXT, wait })
     expect(fake.names()).toEqual(['createLabel', 'create', 'listForRepo', 'update', 'createComment', 'update'])
     expect(fake.calls[1]?.[1]).toMatchObject({ title: issues.TEST_TITLE, labels: [issues.ALERT_LABEL] })
-    expect(fake.calls.at(-1)?.[1]).toMatchObject({ issue_number: number, state: 'closed' })
+    expect(fake.calls.at(-1)?.[1]).toMatchObject({ issue_number: result.number, state: 'closed' })
+    expect(result.attempts).toBe(1)
+    expect(waits).toEqual([])
+    expect(fake.open).toHaveLength(0)
+  })
+
+  it('作った直後はラベルでの検索に出てこなくても、待って確かめ直す（GitHub 側の反映に数秒かかる）', async () => {
+    const fake = fakeGithub({ listLag: 2 })
+    const { waits, wait } = recordWaits()
+    const result = await issues.testAlertChannel({ github: fake.github, context: CONTEXT, wait })
+    expect(result.attempts).toBe(3)
+    expect(waits).toEqual([5000, 5000])
+    expect(fake.names()).toEqual(['createLabel', 'create', 'listForRepo', 'listForRepo', 'listForRepo', 'update', 'createComment', 'update'])
+    expect(fake.open).toHaveLength(0)
+  })
+
+  it('待っても検索に出てこなければ、失敗として知らせる（テスト用の Issue は閉じる）', async () => {
+    const fake = fakeGithub({ listLag: 99 })
+    const { waits, wait } = recordWaits()
+    await expect(issues.testAlertChannel({ github: fake.github, context: CONTEXT, wait })).rejects.toThrow(
+      /ラベル scrape-alert で見つけられません/
+    )
+    expect(waits).toHaveLength(5) // 6回検索し、その間に5回待つ
+    expect(fake.calls.at(-1)?.[1]).toMatchObject({ state: 'closed' })
     expect(fake.open).toHaveLength(0)
   })
 

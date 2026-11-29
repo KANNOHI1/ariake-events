@@ -134,8 +134,8 @@ jobs:
         with:
           script: |
             const { testAlertChannel } = require('./.github/scripts/issues.cjs')
-            const number = await testAlertChannel({ github, context })
-            core.notice(`通知の動作確認に成功しました（テスト用の Issue #${number} を作って閉じました）`)
+            const { number, attempts } = await testAlertChannel({ github, context })
+            core.notice(`通知の動作確認に成功しました（テスト用の Issue #${number} を作って閉じました。ラベルでの検索は ${attempts} 回目で見つかりました）`)
 
       # 問題は Issue にして残す（復旧したら自動で閉じる）
       - name: Open or close the alert issue
