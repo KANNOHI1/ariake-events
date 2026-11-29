@@ -9,7 +9,7 @@ import { datesToPeriods, eachDay, makeISODate, type ISODate } from '@ariake/shar
 import { classifyStageEvent } from '../lib/category'
 import { cleanText, hasClockTime, toAbsoluteUrl } from '../lib/text'
 import type { EventDraft, Source, SourceContext, SourceResult } from './types'
-import { splitStatus } from './types'
+import { splitStatusOf } from './types'
 
 const FACILITY = 'ariake-arena' as const
 const ORIGIN = 'https://ariake-arena.tokyo'
@@ -133,16 +133,28 @@ export function resolveNames(name: string, subTitle: string): { title: string; p
   return { title: subTitle, performers: name }
 }
 
-export function parseArenaPage(html: string, page: MonthPage): { drafts: EventDraft[]; warnings: string[] } {
+export interface ArenaPageResult {
+  drafts: EventDraft[]
+  warnings: string[]
+  /** 月ナビがある = 公演一覧のページとして読めている（メンテナンス画面などではない） */
+  hasMonthNav: boolean
+}
+
+export function parseArenaPage(html: string, page: MonthPage): ArenaPageResult {
   const $ = cheerio.load(html)
   const drafts: EventDraft[] = []
   const warnings: string[] = []
+  const hasMonthNav = parseMonthNav(html).length > 0
 
   $("li[id^='detail-']").each((_, el) => {
     const $el = $(el)
     const key = ($el.attr('id') ?? '').replace(/^detail-/, '')
-    const name = cleanText($el.find('.event_name p').first().text())
-    const subTitle = cleanText($el.find('p.sub_title').first().text())
+    // 【公演中止】は見出し（アーティスト名）側に付くことも、副題（ツアー名）側に付くこともある
+    const marked = splitStatusOf(
+      cleanText($el.find('.event_name p').first().text()),
+      cleanText($el.find('p.sub_title').first().text())
+    )
+    const [name = '', subTitle = ''] = marked.texts
     if (!key || (!name && !subTitle)) {
       warnings.push(`${page.url}: 名称の無い項目 (${$el.attr('id') ?? 'id無し'})`)
       return
@@ -167,7 +179,8 @@ export function parseArenaPage(html: string, page: MonthPage): { drafts: EventDr
     const { times, timeNote } = parseShowTimes(timeLines, dates, page)
 
     const names = resolveNames(name, subTitle)
-    const { title, status } = splitStatus(names.title)
+    const { title } = names
+    const status = marked.status
     const officialUrl = toAbsoluteUrl($el.find('tr.url_area a').first().attr('href'), ORIGIN)
     // 画像は予約システムの転送 URL（…/rails/active_storage/blobs/redirect/…）。この URL 自体は
     // 期限が無く、開くたびに5分間有効な配信 URL へ転送される。転送先ではなく、この URL を持つ。
@@ -191,7 +204,7 @@ export function parseArenaPage(html: string, page: MonthPage): { drafts: EventDr
     })
   })
 
-  return { drafts, warnings }
+  return { drafts, warnings, hasMonthNav }
 }
 
 async function collect(ctx: SourceContext): Promise<SourceResult> {
@@ -203,16 +216,19 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
 
   const byKey = new Map<string, EventDraft>()
   const warnings: string[] = []
+  const problems: string[] = []
   for (const page of pages) {
     const html = page.url === TOP_URL ? topHtml : await ctx.fetchText(page.url)
     const parsed = parseArenaPage(html, page)
+    // 月ページが公演一覧として読めていないのに「0件」として扱うと、その月の公演を消してしまう
+    if (!parsed.hasMonthNav) problems.push(`${page.url}: 公演一覧のページとして読み取れない`)
     warnings.push(...parsed.warnings)
     // 月またぎの公演は2つの月ページに出る。先に出た方（開始月側）を採用する
     for (const draft of parsed.drafts) if (!byKey.has(draft.key)) byKey.set(draft.key, draft)
   }
 
   ctx.log(`有明アリーナ: ${pages.length} か月分 → 公演 ${byKey.size} 件`)
-  return { drafts: [...byKey.values()], problems: [], warnings }
+  return { drafts: [...byKey.values()], problems, warnings }
 }
 
 export const ariakeArenaSource: Source = { facility: FACILITY, collect }

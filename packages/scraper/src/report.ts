@@ -4,7 +4,10 @@ import type { PipelineReport } from './pipeline'
 
 const MAX_LISTED_WARNINGS = 10
 
-export function formatReport(report: PipelineReport): string {
+/**
+ * @param notes 施設の取得とは別に、人が確認すべき点（前回データを読めなかった等）
+ */
+export function formatReport(report: PipelineReport, notes: readonly string[] = []): string {
   const { dataset, outcomes } = report
   const generated = new Date(dataset.generatedAt)
   const lines: string[] = [
@@ -39,6 +42,19 @@ export function formatReport(report: PipelineReport): string {
     lines.push('')
   }
 
-  if (!report.degraded) lines.push('すべての施設を正常に取得しました。', '')
+  if (notes.length > 0) {
+    lines.push('### そのほかの要確認事項', '')
+    for (const note of notes) lines.push(`- ${note}`)
+    lines.push('')
+  }
+
+  if (dataset.pendingRemoval.length > 0) {
+    lines.push(
+      `公式サイトに見当たらなくなった「これから開催」のイベントが ${dataset.pendingRemoval.length} 件あります。次回の取得でも見当たらなければ外します。`,
+      ''
+    )
+  }
+
+  if (!report.degraded && notes.length === 0) lines.push('すべての施設を正常に取得しました。', '')
   return lines.join('\n')
 }

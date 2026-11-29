@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   detailKeyOf,
+  isListPage,
   parseCalendarApi,
   parseDetail,
   parseListKeys,
@@ -45,6 +46,14 @@ describe('parseListKeys', () => {
 
   it('「該当するイベントはありません」のページは空', () => {
     expect(parseListKeys(fixture('tokyo-garden-theater/list-empty.html'))).toEqual([])
+  })
+})
+
+describe('isListPage', () => {
+  it('月ナビのあるページだけを一覧ページとみなす（0件のページも一覧ページ）', () => {
+    expect(isListPage(fixture('tokyo-garden-theater/list-2026-12.html'))).toBe(true)
+    expect(isListPage(fixture('tokyo-garden-theater/list-empty.html'))).toBe(true)
+    expect(isListPage('<html><body><p>ただいまメンテナンス中です</p></body></html>')).toBe(false)
   })
 })
 
@@ -97,6 +106,19 @@ describe('parseDetail', () => {
 
   it('画像の無い公演は imageUrl を null にする', () => {
     expect(parseEvent('detail-5338.html', '5338').imageUrl).toBeNull()
+  })
+
+  it('出演者欄に付いた【公演中止】も状態として読む', () => {
+    const html = fixture('tokyo-garden-theater/detail-4423.html').replace(
+      /(<h2 class="title"[^>]*>)なとり/,
+      '$1【公演中止】なとり'
+    )
+    const result = parseDetail(html, detailUrl('4423'))
+    expect(result.kind === 'event' && result.draft).toMatchObject({
+      status: 'cancelled',
+      title: 'なとり ONE-MAN LIVE TOUR「行進」',
+      performers: 'なとり',
+    })
   })
 
   it('非公開（Private）の利用は公演として扱わない', () => {
@@ -154,5 +176,22 @@ describe('tokyoGardenTheaterSource.collect', () => {
     expect(apiCalls[3]).toMatch(/date=2027-1$/)
     // 一覧ページは、これからの日付がある月（11月）だけ見る
     expect(requested.filter((entry) => entry.includes('/schedule/?date='))).toEqual([`${BASE}/schedule/?date=2026-11`])
+  })
+
+  it('一覧ページが一覧として読めなければ、取得失敗として報告する', async () => {
+    const fetchText = async (url: string, options?: { form?: Record<string, string> }): Promise<string> => {
+      if (url.endsWith('/api_event/')) {
+        return options?.form?.date === '2026-11' ? fixture('tokyo-garden-theater/calendar-2026-11.json') : '{}'
+      }
+      if (url.includes('/schedule/?date=')) return '<html><body><p>ただいまメンテナンス中です</p></body></html>'
+      return fixture('tokyo-garden-theater/detail-4423.html')
+    }
+    const result = await tokyoGardenTheaterSource.collect({ fetchText, today: FIXTURE_TODAY, log: () => {} })
+    expect(result.problems).toEqual([`${BASE}/schedule/?date=2026-11: イベント一覧のページとして読み取れない`])
+  })
+
+  it('カレンダー API が JSON 以外（エラー画面など）を返したら、例外にして取得失敗にする', async () => {
+    const fetchText = async (): Promise<string> => '<html><body>502 Bad Gateway</body></html>'
+    await expect(tokyoGardenTheaterSource.collect({ fetchText, today: FIXTURE_TODAY, log: () => {} })).rejects.toThrow()
   })
 })

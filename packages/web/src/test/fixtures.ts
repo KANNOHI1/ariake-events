@@ -137,5 +137,6 @@ export const makeDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
     '2026-12-06': { level: 1, visitors: 8_000, byFacility: { 'toyota-arena-tokyo': 8_000 } },
   },
   events: [makeEvent(), SHOCK, COMIC_CITY, BLEAGUE, CANCELLED, CAMPAIGN, EXPO],
+  pendingRemoval: [],
   ...overrides,
 })

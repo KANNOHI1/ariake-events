@@ -77,3 +77,17 @@ export function splitStatus(rawTitle: string): { title: string; status: EventSta
   }
   return { title: title.trim() || rawTitle, status }
 }
+
+/**
+ * 公演名欄と出演者欄のように、複数の欄のどれに印が付いていても状態として読む。
+ * どれか1つでも中止なら中止、そうでなく延期があれば延期。印は各欄から外す。
+ */
+export function splitStatusOf(...rawTexts: string[]): { texts: string[]; status: EventStatus } {
+  const parts = rawTexts.map((text) => (text ? splitStatus(text) : { title: text, status: 'scheduled' as EventStatus }))
+  const status: EventStatus = parts.some((part) => part.status === 'cancelled')
+    ? 'cancelled'
+    : parts.some((part) => part.status === 'postponed')
+      ? 'postponed'
+      : 'scheduled'
+  return { texts: parts.map((part) => part.title), status }
+}

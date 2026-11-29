@@ -47,7 +47,7 @@ export interface PipelineOptions {
   previous: Dataset | null
   sources?: readonly Source[]
   log?: (message: string) => void
-  /** 件数の急減を正当な変化として受け入れる（急減ガードを外す） */
+  /** 件数の急減を正当な変化として受け入れる（急減ガードを外し、見当たらないイベントを猶予なしに外す） */
   acceptDrop?: boolean
   sourceTimeoutMs?: number
 }
@@ -95,6 +95,8 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRep
   const events: EventRecord[] = []
   const outcomes: FacilityOutcome[] = []
   const statuses: SourceStatus[] = []
+  const previousPending = new Set(previous?.pendingRemoval ?? [])
+  const pendingRemoval: string[] = []
 
   for (const { id: facility } of FACILITIES) {
     const previousEvents = previous?.events.filter((event) => event.facility === facility) ?? []
@@ -129,12 +131,22 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRep
 
     let facilityEvents: EventRecord[]
     if (failure !== null) {
-      // 失敗: 前回のデータを残す（保持期限を過ぎたものだけ落とす）
+      // 失敗: 前回のデータを残す（保持期限を過ぎたものだけ落とす）。削除待ちの状態もそのまま持ち越す
       const cutoff = addDays(today, -RETENTION_DAYS)
       facilityEvents = previousEvents.filter((event) => lastDateOf(event) >= cutoff)
+      pendingRemoval.push(...facilityEvents.filter((event) => previousPending.has(event.id)).map((event) => event.id))
     } else {
-      const merged = mergeFacility({ previous: previousEvents, drafts, now: nowIso, today })
+      const merged = mergeFacility({
+        previous: previousEvents,
+        previousPending,
+        drafts,
+        now: nowIso,
+        today,
+        // 人が公式サイトを確かめたうえで急減を受け入れるときは、猶予なしに外す
+        removeMissingNow: options.acceptDrop,
+      })
       facilityEvents = merged.events
+      pendingRemoval.push(...merged.pendingRemoval)
       warnings.push(...merged.rejected.map((line) => `形式が不正なため除外: ${line}`))
     }
 
@@ -168,6 +180,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRep
     holidays: holidaysBetween(rangeStart, rangeEnd),
     days: computeDays(sorted, rangeStart, rangeEnd),
     events: sorted,
+    pendingRemoval: [...pendingRemoval].sort(),
   } satisfies Dataset)
 
   const degraded = outcomes.some((outcome) => !outcome.ok || outcome.warnings.length > 0)

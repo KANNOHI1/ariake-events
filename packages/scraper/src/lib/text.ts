@@ -22,13 +22,24 @@ export function textOrNull(value: string | null | undefined): string | null {
   return text.length > 0 ? text : null
 }
 
+const CLOCK = '\\d{1,2}[:：]\\d{2}'
+const START_LABEL = '(?:開演|START|TIP\\s*OFF|KICK\\s*OFF)'
+// "開演 17:00" "START 19:00" "TIPOFF：15:05" "開演／18:30"
+const LABEL_THEN_TIME = new RegExp(`${START_LABEL}\\s*[：:／/]?\\s*${CLOCK}`, 'gi')
+// "17:30開演"
+const TIME_THEN_LABEL = new RegExp(`${CLOCK}\\s*${START_LABEL}`, 'gi')
+
 /**
  * 時刻表記から1日あたりの公演回数を数える（来場者数の見積もり用）。
- * 「開演」「START」「TIPOFF」の出現回数と、①②のような回次表記の数の大きい方。1〜3 に丸める。
+ *
+ * 数えるのは「時刻を伴う開演表記」と、①②のような回次表記。1〜3 に丸める。
+ * 「※開場・開演時間は変更になる場合があります」のような注記の中の語は数えない。
  */
 export function countShows(timeText: string | null | undefined): number {
-  if (!timeText) return 1
-  const starts = timeText.match(/開演|START|TIP\s*OFF|KICK\s*OFF/gi)?.length ?? 0
+  if (!timeText || !hasClockTime(timeText)) return 1
+  const labelled = timeText.match(LABEL_THEN_TIME)?.length ?? 0
+  // 表記の向きが混ざると二重に数えるので、"開演 17:00" 型が1つも無いときだけ "17:30開演" 型を数える
+  const starts = labelled > 0 ? labelled : (timeText.match(TIME_THEN_LABEL)?.length ?? 0)
   const rounds = new Set(timeText.match(/[①-⑨]/g) ?? []).size
   return Math.min(3, Math.max(1, starts, rounds))
 }

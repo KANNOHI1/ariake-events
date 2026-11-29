@@ -42,32 +42,50 @@ export function toRecord(draft: EventDraft, previous: EventRecord | undefined, n
   }
 }
 
+/**
+ * 開催中に公式の一覧から消えたイベントを「開催中」として残すのは、残りがこの日数以内のものだけ。
+ * 公演は開始と同時に一覧から外されることがあるが、まだ何か月も続く催事が消えたなら取り下げとみなす。
+ */
+export const ONGOING_KEEP_DAYS = 7
+
 export interface MergeResult {
   events: EventRecord[]
   /** スキーマに合わず捨てたイベントの説明 */
   rejected: string[]
+  /** 今回は残したが、次回も見当たらなければ外すイベントの id */
+  pendingRemoval: string[]
 }
 
 /**
  * 1施設分のマージ。
  *
- * - 今回取得できたもの          → 最新の内容で更新（初出日時は引き継ぐ）
+ * - 今回取得できたもの → 最新の内容で更新（初出日時は引き継ぐ）
  * - 前回あって今回無いもの
- *     - すでに終了              → 保持（RETENTION_DAYS を過ぎたら削除）
- *     - 開催中（今日が期間内）  → 保持（公式サイトが開催中の公演を一覧から外すため）
- *     - これから開催            → 削除（公式サイトから取り下げられた）
+ *     - 前回も見当たらなかった（削除待ち）      → 外す
+ *     - すでに終了                            → 残す（RETENTION_DAYS を過ぎたら外す）
+ *     - 開催中で、残り ONGOING_KEEP_DAYS 日以内 → 残す（公式サイトが開催中の公演を一覧から外すため）
+ *     - それ以外（これから開催／まだ長く続く） → 今回は残して削除待ちにする。次回も無ければ外す
+ *
+ * 1回見当たらないだけでは外さないのは、月ページが一時的に空で返るなどの取得漏れで
+ * イベントを消してしまわないため。removeMissingNow を付けると、その猶予なしに外す。
  */
 export function mergeFacility(params: {
   previous: readonly EventRecord[]
+  /** 前回の実行で「削除待ち」になっていた id */
+  previousPending?: ReadonlySet<string>
   drafts: readonly EventDraft[]
   now: string
   today: ISODate
+  removeMissingNow?: boolean
 }): MergeResult {
   const { previous, drafts, now, today } = params
+  const previousPending = params.previousPending ?? new Set<string>()
   const cutoff = addDays(today, -RETENTION_DAYS)
+  const ongoingLimit = addDays(today, ONGOING_KEEP_DAYS)
   const previousById = new Map(previous.map((event) => [event.id, event]))
   const merged = new Map<string, EventRecord>()
   const rejected: string[] = []
+  const pending = new Set<string>()
 
   for (const draft of drafts) {
     const id = eventIdOf(draft.facility, draft.key)
@@ -83,12 +101,23 @@ export function mergeFacility(params: {
 
   for (const event of previous) {
     if (merged.has(event.id)) continue
-    const stillRelevant = firstDateOf(event) <= today // 終了済み、または開催中
-    if (stillRelevant) merged.set(event.id, event)
+    if (previousPending.has(event.id)) continue // 2回続けて見当たらない
+
+    const first = firstDateOf(event)
+    const last = lastDateOf(event)
+    const ended = last < today
+    const endingSoon = first <= today && last <= ongoingLimit
+    if (ended || endingSoon) {
+      merged.set(event.id, event)
+    } else if (!params.removeMissingNow) {
+      merged.set(event.id, event)
+      pending.add(event.id)
+    }
   }
 
   const events = [...merged.values()].filter((event) => lastDateOf(event) >= cutoff)
-  return { events, rejected }
+  const kept = new Set(events.map((event) => event.id))
+  return { events, rejected, pendingRemoval: [...pending].filter((id) => kept.has(id)) }
 }
 
 /** 全施設分を、開催日 → 施設 → タイトルの順に安定して並べる（差分を読みやすくするため）。 */

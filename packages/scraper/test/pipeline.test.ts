@@ -126,14 +126,60 @@ describe('runPipeline: 施設単位の失敗', () => {
     expect(dataset.sources.find((source) => source.facility === 'tokyo-big-sight')?.message).toMatch(/急減した（前回 20 件 → 今回 9 件）/)
   })
 
-  it('急減でも、半分以上残っていれば通常の変化として受け入れる', async () => {
+  it('急減でも、半分以上残っていれば通常の変化として受け入れる（消えた分は次回まで削除待ち）', async () => {
     const previous = await previousWith('tokyo-big-sight', 20)
-    const { dataset } = await run(
-      healthySources({ 'tokyo-big-sight': stubSource('tokyo-big-sight', { drafts: draftsFor('tokyo-big-sight', 10) }) }),
+    const halved = () => healthySources({ 'tokyo-big-sight': stubSource('tokyo-big-sight', { drafts: draftsFor('tokyo-big-sight', 10) }) })
+    const first = await run(halved(), previous)
+    const bigSight = (dataset: Dataset) => dataset.events.filter((event) => event.facility === 'tokyo-big-sight')
+
+    expect(first.dataset.sources.find((source) => source.facility === 'tokyo-big-sight')?.ok).toBe(true)
+    expect(bigSight(first.dataset)).toHaveLength(20)
+    expect(first.dataset.pendingRemoval).toHaveLength(10)
+
+    // 次の取得でも見当たらなければ外れる
+    const second = await runPipeline({
+      now: new Date('2026-11-30T00:10:00.000Z'),
+      fetchText: unusedFetch,
+      previous: first.dataset,
+      sources: halved(),
+    })
+    expect(bigSight(second.dataset)).toHaveLength(10)
+    expect(second.dataset.pendingRemoval).toEqual([])
+  })
+
+  it('1回だけ取得から漏れたイベントは、次の取得で戻れば消えない', async () => {
+    const previous = await previousWith('ariake-arena', 12)
+    const partial = await run(
+      healthySources({ 'ariake-arena': stubSource('ariake-arena', { drafts: draftsFor('ariake-arena', 9) }) }),
       previous
     )
-    expect(dataset.sources.find((source) => source.facility === 'tokyo-big-sight')?.ok).toBe(true)
-    expect(dataset.events.filter((event) => event.facility === 'tokyo-big-sight')).toHaveLength(10)
+    expect(partial.dataset.events.filter((event) => event.facility === 'ariake-arena')).toHaveLength(12)
+    expect(partial.dataset.pendingRemoval).toHaveLength(3)
+
+    const recovered = await runPipeline({
+      now: new Date('2026-11-30T00:10:00.000Z'),
+      fetchText: unusedFetch,
+      previous: partial.dataset,
+      sources: healthySources({ 'ariake-arena': stubSource('ariake-arena', { drafts: draftsFor('ariake-arena', 12) }) }),
+    })
+    expect(recovered.dataset.events.filter((event) => event.facility === 'ariake-arena')).toHaveLength(12)
+    expect(recovered.dataset.pendingRemoval).toEqual([])
+  })
+
+  it('取得に失敗した施設の削除待ちは、そのまま次回に持ち越す', async () => {
+    const previous = await previousWith('ariake-arena', 12)
+    const partial = await run(
+      healthySources({ 'ariake-arena': stubSource('ariake-arena', { drafts: draftsFor('ariake-arena', 9) }) }),
+      previous
+    )
+    const failed = await runPipeline({
+      now: new Date('2026-11-30T00:10:00.000Z'),
+      fetchText: unusedFetch,
+      previous: partial.dataset,
+      sources: healthySources({ 'ariake-arena': stubSource('ariake-arena', new Error('HTTP 503')) }),
+    })
+    expect(failed.dataset.events.filter((event) => event.facility === 'ariake-arena')).toHaveLength(12)
+    expect(failed.dataset.pendingRemoval).toEqual(partial.dataset.pendingRemoval)
   })
 
   it('acceptDrop を付ければ急減を受け入れる', async () => {
@@ -145,6 +191,7 @@ describe('runPipeline: 施設単位の失敗', () => {
     )
     expect(dataset.sources.find((source) => source.facility === 'tokyo-big-sight')?.ok).toBe(true)
     expect(dataset.events.filter((event) => event.facility === 'tokyo-big-sight')).toHaveLength(3)
+    expect(dataset.pendingRemoval).toEqual([]) // 人が確かめたうえでの受け入れなので、猶予なしに外す
   })
 
   it('応答しない施設はタイムアウトさせ、ほかの施設を待たせない', async () => {

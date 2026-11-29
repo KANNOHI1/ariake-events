@@ -168,6 +168,11 @@ export interface Dataset {
   /** 混雑度のある日だけ入る。無い日は「空いている」。 */
   days: Record<ISODate, DayStat>
   events: EventRecord[]
+  /**
+   * 直近の取得で公式サイトに見当たらなかった、これから開催のイベントの id。
+   * 一時的な取得漏れで消してしまわないよう、すぐには外さず、次回も見当たらなければ外す。
+   */
+  pendingRemoval: string[]
 }
 
 // ---- 検証 ---------------------------------------------------------------
@@ -181,7 +186,10 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 const isNonEmptyString = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0
 const isNullableString = (v: unknown): v is string | null => v === null || typeof v === 'string'
-const isTimestamp = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v))
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
+// Date.parse は "1" のような文字列も日時として受け付けるので、形式も確かめる
+const isTimestamp = (v: unknown): v is string =>
+  typeof v === 'string' && ISO_TIMESTAMP.test(v) && !Number.isNaN(Date.parse(v))
 const isHttpUrl = (v: unknown): v is string => typeof v === 'string' && /^https?:\/\/\S+$/.test(v)
 
 /** イベント1件の問題点を列挙する。問題なければ空配列。 */
@@ -261,9 +269,11 @@ function findDatasetIssues(value: unknown): string[] {
         issues.push(`sources に不正な項目: ${JSON.stringify(s)}`)
       }
     }
-    const seen = new Set((d.sources as Array<{ facility?: unknown }>).map((s) => s?.facility))
+    const facilities = (d.sources as Array<{ facility?: unknown }>).map((s) => s?.facility)
     for (const id of FACILITY_IDS) {
-      if (!seen.has(id)) issues.push(`sources に ${id} が無い`)
+      const count = facilities.filter((facility) => facility === id).length
+      if (count === 0) issues.push(`sources に ${id} が無い`)
+      if (count > 1) issues.push(`sources に ${id} が重複している`)
     }
   }
 
@@ -291,10 +301,10 @@ function findDatasetIssues(value: unknown): string[] {
     }
   }
 
+  const ids = new Set<string>()
   if (!Array.isArray(d.events)) {
     issues.push('events が配列ではない')
   } else {
-    const ids = new Set<string>()
     for (const event of d.events) {
       const eventIssues = findEventIssues(event)
       const label = isRecord(event) && typeof event.id === 'string' ? event.id : '(id不明)'
@@ -304,6 +314,14 @@ function findDatasetIssues(value: unknown): string[] {
         ids.add(event.id)
       }
       if (issues.length > MAX_ISSUES) break
+    }
+  }
+
+  if (!Array.isArray(d.pendingRemoval)) {
+    issues.push('pendingRemoval が配列ではない')
+  } else {
+    for (const id of d.pendingRemoval) {
+      if (typeof id !== 'string' || !ids.has(id)) issues.push(`pendingRemoval に events に無い id: ${String(id)}`)
     }
   }
 

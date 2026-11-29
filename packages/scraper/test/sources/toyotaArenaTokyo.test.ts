@@ -88,9 +88,27 @@ describe('parseToyotaPage', () => {
     expect(chinchiro?.performers).toBe('粗品・前田龍二・シモタ・大東翔生')
   })
 
-  it('公演の無い月は空', () => {
+  it('公演の無い月は空（月の切り替えボタンはあるので、一覧ページとしては読めている）', () => {
     const empty = parseToyotaPage(fixture('toyota-arena-tokyo/2027-05-empty.html'), monthUrl(2027, 5))
-    expect(empty).toEqual({ drafts: [], nonPublic: 0, warnings: [] })
+    expect(empty).toEqual({ drafts: [], nonPublic: 0, warnings: [], hasMonthNav: true })
+  })
+
+  it('月の切り替えボタンが無いページ（メンテナンス画面など）は、一覧として読めていないと報告する', () => {
+    const page = parseToyotaPage('<html><body><p>ただいまメンテナンス中です</p></body></html>', NOV_URL)
+    expect(page).toEqual({ drafts: [], nonPublic: 0, warnings: [], hasMonthNav: false })
+  })
+
+  it('外部リンクの公演に【公演中止】が付いても、識別子は変わらない', () => {
+    const before = november.drafts.find((draft) => draft.url === 'https://gift-idol.jp/index.html')
+    // 詳細ページの無い 11/27 の項目のタイトルにだけ印を付ける
+    const html = fixture('toyota-arena-tokyo/2026-11.html').replace(
+      /(2026\.11\.27[\s\S]*?)GIFT ～Girls Idol Festival Tokyo～/,
+      '$1【公演中止】GIFT ～Girls Idol Festival Tokyo～'
+    )
+    const after = parseToyotaPage(html, NOV_URL).drafts.find((draft) => draft.url === 'https://gift-idol.jp/index.html')
+    expect(after?.status).toBe('cancelled')
+    expect(after?.title).toBe('GIFT ～Girls Idol Festival Tokyo～')
+    expect(after?.key).toBe(before?.key)
   })
 })
 
@@ -110,6 +128,16 @@ describe('toyotaArenaTokyoSource.collect', () => {
     expect(requested[13]).toBe(monthUrl(2027, 11))
     expect(result.problems).toEqual([])
     expect(result.drafts).toHaveLength(20 + 19)
+  })
+
+  it('途中の月ページだけが読めない場合も、取得失敗として報告する（その月の公演を消さないため）', async () => {
+    const fetchText = async (url: string): Promise<string> => {
+      if (url === monthUrl(2026, 11)) return fixture('toyota-arena-tokyo/2026-11.html')
+      if (url === monthUrl(2026, 12)) return '<html><body><p>ただいまメンテナンス中です</p></body></html>'
+      return fixture('toyota-arena-tokyo/2027-05-empty.html')
+    }
+    const result = await toyotaArenaTokyoSource.collect({ fetchText, today: FIXTURE_TODAY, log: () => {} })
+    expect(result.problems).toEqual([`${monthUrl(2026, 12)}: 公演一覧のページとして読み取れない`])
   })
 
   it('どの月にも項目が無ければ取得失敗として報告する', async () => {

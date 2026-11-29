@@ -2,8 +2,8 @@
  * 施設サイトへの HTTP 取得。
  *
  * - 同じホストへのリクエストは直列にし、間隔を空ける（相手サイトに負荷をかけない）
- * - タイムアウト・一時的な失敗（通信断、408/425/429/5xx）は間隔を空けて再試行する
- * - 4xx など再試行しても変わらない失敗は即座に HttpError にする
+ * - タイムアウト・一時的な失敗（通信断、本文の読み取り中の切断、408/425/429、5xx 全般）は間隔を空けて再試行する
+ * - それ以外の 4xx など、再試行しても変わらない失敗は即座に HttpError にする
  */
 
 export interface RequestOptions {
@@ -39,7 +39,11 @@ export interface HttpClientOptions {
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36'
 
-const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504])
+const RETRYABLE_CLIENT_STATUS = new Set([408, 425, 429])
+
+/** 待てば直る見込みのある失敗か（通信そのものの失敗は status が null） */
+const isRetryable = (status: number | null): boolean =>
+  status === null || status >= 500 || RETRYABLE_CLIENT_STATUS.has(status)
 
 const defaultSleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -66,21 +70,23 @@ export function createHttpClient(options: HttpClientOptions = {}): FetchText {
       body = new URLSearchParams(request.form).toString()
     }
 
-    let response: Response
+    // ヘッダーを受け取ったあと、本文の途中で切断・タイムアウトすることもある。
+    // 本文の読み取りまでを1回の試行として扱い、どの段階の失敗も URL 付きの HttpError にする。
     try {
-      response = await fetchImpl(url, {
+      const response = await fetchImpl(url, {
         method: request.method ?? (body === undefined ? 'GET' : 'POST'),
         headers,
         body,
         redirect: 'follow',
         signal: AbortSignal.timeout(timeoutMs),
       })
+      if (!response.ok) throw new HttpError(url, response.status, `HTTP ${response.status}`)
+      return await response.text()
     } catch (error) {
+      if (error instanceof HttpError) throw error
       const reason = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
       throw new HttpError(url, null, `通信に失敗 (${reason})`)
     }
-    if (!response.ok) throw new HttpError(url, response.status, `HTTP ${response.status}`)
-    return response.text()
   }
 
   const withRetry = async (url: string, request: RequestOptions): Promise<string> => {
@@ -88,8 +94,7 @@ export function createHttpClient(options: HttpClientOptions = {}): FetchText {
       try {
         return await attempt(url, request)
       } catch (error) {
-        const retryable =
-          error instanceof HttpError && (error.status === null || RETRYABLE_STATUS.has(error.status))
+        const retryable = error instanceof HttpError && isRetryable(error.status)
         if (!retryable || tryIndex >= retries) throw error
         await sleep(1_000 * (tryIndex + 1) * (tryIndex + 1))
       }

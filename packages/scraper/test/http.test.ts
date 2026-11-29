@@ -51,6 +51,50 @@ describe('createHttpClient', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
+  it('本文の読み取り中に切断されても、再試行して成功させる', async () => {
+    const broken = new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.error(new TypeError('terminated'))
+        },
+      }),
+      { status: 200 }
+    )
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(broken).mockResolvedValueOnce(ok('whole body'))
+    const fetchText = createHttpClient({ fetchImpl, sleep: noSleep, retries: 2 })
+
+    await expect(fetchText('https://example.com/a')).resolves.toBe('whole body')
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
+  it('本文の読み取りに失敗し続けたら、URL 付きの HttpError にする', async () => {
+    const fetchImpl = vi.fn<typeof fetch>(
+      async () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(new TypeError('terminated'))
+            },
+          }),
+          { status: 200 }
+        )
+    )
+    const fetchText = createHttpClient({ fetchImpl, sleep: noSleep, retries: 1 })
+
+    const error = await fetchText('https://example.com/a').catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(HttpError)
+    expect((error as HttpError).message).toBe('https://example.com/a: 通信に失敗 (TypeError: terminated)')
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([500, 502, 520, 522, 524])('HTTP %i は再試行する', async (code) => {
+    const fetchImpl = vi.fn<typeof fetch>().mockResolvedValueOnce(status(code)).mockResolvedValueOnce(ok('ok'))
+    const fetchText = createHttpClient({ fetchImpl, sleep: noSleep, retries: 1 })
+
+    await expect(fetchText('https://example.com/a')).resolves.toBe('ok')
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+  })
+
   it('404 や 403 は再試行しない', async () => {
     const fetchImpl = vi.fn(async () => status(404))
     const fetchText = createHttpClient({ fetchImpl, sleep: noSleep, retries: 2 })

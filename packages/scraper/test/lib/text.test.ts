@@ -36,6 +36,12 @@ describe('countShows', () => {
     ['開場／開演 ①13:00 ／ 14:00 ②18:30 ／ 19:30', 2],
     ['①開場 13:00 / 開演 14:00 ②開場 18:00 / 開演 19:00', 2],
     ['10:00-17:00', 1],
+    ['16:30開場 ／ 17:30開演', 1],
+    ['開場／17:30 開演／18:30', 1],
+    ['開場17:00 / 開演：18:00', 1],
+    ['開場16:30／開演18:00（予定）', 1],
+    ['開場16:00開演17:00', 1],
+    ['10:00 開場', 1],
   ])('%s → %i 公演', (text, expected) => {
     expect(countShows(text)).toBe(expected)
   })
@@ -43,10 +49,17 @@ describe('countShows', () => {
   it('時刻が分からなければ1公演とみなす', () => {
     expect(countShows(null)).toBe(1)
     expect(countShows('')).toBe(1)
+    expect(countShows('公式サイトをご覧ください')).toBe(1)
+  })
+
+  it('注記の中の「開演」「START」は数えない', () => {
+    expect(countShows('開場 16:00 / 開演 17:00 ※開場・開演時間は変更になる場合がございます')).toBe(1)
+    expect(countShows('OPEN 18:00 / START 19:00 (RESTART は未定)')).toBe(1)
+    expect(countShows('開演前のご入場にご協力ください 開場 17:00 / 開演 18:00')).toBe(1)
   })
 
   it('3公演を上限にする', () => {
-    expect(countShows('開演 開演 開演 開演 開演')).toBe(3)
+    expect(countShows('開演 11:00 / 開演 14:00 / 開演 17:00 / 開演 20:00')).toBe(3)
   })
 })
 

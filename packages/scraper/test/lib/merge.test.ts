@@ -47,9 +47,81 @@ describe('mergeFacility', () => {
     expect(merge([today], [makeDraft({ key: '9' })]).events.map((event) => event.id)).toContain('ariake-arena-today')
   })
 
-  it('一覧から消えた「これから開催」のイベントは外す（取り下げ）', () => {
+  describe('これから開催のイベントが一覧から消えたとき', () => {
     const future = makeRecord({ id: 'ariake-arena-future', periods: day('2026-12-10') })
-    expect(merge([future], [makeDraft({ key: '9' })]).events.map((event) => event.id)).not.toContain('ariake-arena-future')
+    const other = makeDraft({ key: '9' })
+
+    it('1回目は残して「削除待ち」にする（一時的な取得漏れで消さないため）', () => {
+      const result = merge([future], [other])
+      expect(result.events.map((event) => event.id)).toContain('ariake-arena-future')
+      expect(result.pendingRemoval).toEqual(['ariake-arena-future'])
+    })
+
+    it('2回続けて見当たらなければ外す（取り下げ）', () => {
+      const result = mergeFacility({
+        previous: [future],
+        previousPending: new Set(['ariake-arena-future']),
+        drafts: [other],
+        now: NOW,
+        today: TODAY,
+      })
+      expect(result.events.map((event) => event.id)).not.toContain('ariake-arena-future')
+      expect(result.pendingRemoval).toEqual([])
+    })
+
+    it('次の取得で再び掲載されていれば、削除待ちを解除する', () => {
+      const result = mergeFacility({
+        previous: [future],
+        previousPending: new Set(['ariake-arena-future']),
+        drafts: [other, makeDraft({ key: 'future', periods: day('2026-12-10') })],
+        now: NOW,
+        today: TODAY,
+      })
+      expect(result.events.map((event) => event.id)).toContain('ariake-arena-future')
+      expect(result.pendingRemoval).toEqual([])
+    })
+
+    it('removeMissingNow を付ければ、猶予なしに外す', () => {
+      const result = mergeFacility({ previous: [future], drafts: [other], now: NOW, today: TODAY, removeMissingNow: true })
+      expect(result.events.map((event) => event.id)).not.toContain('ariake-arena-future')
+    })
+
+    it('開始前から見当たらなかった公演は、開催日になっても外す（直前に取り下げられた公演を当日に出さない）', () => {
+      const tomorrow = makeRecord({ id: 'ariake-arena-tomorrow', periods: day('2026-11-30') })
+      const result = mergeFacility({
+        previous: [tomorrow],
+        previousPending: new Set(['ariake-arena-tomorrow']),
+        drafts: [other],
+        now: '2026-11-29T21:07:00.000Z',
+        today: '2026-11-30',
+      })
+      expect(result.events.map((event) => event.id)).not.toContain('ariake-arena-tomorrow')
+    })
+  })
+
+  describe('開催中のイベントが一覧から消えたとき', () => {
+    it('残り7日以内なら、そのまま残す（削除待ちにもしない）', () => {
+      const show = makeRecord({ id: 'show', periods: day('2026-11-28', '2026-12-06') }) // 残り7日
+      const result = merge([show], [makeDraft({ key: '9' })])
+      expect(result.events.map((event) => event.id)).toContain('show')
+      expect(result.pendingRemoval).toEqual([])
+    })
+
+    it('まだ長く続く催事なら取り下げとみなし、削除待ちを経て外す', () => {
+      const campaign = makeRecord({ id: 'campaign', facility: 'ariake-garden', periods: day('2026-05-16', '2027-11-28') })
+      const first = merge([campaign], [makeDraft({ key: '9' })])
+      expect(first.events.map((event) => event.id)).toContain('campaign')
+      expect(first.pendingRemoval).toEqual(['campaign'])
+
+      const second = mergeFacility({
+        previous: first.events,
+        previousPending: new Set(first.pendingRemoval),
+        drafts: [makeDraft({ key: '9' })],
+        now: NOW,
+        today: TODAY,
+      })
+      expect(second.events.map((event) => event.id)).not.toContain('campaign')
+    })
   })
 
   it('終了したイベントは保持期間のあいだ残し、過ぎたら外す', () => {
@@ -68,7 +140,7 @@ describe('mergeFacility', () => {
     expect(merge([], drafts).events.map((event) => event.id)).toEqual(['ariake-arena-new'])
   })
 
-  it('飛び石開催は、次の開催日が残っていれば開催中として残す', () => {
+  it('飛び石開催は、最後の開催日が近ければ開催中として残す', () => {
     const workshop = makeRecord({
       id: 'ariake-garden-5249',
       facility: 'ariake-garden',

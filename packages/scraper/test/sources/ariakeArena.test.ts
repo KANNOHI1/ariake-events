@@ -177,6 +177,25 @@ describe('parseArenaPage', () => {
     expect(touken?.times['2027-01-30']).toBe('①開場 12:00 / 開演 13:00 ②開場 17:30 / 開演 18:30')
   })
 
+  it('見出し（アーティスト名）側に付いた【公演中止】も状態として読む', () => {
+    const html = fixture('ariake-arena/current.html').replace('<p>GLAY</p>', '<p>【公演中止】GLAY</p>')
+    const glay = parseArenaPage(html, NOV).drafts.find((draft) => draft.key === '334')
+    expect(glay).toMatchObject({
+      status: 'cancelled',
+      title: 'GLAY ARENA TOUR 2026-2027 “EXOFIRE”',
+      performers: 'GLAY',
+    })
+  })
+
+  it('月ナビの無いページ（メンテナンス画面など）は、公演一覧として読めていないと報告する', () => {
+    expect(parseArenaPage(fixture('ariake-arena/current.html'), NOV).hasMonthNav).toBe(true)
+    expect(parseArenaPage('<html><body><p>ただいまメンテナンス中です</p></body></html>', NOV)).toEqual({
+      drafts: [],
+      warnings: [],
+      hasMonthNav: false,
+    })
+  })
+
   it('日付の無い時刻表記は全日共通として持つ', () => {
     const { drafts } = parseArenaPage(fixture('ariake-arena/three.html'), FEB)
     expect(drafts.find((draft) => draft.key === '368')).toMatchObject({
@@ -204,6 +223,13 @@ describe('ariakeArenaSource.collect', () => {
     expect(result.problems).toEqual([])
     expect(result.drafts).toHaveLength(7 + 3 + 4)
     expect(new Set(result.drafts.map((draft) => draft.key)).size).toBe(result.drafts.length)
+  })
+
+  it('途中の月ページだけが読めない場合も、取得失敗として報告する（その月の公演を消さないため）', async () => {
+    const fetchText = async (url: string): Promise<string> =>
+      url === `${TOP}two/` ? '<html><body>503 Service Unavailable</body></html>' : fixture('ariake-arena/current.html')
+    const result = await ariakeArenaSource.collect({ fetchText, today: FIXTURE_TODAY, log: () => {} })
+    expect(result.problems).toEqual([`${TOP}two/: 公演一覧のページとして読み取れない`])
   })
 
   it('月ナビを読めなければ取得失敗として報告する', async () => {

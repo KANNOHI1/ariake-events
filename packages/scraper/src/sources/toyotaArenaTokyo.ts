@@ -45,13 +45,18 @@ export interface ToyotaPageResult {
   /** 一覧にあったが一般公開ではない項目（設営日・PRIVATE）の数 */
   nonPublic: number
   warnings: string[]
+  /** 月の切り替えボタンがある = 公演一覧のページとして読めている（メンテナンス画面などではない） */
+  hasMonthNav: boolean
 }
+
+const MONTH_BUTTON = /\d{4}\D*\d{1,2}月/
 
 export function parseToyotaPage(html: string, pageUrl: string): ToyotaPageResult {
   const $ = cheerio.load(html)
   const drafts: EventDraft[] = []
   const warnings: string[] = []
   let nonPublic = 0
+  const hasMonthNav = $('button').filter((_, button) => MONTH_BUTTON.test($(button).text())).length > 0
 
   $('li').each((_, el) => {
     const $li = $(el)
@@ -97,14 +102,16 @@ export function parseToyotaPage(html: string, pageUrl: string): ToyotaPageResult
         .join(' ')
     )
 
+    const { title, status } = splitStatus(rawTitle)
     const url = toAbsoluteUrl(href, ORIGIN) ?? pageUrl
     const parsedUrl = new URL(url)
     const internalEvent = parsedUrl.origin === ORIGIN ? EVENT_PATH.exec(parsedUrl.pathname) : null
-    const key = internalEvent?.[1] ?? `x${createHash('sha1').update(`${date}|${rawTitle}`).digest('hex').slice(0, 10)}`
+    // 詳細ページの無い項目は、日付と名称から識別子を作る。【公演中止】が付いても同じ識別子になるよう、
+    // 印を外した名称を使う（別の識別子になると、中止前のレコードが残ってしまう）。
+    const key = internalEvent?.[1] ?? `x${createHash('sha1').update(`${date}|${title}`).digest('hex').slice(0, 10)}`
     // 施設自身の案内ページ（館内ツアーなど）は集客イベントとして数えない
     const isFacilityPage = parsedUrl.origin === ORIGIN && !internalEvent
 
-    const { title, status } = splitStatus(rawTitle)
     drafts.push({
       facility: FACILITY,
       key,
@@ -124,13 +131,14 @@ export function parseToyotaPage(html: string, pageUrl: string): ToyotaPageResult
     })
   })
 
-  return { drafts, nonPublic, warnings }
+  return { drafts, nonPublic, warnings, hasMonthNav }
 }
 
 async function collect(ctx: SourceContext): Promise<SourceResult> {
   const { year, month } = splitISODate(ctx.today)
   const byKey = new Map<string, EventDraft>()
   const warnings: string[] = []
+  const problems: string[] = []
   let nonPublic = 0
   let listedItems = 0
 
@@ -138,6 +146,8 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
     const target = shiftMonth(year, month, offset)
     const url = monthUrl(target.year, target.month)
     const page = parseToyotaPage(await ctx.fetchText(url), url)
+    // 月ページが公演一覧として読めていないのに「0件」として扱うと、その月の公演を消してしまう
+    if (!page.hasMonthNav) problems.push(`${url}: 公演一覧のページとして読み取れない`)
     warnings.push(...page.warnings)
     nonPublic += page.nonPublic
     listedItems += page.drafts.length + page.nonPublic
@@ -145,7 +155,7 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
   }
 
   ctx.log(`TOYOTA ARENA TOKYO: 掲載 ${listedItems} 件 → 公演 ${byKey.size} 件、設営日・非公開 ${nonPublic} 件`)
-  const problems = listedItems === 0 ? ['どの月にも項目が見つからない（ページ構造が変わった可能性）'] : []
+  if (listedItems === 0) problems.push('どの月にも項目が見つからない（ページ構造が変わった可能性）')
   return { drafts: [...byKey.values()], problems, warnings }
 }
 

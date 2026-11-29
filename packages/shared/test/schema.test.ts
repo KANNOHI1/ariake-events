@@ -49,6 +49,7 @@ const makeDataset = (overrides: Partial<Dataset> = {}): Dataset => ({
   holidays: { '2026-11-23': '勤労感謝の日' },
   days: { '2026-11-29': { level: 3, visitors: 59000, byFacility: { 'tokyo-garden-theater': 14400 } } },
   events: [makeEvent()],
+  pendingRemoval: [],
   ...overrides,
 })
 
@@ -132,6 +133,25 @@ describe('parseDataset', () => {
     expect(() => parseDataset(makeDataset({ events: [makeEvent({ title: '' })] }))).toThrow(
       /tokyo-garden-theater-5807.*title/s
     )
+  })
+
+  it('施設の取得状況が重複していれば拒否する', () => {
+    const dataset = makeDataset()
+    dataset.sources = [...dataset.sources, { ...(dataset.sources[0] as (typeof dataset.sources)[number]) }]
+    expect(() => parseDataset(dataset)).toThrow(/重複/)
+  })
+
+  it('日時が ISO 8601 形式でなければ拒否する（"1" のような値を通さない）', () => {
+    expect(() => parseDataset(makeDataset({ generatedAt: '1' }))).toThrow(/generatedAt/)
+    expect(() => parseDataset(makeDataset({ generatedAt: '2026-11-29' }))).toThrow(/generatedAt/)
+    expect(() => parseDataset(makeDataset({ generatedAt: '2026-11-29T09:00:00+09:00' }))).not.toThrow()
+    expect(() => parseDataset(makeDataset({ events: [makeEvent({ firstSeenAt: 'yesterday' })] }))).toThrow(/firstSeenAt/)
+  })
+
+  it('削除待ちの id は、events に存在するものだけを認める', () => {
+    expect(() => parseDataset(makeDataset({ pendingRemoval: ['tokyo-garden-theater-5807'] }))).not.toThrow()
+    expect(() => parseDataset(makeDataset({ pendingRemoval: ['unknown-id'] }))).toThrow(/pendingRemoval/)
+    expect(() => parseDataset({ ...makeDataset(), pendingRemoval: undefined })).toThrow(/pendingRemoval/)
   })
 
   it('混雑度の値が範囲外なら拒否する', () => {

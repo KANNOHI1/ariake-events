@@ -50,6 +50,13 @@ describe('parseBigSightPage', () => {
     expect(new Set(first.drafts.map((draft) => draft.key)).size).toBe(10)
   })
 
+  it('【開催中止】が付いても、識別子は変わらない（中止前のレコードを置き換えられる）', () => {
+    const html = fixture('tokyo-big-sight/page-01.html').replace(/COMIC CITY 東京153/g, '【開催中止】COMIC CITY 東京153')
+    const cancelled = parseBigSightPage(html).drafts[0]
+    expect(cancelled).toMatchObject({ title: 'COMIC CITY 東京153', status: 'cancelled' })
+    expect(cancelled?.key).toBe(first.drafts[0]?.key)
+  })
+
   it('最終ページ（端数）と、その次の空ページを読む', () => {
     expect(last.itemCount).toBe(8)
     expect(last.drafts).toHaveLength(8)

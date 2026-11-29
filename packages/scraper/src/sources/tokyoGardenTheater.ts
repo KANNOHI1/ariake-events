@@ -10,7 +10,7 @@ import { datesToPeriods, eachDay, makeISODate, shiftMonth, splitISODate, type IS
 import { classifyStageEvent } from '../lib/category'
 import { cleanText, toAbsoluteUrl } from '../lib/text'
 import type { EventDraft, Source, SourceContext, SourceResult } from './types'
-import { splitStatus } from './types'
+import { splitStatusOf } from './types'
 
 const FACILITY = 'tokyo-garden-theater' as const
 const ORIGIN = 'https://www.shopping-sumitomo-rd.com'
@@ -43,6 +43,11 @@ export function parseCalendarApi(json: string): Map<string, Set<ISODate>> {
     byKey.set(key, dates)
   }
   return byKey
+}
+
+/** 一覧ページとして読めているか（月ナビがあるか）。メンテナンス画面などを「0件」と取り違えないために見る。 */
+export function isListPage(html: string): boolean {
+  return cheerio.load(html)('ul.nav_scheduleMonthLink a[href]').length > 0
 }
 
 /** 一覧ページから詳細ページ番号を拾う。 */
@@ -82,13 +87,17 @@ export function parseDetail(html: string, url: string, calendarDates: Iterable<I
   const article = $('article.schedule_single')
   if (article.length === 0) return { kind: 'unreadable', reason: '詳細ページの本文が見つからない' }
 
-  const performersText = cleanText(article.find('h2.title').first().text())
-  const titleText = cleanText(article.find('.program .info .eventTitle').first().text())
+  // 【公演中止】は出演者欄・公演名欄のどちらに付いていても状態として読む
+  const marked = splitStatusOf(
+    cleanText(article.find('h2.title').first().text()),
+    cleanText(article.find('.program .info .eventTitle').first().text())
+  )
+  const [performersText = '', titleText = ''] = marked.texts
+  const status = marked.status
   if (/^private$/i.test(performersText) || /^private$/i.test(titleText)) return { kind: 'private' }
 
-  const rawTitle = titleText || performersText
-  if (!rawTitle) return { kind: 'unreadable', reason: 'タイトルが空' }
-  const { title, status } = splitStatus(rawTitle)
+  const title = titleText || performersText
+  if (!title) return { kind: 'unreadable', reason: 'タイトルが空' }
   const performers = titleText && performersText && performersText !== titleText ? performersText : null
 
   // 「OPEN / START」欄: 1行 = 1公演。"2026 / 11 / 29 (日)　【開演】13:00"
@@ -158,6 +167,7 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
   const { year, month } = splitISODate(ctx.today)
   const calendar = new Map<string, Set<ISODate>>()
   const keys = new Set<string>()
+  const problems: string[] = []
 
   // 前月（月またぎの公演を拾う）から MONTHS_AHEAD か月先まで
   for (let offset = -1; offset <= MONTHS_AHEAD; offset++) {
@@ -180,7 +190,9 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
     // カレンダー API は1日につき1公演しか返さない。同日に複数ある場合に備えて一覧ページも見る
     //（一覧に出るのはこれからの公演だけなので、これからの日付がある月に限る）。
     if (hasUpcoming) {
-      const listHtml = await ctx.fetchText(`${BASE}/schedule/?date=${target.year}-${pad2(target.month)}`)
+      const listUrl = `${BASE}/schedule/?date=${target.year}-${pad2(target.month)}`
+      const listHtml = await ctx.fetchText(listUrl)
+      if (!isListPage(listHtml)) problems.push(`${listUrl}: イベント一覧のページとして読み取れない`)
       for (const key of parseListKeys(listHtml)) keys.add(key)
     }
   }
@@ -197,7 +209,7 @@ async function collect(ctx: SourceContext): Promise<SourceResult> {
   }
 
   ctx.log(`東京ガーデンシアター: 詳細ページ ${keys.size} 件 → 公演 ${drafts.length} 件、非公開 ${privateCount} 件`)
-  return { drafts, problems: [], warnings }
+  return { drafts, problems, warnings }
 }
 
 export const tokyoGardenTheaterSource: Source = { facility: FACILITY, collect }

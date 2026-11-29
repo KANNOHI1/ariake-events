@@ -82,7 +82,9 @@ export function parseBigSightPage(html: string): BigSightPageResult {
 
     drafts.push({
       facility: FACILITY,
-      key: createHash('sha1').update(`${rawTitle}|${start}|${end}`).digest('hex').slice(0, 12),
+      // 公式サイトに識別子が無いので、名称と会期から作る。【開催中止】が付いても同じ識別子になるよう、
+      // 印を外した名称を使う（別の識別子になると、中止前のレコードが残ってしまう）。
+      key: createHash('sha1').update(`${title}|${start}|${end}`).digest('hex').slice(0, 12),
       title,
       performers: null,
       category: classifyBigSightEvent(audience),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { splitStatus } from '../../src/sources/types'
+import { splitStatus, splitStatusOf } from '../../src/sources/types'
 
 describe('splitStatus', () => {
   it('印の無いタイトルは開催予定', () => {
@@ -50,5 +50,26 @@ describe('splitStatus', () => {
     '[BE UNIQUE] IN JAPAN',
   ])('%s は開催予定のまま、タイトルも変えない', (raw) => {
     expect(splitStatus(raw)).toEqual({ title: raw, status: 'scheduled' })
+  })
+})
+
+describe('splitStatusOf', () => {
+  it('どの欄に印が付いていても状態として読み、印は外す', () => {
+    expect(splitStatusOf('【公演中止】GLAY', 'GLAY ARENA TOUR 2026-2027')).toEqual({
+      texts: ['GLAY', 'GLAY ARENA TOUR 2026-2027'],
+      status: 'cancelled',
+    })
+    expect(splitStatusOf('GLAY', '【公演延期】GLAY ARENA TOUR 2026-2027')).toEqual({
+      texts: ['GLAY', 'GLAY ARENA TOUR 2026-2027'],
+      status: 'postponed',
+    })
+  })
+
+  it('中止と延期が別々の欄にあれば中止を優先する', () => {
+    expect(splitStatusOf('【公演延期】A', '【公演中止】B').status).toBe('cancelled')
+  })
+
+  it('印が無ければそのまま返し、空の欄も扱える', () => {
+    expect(splitStatusOf('GLAY', '')).toEqual({ texts: ['GLAY', ''], status: 'scheduled' })
   })
 })
