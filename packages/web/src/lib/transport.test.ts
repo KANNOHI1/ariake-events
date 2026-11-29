@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterUpcoming, getDayType, getSchedule, toMinutes } from './transport'
+import { filterUpcoming, getDayType, getSchedule, isYearEndPeriod, toMinutes } from './transport'
 
 const HOLIDAYS = { '2026-11-23': '勤労感謝の日', '2027-01-11': '成人の日' }
 
@@ -38,18 +38,23 @@ describe('getDayType', () => {
   })
 })
 
+describe('isYearEndPeriod', () => {
+  it('12/29〜1/3 を年末年始として扱う（特別ダイヤの注意書きを出す期間）', () => {
+    expect(isYearEndPeriod('2026-12-28')).toBe(false)
+    expect(isYearEndPeriod('2026-12-29')).toBe(true)
+    expect(isYearEndPeriod('2026-12-31')).toBe(true)
+    expect(isYearEndPeriod('2027-01-03')).toBe(true)
+    expect(isYearEndPeriod('2027-01-04')).toBe(false)
+  })
+})
+
 describe('getSchedule', () => {
-  const withSaturday = { label: 'a', weekday: ['08:00'], saturday: ['09:00'], holiday: ['10:00'] }
-  const withoutSaturday = { label: 'b', weekday: ['08:00'], holiday: ['10:00'] }
+  const direction = { label: 'a', weekday: ['08:00'], saturday: ['09:00'], holiday: ['10:00'] }
 
   it('ダイヤ種別に合う時刻表を返す', () => {
-    expect(getSchedule(withSaturday, 'weekday')).toEqual(['08:00'])
-    expect(getSchedule(withSaturday, 'saturday')).toEqual(['09:00'])
-    expect(getSchedule(withSaturday, 'holiday')).toEqual(['10:00'])
-  })
-
-  it('土曜ダイヤの無い路線は、土曜に休日ダイヤを使う', () => {
-    expect(getSchedule(withoutSaturday, 'saturday')).toEqual(['10:00'])
+    expect(getSchedule(direction, 'weekday')).toEqual(['08:00'])
+    expect(getSchedule(direction, 'saturday')).toEqual(['09:00'])
+    expect(getSchedule(direction, 'holiday')).toEqual(['10:00'])
   })
 })
 

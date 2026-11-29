@@ -1,6 +1,6 @@
 /** 交通タブ: ダイヤの種別判定と、これから出発する便の抽出。 */
 import { splitISODate, weekdayOf, type ISODate } from '@ariake/shared'
-import type { DirectionSchedule } from '../data/timetable'
+import type { DirectionSchedule } from '../data/busTimetable'
 
 export type DayType = 'weekday' | 'saturday' | 'holiday'
 
@@ -15,28 +15,36 @@ export function toMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
-/** 年末年始（12/30〜1/3）は各社とも休日ダイヤで運行する。 */
-function isYearEndPeriod(date: ISODate): boolean {
+/**
+ * 年末年始（12/29〜1/3）か。
+ * この期間のバスは特別なダイヤで運行し、対象日や内容は年によって変わる。
+ * 手元の時刻表では正しさを保証できないので、画面に注意書きを出す。
+ */
+export function isYearEndPeriod(date: ISODate): boolean {
+  const { month, day } = splitISODate(date)
+  return (month === 12 && day >= 29) || (month === 1 && day <= 3)
+}
+
+/** 12/30〜1/3 は、曜日にかかわらず休日ダイヤとして扱う。 */
+function usesHolidayScheduleAtYearEnd(date: ISODate): boolean {
   const { month, day } = splitISODate(date)
   return (month === 12 && day >= 30) || (month === 1 && day <= 3)
 }
 
 /**
  * その日のダイヤ種別。
- * 日曜・祝日・年末年始は休日ダイヤ、土曜は土曜ダイヤ、それ以外は平日ダイヤ。
+ * 日曜・祝日・年末年始（12/30〜1/3）は休日ダイヤ、土曜は土曜ダイヤ、それ以外は平日ダイヤ。
  */
 export function getDayType(date: ISODate, holidays: Readonly<Record<ISODate, string>> = {}): DayType {
   const weekday = weekdayOf(date)
-  if (weekday === 0 || date in holidays || isYearEndPeriod(date)) return 'holiday'
+  if (weekday === 0 || date in holidays || usesHolidayScheduleAtYearEnd(date)) return 'holiday'
   if (weekday === 6) return 'saturday'
   return 'weekday'
 }
 
-/** 土曜ダイヤの無い路線は、土曜に休日ダイヤを使う。 */
+/** その日のダイヤ種別に合う時刻表。 */
 export function getSchedule(direction: DirectionSchedule, dayType: DayType): string[] {
-  if (dayType === 'saturday') return direction.saturday ?? direction.holiday
-  if (dayType === 'holiday') return direction.holiday
-  return direction.weekday
+  return direction[dayType]
 }
 
 /** 現在時刻（"HH:MM"）以降に出発する便。 */

@@ -3,10 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { NOW, makeDataset } from '../test/fixtures'
 import App from './App'
 
-vi.mock('next/dynamic', () => ({
-  default: () => () => <div data-testid="map-view" />,
-}))
-
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
@@ -99,6 +95,9 @@ describe('App: タブの切り替え', () => {
     expect(window.location.search).toBe('?view=calendar')
 
     fireEvent.click(within(nav()).getByRole('button', { name: '交通' }))
+    expect(screen.getByRole('button', { name: '会場への行き方' })).toHaveAttribute('aria-pressed', 'true')
+    // バスの時刻表は、アプリの現在時刻（日本時間）と祝日の一覧で判定する
+    fireEvent.click(screen.getByRole('button', { name: 'バス時刻表' }))
     expect(screen.getByText('14:30 現在・休日ダイヤ')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /絞り込み/ })).not.toBeInTheDocument()
     expect(window.location.search).toBe('?view=transport')

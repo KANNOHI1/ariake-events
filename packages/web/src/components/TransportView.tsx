@@ -1,74 +1,130 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useMemo, useState } from 'react'
-import { tokyoDateOf, tokyoTimeOf, type ISODate } from '@ariake/shared'
-import { timetable, type RouteData, type TabGroup } from '../data/timetable'
-import { DAY_TYPE_LABELS, filterUpcoming, getDayType, getSchedule } from '../lib/transport'
-import { ChevronDownIcon } from './icons'
-import type { MapFilter } from './MapView'
-
-const MapView = dynamic(() => import('./MapView'), {
-  ssr: false,
-  loading: () => <div className="flex h-full items-center justify-center text-sm text-slate-400">地図を読み込み中…</div>,
-})
-
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
-
-const ROUTE_LOGOS: Record<string, string> = {
-  りんかい線: `${BASE_PATH}/transport/rinkai.svg`,
-  ゆりかもめ: `${BASE_PATH}/transport/yurikamome.svg`,
-  都バス: `${BASE_PATH}/transport/toei.svg`,
-  海01: `${BASE_PATH}/transport/toei.svg`,
-  '都05-2': `${BASE_PATH}/transport/toei.svg`,
-  東16: `${BASE_PATH}/transport/toei.svg`,
-  BRT: `${BASE_PATH}/transport/brt.png`,
-}
-
-const TABS: Array<{ key: TabGroup; label: string }> = [
-  { key: 'rail', label: '鉄道' },
-  { key: 'brt', label: 'BRT' },
-  { key: 'bus', label: 'バス' },
-]
+import { useState } from 'react'
+import { getFacility, splitISODate, tokyoDateOf, tokyoTimeOf, type ISODate } from '@ariake/shared'
+import { ACCESS_CHECKED_ON, OPERATOR_SITES, VENUE_ACCESS, type VenueAccess } from '../data/access'
+import { BUS_OFFICIAL_URL, BUS_TIMETABLE_REVISED_ON, busStops, type BusRoute } from '../data/busTimetable'
+import { DAY_TYPE_LABELS, filterUpcoming, getDayType, getSchedule, isYearEndPeriod, type DayType } from '../lib/transport'
+import { ExternalLinkIcon } from './icons'
 
 const MODES = [
-  { key: 'schedule', label: '時刻表' },
-  { key: 'map', label: 'マップ' },
+  { key: 'access', label: '会場への行き方' },
+  { key: 'bus', label: 'バス時刻表' },
 ] as const
 
-const MAP_FILTERS: Array<{ key: MapFilter; label: string }> = [
-  { key: 'all', label: '全て' },
-  { key: 'rail', label: '鉄道' },
-  { key: 'brt', label: 'BRT' },
-  { key: 'bus', label: 'バス' },
-]
+type Mode = (typeof MODES)[number]['key']
 
-/** 1路線あたり、直近の何本を表示するか */
+/** 1系統あたり、直近の何本を表示するか */
 const VISIBLE_DEPARTURES = 6
 
-type Mode = (typeof MODES)[number]['key']
-type DirectionWithUpcoming = RouteData['directions'][number] & { upcoming: string[] }
-type RouteWithUpcoming = Omit<RouteData, 'directions'> & { directions: DirectionWithUpcoming[] }
+const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const
 
-function RouteCard({ route }: { route: RouteWithUpcoming }) {
-  const [stopsOpen, setStopsOpen] = useState(false)
-  const logo = ROUTE_LOGOS[route.name]
-  const remaining = Math.max(0, ...route.directions.map((direction) => direction.upcoming.length))
+/** "2026年4月1日" */
+function dateLabel(date: ISODate): string {
+  const { year, month, day } = splitISODate(date)
+  return `${year}年${month}月${day}日`
+}
+
+function VenueCard({ venue }: { venue: VenueAccess }) {
+  const facility = getFacility(venue.facility)
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <h3 className="min-w-0 text-sm font-bold text-near-black">{facility.name}</h3>
+        <a
+          href={venue.sourceUrl}
+          {...EXTERNAL}
+          aria-label={`${facility.name}の公式アクセス案内`}
+          className="inline-flex flex-none items-center gap-1 text-xs font-medium text-primary-700 underline-offset-2 hover:underline"
+        >
+          公式の案内
+          <ExternalLinkIcon size={13} />
+        </a>
+      </header>
+
+      <dl className="divide-y divide-slate-100">
+        {venue.lines.map((line) => (
+          <div key={line.line} className="flex gap-3 px-4 py-2.5">
+            <dt className="w-[5.25rem] flex-none pt-0.5 text-xs font-bold text-slate-600">{line.line}</dt>
+            <dd className="min-w-0 flex-1">
+              <ul className="space-y-1">
+                {line.stops.map((stop) => (
+                  <li key={stop.name} className="flex flex-wrap items-baseline gap-x-2 text-sm text-slate-800">
+                    <span>{stop.name}</span>
+                    {stop.walk ? <span className="font-bold text-near-black">{stop.walk}</span> : null}
+                    {stop.detail ? <span className="text-xs text-slate-500">{stop.detail}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {venue.notes ? (
+        <ul className="space-y-1 border-t border-amber-100 bg-amber-50 px-4 py-2.5 text-xs leading-relaxed text-amber-950">
+          {venue.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
+    </article>
+  )
+}
+
+function AccessPanel() {
+  return (
+    <div className="px-4 pb-2 pt-2">
+      <div className="grid gap-4 lg:grid-cols-2">
+        {VENUE_ACCESS.map((venue) => (
+          <VenueCard key={venue.facility} venue={venue} />
+        ))}
+      </div>
+
+      <section aria-labelledby="operator-sites-heading" className="mt-6">
+        <h2 id="operator-sites-heading" className="text-sm font-bold text-near-black">
+          時刻表・運行情報
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          電車と BRT の時刻・運行状況は、各社の公式サイトで確認してください。
+        </p>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {OPERATOR_SITES.map((site) => (
+            <li key={site.name}>
+              <a
+                href={site.url}
+                {...EXTERNAL}
+                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                {site.name}
+                <ExternalLinkIcon size={14} className="text-slate-400" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-5 text-xs leading-relaxed text-slate-500">
+        {`駅・停留所と徒歩分数は、各会場の公式アクセス案内に書かれている内容です（${dateLabel(ACCESS_CHECKED_ON)}確認）。`}
+      </p>
+    </div>
+  )
+}
+
+function RouteCard({ route, stopName, dayType, currentTime }: { route: BusRoute; stopName: string; dayType: DayType; currentTime: string }) {
+  const directions = route.directions.map((direction) => ({
+    label: direction.label,
+    upcoming: filterUpcoming(getSchedule(direction, dayType), currentTime),
+  }))
+  const remaining = Math.max(0, ...directions.map((direction) => direction.upcoming.length))
   const rows = Math.min(remaining, VISIBLE_DEPARTURES)
-  const columns = { gridTemplateColumns: `repeat(${route.directions.length}, minmax(0, 1fr))` }
+  const columns = { gridTemplateColumns: `repeat(${directions.length}, minmax(0, 1fr))` }
 
   return (
     <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      <header className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
-        {logo ? <img src={logo} alt="" className="h-7 w-7 flex-none object-contain" /> : null}
-        <div className="min-w-0">
-          <h3 className="text-sm font-bold text-near-black">{route.name}</h3>
-          <p className="mt-0.5 text-xs text-slate-500">
-            <span>{route.station}</span>
-            <span aria-hidden="true"> ・ </span>
-            <span>{`徒歩${route.walkMinutes}分`}</span>
-          </p>
-        </div>
+      <header className="border-b border-slate-200 bg-slate-50 px-4 py-3">
+        <h3 className="text-sm font-bold text-near-black">{route.name}</h3>
+        <p className="mt-0.5 text-xs text-slate-500">{`${stopName} 発`}</p>
       </header>
 
       {remaining === 0 ? (
@@ -76,7 +132,7 @@ function RouteCard({ route }: { route: RouteWithUpcoming }) {
       ) : (
         <div>
           <div className="grid border-b border-slate-100 bg-slate-50" style={columns}>
-            {route.directions.map((direction, index) => (
+            {directions.map((direction, index) => (
               <div
                 key={direction.label}
                 className={`px-3 py-2 text-center text-xs font-medium text-slate-600 ${index > 0 ? 'border-l border-slate-200' : ''}`}
@@ -87,7 +143,7 @@ function RouteCard({ route }: { route: RouteWithUpcoming }) {
           </div>
           {Array.from({ length: rows }, (_, row) => (
             <div key={row} className={`grid ${row % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}`} style={columns}>
-              {route.directions.map((direction, index) => (
+              {directions.map((direction, index) => (
                 <div
                   key={direction.label}
                   className={`px-3 py-2 text-center text-sm tabular-nums text-slate-800 ${index > 0 ? 'border-l border-slate-100' : ''}`}
@@ -102,35 +158,73 @@ function RouteCard({ route }: { route: RouteWithUpcoming }) {
           ) : null}
         </div>
       )}
-
-      <div className="border-t border-slate-100 px-4 py-3">
-        <button
-          type="button"
-          onClick={() => setStopsOpen((value) => !value)}
-          aria-expanded={stopsOpen}
-          className="flex items-center gap-1 text-xs font-medium text-slate-600 transition-colors hover:text-slate-900"
-        >
-          停留所一覧を見る
-          <ChevronDownIcon size={14} className={`transition-transform ${stopsOpen ? 'rotate-180' : ''}`} />
-        </button>
-        {stopsOpen ? (
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {route.stops.map((stop) => (
-              <li
-                key={stop}
-                className={
-                  stop.includes('★')
-                    ? 'rounded-full border border-orange-200 bg-orange-50 px-2 py-0.5 text-xs text-orange-700'
-                    : 'rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs text-slate-600'
-                }
-              >
-                {stop}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </div>
     </article>
+  )
+}
+
+function BusPanel({ now, holidays }: Props) {
+  const [stopName, setStopName] = useState(busStops[0]?.name ?? '')
+  const stop = busStops.find((entry) => entry.name === stopName) ?? busStops[0]
+
+  // 端末のタイムゾーンに関係なく、日本時間で判定する
+  const today = tokyoDateOf(now)
+  const currentTime = tokyoTimeOf(now)
+  const dayType = getDayType(today, holidays)
+
+  const officialLink = (
+    <a href={BUS_OFFICIAL_URL} {...EXTERNAL} className="font-medium text-primary-700 underline underline-offset-2">
+      都バスの公式サイト
+    </a>
+  )
+
+  return (
+    <>
+      {isYearEndPeriod(today) ? (
+        <p role="note" className="mx-4 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm leading-relaxed text-amber-950">
+          年末年始は特別なダイヤで運行します。下の時刻と異なることがあるので、{officialLink}で確認してください。
+        </p>
+      ) : null}
+      <p className="px-4 pb-2 text-xs text-slate-500">{`${currentTime} 現在・${DAY_TYPE_LABELS[dayType]}`}</p>
+      <div className="flex overflow-x-auto border-b border-slate-200 px-4" role="tablist" aria-label="停留所">
+        {busStops.map((entry) => (
+          <button
+            key={entry.name}
+            type="button"
+            role="tab"
+            aria-selected={entry.name === stop?.name}
+            onClick={() => setStopName(entry.name)}
+            className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+              entry.name === stop?.name ? 'border-primary-500 text-primary-700' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            {entry.name}
+          </button>
+        ))}
+      </div>
+
+      {stop ? (
+        <>
+          <div className="grid gap-4 px-4 py-4 lg:grid-cols-2">
+            {stop.routes.map((route) => (
+              <RouteCard key={route.name} route={route} stopName={stop.name} dayType={dayType} currentTime={currentTime} />
+            ))}
+          </div>
+          {stop.otherRoutes ? (
+            <p className="px-4 pb-3 text-sm leading-relaxed text-slate-700">
+              {`この停留所には ${stop.otherRoutes.join('・')} も停まります。時刻は`}
+              {officialLink}
+              で確認してください。
+            </p>
+          ) : null}
+        </>
+      ) : null}
+
+      <p className="px-4 pb-2 text-xs leading-relaxed text-slate-500">
+        {`都バスの${dateLabel(BUS_TIMETABLE_REVISED_ON)}改正のダイヤです。その後の改正・臨時ダイヤ・遅延は反映していません。最新の時刻は`}
+        {officialLink}
+        で確認してください。
+      </p>
+    </>
   )
 }
 
@@ -139,28 +233,12 @@ interface Props {
   holidays: Readonly<Record<ISODate, string>>
 }
 
+/**
+ * 交通タブ。会場ごとの最寄り駅・停留所と、近くのバス停の時刻表。
+ * 電車と BRT の時刻表は持たず、各社の公式サイトに案内する。
+ */
 export default function TransportView({ now, holidays }: Props) {
-  const [mode, setMode] = useState<Mode>('schedule')
-  const [activeTab, setActiveTab] = useState<TabGroup>('rail')
-  const [mapFilter, setMapFilter] = useState<MapFilter>('all')
-
-  // 端末のタイムゾーンに関係なく、日本時間で判定する
-  const currentTime = tokyoTimeOf(now)
-  const dayType = getDayType(tokyoDateOf(now), holidays)
-
-  const routes = useMemo<RouteWithUpcoming[]>(
-    () =>
-      timetable
-        .filter((route) => route.tabGroup === activeTab)
-        .map((route) => ({
-          ...route,
-          directions: route.directions.map((direction) => ({
-            ...direction,
-            upcoming: filterUpcoming(getSchedule(direction, dayType), currentTime),
-          })),
-        })),
-    [activeTab, dayType, currentTime]
-  )
+  const [mode, setMode] = useState<Mode>('access')
 
   return (
     <div className="flex flex-col">
@@ -182,58 +260,7 @@ export default function TransportView({ now, holidays }: Props) {
         </div>
       </div>
 
-      {mode === 'schedule' ? (
-        <>
-          <p className="px-4 pb-2 text-xs text-slate-500">{`${currentTime} 現在・${DAY_TYPE_LABELS[dayType]}`}</p>
-          <div className="flex border-b border-slate-200 px-4" role="tablist" aria-label="交通手段">
-            {TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`border-b-2 px-5 py-2.5 text-sm font-medium transition-colors ${
-                  activeTab === tab.key ? 'border-primary-500 text-primary-700' : 'border-transparent text-slate-500 hover:text-slate-700'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-          <div className="grid gap-4 px-4 py-4 lg:grid-cols-2">
-            {routes.map((route) => (
-              <RouteCard key={`${route.name}-${route.station}`} route={route} />
-            ))}
-          </div>
-          <p className="px-4 pb-2 text-xs leading-relaxed text-slate-500">
-            時刻表は2026年4月時点の通常ダイヤです。ダイヤ改正・臨時ダイヤ・遅延は反映していません。正確な時刻は各社の公式サイトで確認してください。
-          </p>
-        </>
-      ) : (
-        // isolate: 地図ライブラリの重なり順（z-index 400〜1000）をこの枠の中に閉じ込め、
-        // 固定ヘッダーや下部ナビの上に地図がかぶらないようにする
-        <div className="relative isolate px-4 pb-4" style={{ height: 'min(70vh, 560px)' }}>
-          <div className="absolute left-1/2 top-4 z-[1000] flex -translate-x-1/2 rounded-full bg-white/95 p-1 shadow-lg ring-1 ring-slate-200">
-            {MAP_FILTERS.map((filter) => (
-              <button
-                key={filter.key}
-                type="button"
-                onClick={() => setMapFilter(filter.key)}
-                aria-pressed={mapFilter === filter.key}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                  mapFilter === filter.key ? 'bg-near-black text-white' : 'text-slate-600'
-                }`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <div className="h-full overflow-hidden rounded-2xl border border-slate-200">
-            <MapView routes={timetable} activeFilter={mapFilter} />
-          </div>
-        </div>
-      )}
+      {mode === 'access' ? <AccessPanel /> : <BusPanel now={now} holidays={holidays} />}
     </div>
   )
 }
