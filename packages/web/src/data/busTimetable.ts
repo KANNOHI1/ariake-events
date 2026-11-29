@@ -7,18 +7,17 @@
  * 載せるのは「その停留所の時刻として入力したもの」だけ。
  * ほかの停留所の時刻を流用しない（隣の停留所でも1〜2分ずれる）。
  * 入力していない系統は `otherRoutes` に名前だけを載せ、時刻は公式サイトに任せる。
+ * 行き先は停留所の正式な名前で書く（海01 の終点は「東京テレポート駅前」。TOYOTA ARENA TOKYO の公式アクセス案内の表記）。
  */
 import type { ISODate } from '@ariake/shared'
-
-/** 発車時刻（"HH:MM"） */
-export type Departure = string
 
 export interface DirectionSchedule {
   /** 行き先 */
   label: string
-  weekday: Departure[]
-  saturday: Departure[]
-  holiday: Departure[]
+  /** 発車時刻（"HH:MM"、昇順） */
+  weekday: string[]
+  saturday: string[]
+  holiday: string[]
 }
 
 export interface BusRoute {
@@ -91,7 +90,7 @@ export const busStops: BusStop[] = [
             ],
           },
           {
-            label: '東京テレポート行',
+            label: '東京テレポート駅前行',
             weekday: [
               '06:35','06:50','07:06','07:16','07:25','07:34','07:44','07:49',
               '07:53','07:57','08:01','08:05','08:09','08:13','08:18','08:23',
@@ -187,7 +186,7 @@ export const busStops: BusStop[] = [
             ],
           },
           {
-            label: '東京テレポート行',
+            label: '東京テレポート駅前行',
             weekday: [
               '06:33','06:48','07:04','07:14','07:23','07:32','07:41','07:47',
               '07:51','07:55','07:59','08:03','08:07','08:11','08:16','08:21',
@@ -456,7 +455,7 @@ export const busStops: BusStop[] = [
             ],
           },
           {
-            label: '東京テレポート行',
+            label: '東京テレポート駅前行',
             weekday: [
               '06:32','06:47','07:03','07:13','07:22','07:31','07:40','07:46',
               '07:50','07:54','07:58','08:02','08:06','08:10','08:15','08:20',

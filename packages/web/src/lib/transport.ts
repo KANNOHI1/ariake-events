@@ -1,7 +1,7 @@
 /** 交通タブ: ダイヤの種別判定と、これから出発する便の抽出。 */
 import { splitISODate, weekdayOf, type ISODate } from '@ariake/shared'
-import type { DirectionSchedule } from '../data/busTimetable'
 
+/** ダイヤの種別。時刻表のデータ（`DirectionSchedule`）は、この3つを項目名にして時刻を持つ。 */
 export type DayType = 'weekday' | 'saturday' | 'holiday'
 
 export const DAY_TYPE_LABELS: Record<DayType, string> = {
@@ -40,11 +40,6 @@ export function getDayType(date: ISODate, holidays: Readonly<Record<ISODate, str
   if (weekday === 0 || date in holidays || usesHolidayScheduleAtYearEnd(date)) return 'holiday'
   if (weekday === 6) return 'saturday'
   return 'weekday'
-}
-
-/** その日のダイヤ種別に合う時刻表。 */
-export function getSchedule(direction: DirectionSchedule, dayType: DayType): string[] {
-  return direction[dayType]
 }
 
 /** 現在時刻（"HH:MM"）以降に出発する便。 */

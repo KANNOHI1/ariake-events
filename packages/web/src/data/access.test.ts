@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ACCESS_CHECKED_ON, OPERATOR_SITES, VENUE_ACCESS } from './access'
 
 /** 各路線に実在する駅のうち、会場の最寄りとして載せうるもの */
-const STATIONS_BY_LINE: Record<string, string[]> = {
+const STATIONS_BY_RAIL_LINE: Record<string, string[]> = {
   ゆりかもめ: ['有明駅', '有明テニスの森駅', '新豊洲駅', '青海駅', '東京ビッグサイト駅'],
   りんかい線: ['国際展示場駅', '東雲駅', '東京テレポート駅'],
 }
@@ -36,12 +36,24 @@ describe('会場別アクセス', () => {
 
   it('鉄道は、その路線に実在する駅だけを載せている（路線と駅の取り違えを防ぐ）', () => {
     for (const venue of VENUE_ACCESS) {
-      const rail = venue.lines.filter((line) => line.mode === 'rail')
-      expect(rail.length).toBeGreaterThan(0) // どの会場にも鉄道の最寄り駅がある
+      const rail = venue.lines.filter((line) => line.line in STATIONS_BY_RAIL_LINE)
+      // どの会場にも、ゆりかもめ・りんかい線の両方の最寄り駅がある
+      expect(rail.map((line) => line.line).sort(), venue.facility).toEqual(Object.keys(STATIONS_BY_RAIL_LINE).sort())
       for (const line of rail) {
-        const known = STATIONS_BY_LINE[line.line]
-        expect(known, `未知の路線: ${line.line}`).toBeDefined()
-        for (const stop of line.stops) expect(known).toContain(stop.name)
+        for (const stop of line.stops) expect(STATIONS_BY_RAIL_LINE[line.line], `${venue.facility} ${line.line}`).toContain(stop.name)
+      }
+    }
+  })
+
+  it('駅名（「〜駅」）を、鉄道以外の路線に載せるのは、公式がそう案内している場合だけ', () => {
+    // 東京ビッグサイトの公式は、BRT の降車場所を「国際展示場駅」と案内している
+    const allowed = new Set(['tokyo-big-sight 東京BRT 国際展示場駅'])
+    for (const venue of VENUE_ACCESS) {
+      for (const line of venue.lines) {
+        if (line.line in STATIONS_BY_RAIL_LINE) continue
+        for (const stop of line.stops) {
+          if (stop.name.endsWith('駅')) expect(allowed, `${venue.facility} ${line.line} ${stop.name}`).toContain(`${venue.facility} ${line.line} ${stop.name}`)
+        }
       }
     }
   })
@@ -74,5 +86,10 @@ describe('各社の公式サイト', () => {
     for (const venue of VENUE_ACCESS) {
       for (const line of venue.lines) expect(linked, `${line.line} の公式サイトが無い`).toContain(line.line)
     }
+  })
+
+  it('どの会場にも出てこない事業者のリンクを残していない', () => {
+    const used = new Set(VENUE_ACCESS.flatMap((venue) => venue.lines.map((line) => line.line)))
+    for (const site of OPERATOR_SITES) expect(used, site.name).toContain(site.name)
   })
 })

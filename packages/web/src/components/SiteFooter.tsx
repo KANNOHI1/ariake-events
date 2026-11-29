@@ -10,7 +10,7 @@ export default function SiteFooter({ dataset }: Props) {
   return (
     <footer className="mx-auto mt-6 max-w-5xl space-y-2 px-4 pb-6 text-xs leading-relaxed text-slate-500">
       <p>
-        最終更新 <time dateTime={dataset.generatedAt}>{formatTimestamp(dataset.generatedAt)}</time>
+        イベント情報の最終更新 <time dateTime={dataset.generatedAt}>{formatTimestamp(dataset.generatedAt)}</time>
         （1日2回、各施設の公式サイトから自動取得）
       </p>
       <p>
