@@ -15,6 +15,10 @@ on:
         description: イベント件数の急減を正しい変化として受け入れる
         type: boolean
         default: false
+      test_alert:
+        description: 通知の動作確認をする（テスト用の Issue を作ってすぐ閉じる）
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -114,8 +118,25 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
+      contents: read
+      # Issue の作成・更新に必要。既定の権限では 403 になり、通知が黙って失敗する
       issues: write
     steps:
+      # 通知の処理（.github/scripts/issues.cjs）だけを取り出す
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      # 通知の経路そのものの動作確認。手動実行で test_alert にチェックを入れたときだけ動く
+      - name: Test the alert channel
+        if: inputs.test_alert
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { testAlertChannel } = require('./.github/scripts/issues.cjs')
+            const number = await testAlertChannel({ github, context })
+            core.notice(`通知の動作確認に成功しました（テスト用の Issue #${number} を作って閉じました）`)
+
       # 問題は Issue にして残す（復旧したら自動で閉じる）
       - name: Open or close the alert issue
         if: github.ref == 'refs/heads/main'
@@ -127,65 +148,18 @@ jobs:
           SCRAPE_REPORT: ${{ needs.scrape.outputs.report }}
         with:
           script: |
-            const LABEL = 'scrape-alert'
-            const { SCRAPE_RESULT, DEPLOY_RESULT, SCRAPE_EXIT_CODE, SCRAPE_REPORT } = process.env
-            // 手動で止めた実行（cancelled）は、問題とも復旧とも扱わない
-            if (SCRAPE_RESULT === 'cancelled' || DEPLOY_RESULT === 'cancelled') return
-
-            const scrapeFailed = SCRAPE_RESULT !== 'success'
-            const degraded = !scrapeFailed && SCRAPE_EXIT_CODE !== '0'
-            const deployFailed = !scrapeFailed && DEPLOY_RESULT !== 'success'
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
-            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: LABEL })
-
-            if (scrapeFailed || degraded || deployFailed) {
-              const lines = []
-              if (scrapeFailed) {
-                lines.push('取得ジョブが失敗し、イベント情報を更新できませんでした。サイトは前回のデータのままです。')
-              }
-              if (degraded) {
-                lines.push(
-                  'イベント情報の自動取得で、失敗または確認が必要な項目が出ています。',
-                  '取得できなかった施設は前回のデータを表示し続けています（サイト上にもその旨が出ます）。'
-                )
-              }
-              if (deployFailed) {
-                lines.push('配置ジョブが失敗しました。データは更新済みですが、サイトには反映されていません。')
-              }
-              if (SCRAPE_REPORT) lines.push('', SCRAPE_REPORT)
-              lines.push(
-                '',
-                `実行ログ: ${runUrl}`,
-                '',
-                '対応手順は `docs/OPERATIONS.md` を参照。復旧すると、この Issue は自動で閉じられます。'
-              )
-              const body = lines.join('\n')
-              if (open.length > 0) {
-                // 実行のたびにコメントを増やさず、本文を最新の状況に書き換える
-                await github.rest.issues.update({ ...context.repo, issue_number: open[0].number, body })
-              } else {
-                await github.rest.issues.create({
-                  ...context.repo,
-                  title: '🚨 イベント情報の自動更新に問題があります',
-                  body,
-                  labels: [LABEL],
-                })
-              }
-            } else {
-              for (const issue of open) {
-                await github.rest.issues.createComment({
-                  ...context.repo,
-                  issue_number: issue.number,
-                  body: `全施設の取得と配置が正常に戻りました。\n\n実行ログ: ${runUrl}`,
-                })
-                await github.rest.issues.update({
-                  ...context.repo,
-                  issue_number: issue.number,
-                  state: 'closed',
-                  state_reason: 'completed',
-                })
-              }
-            }
+            const { syncAlertIssue } = require('./.github/scripts/issues.cjs')
+            const decision = await syncAlertIssue({
+              github,
+              context,
+              results: {
+                scrapeResult: process.env.SCRAPE_RESULT,
+                deployResult: process.env.DEPLOY_RESULT,
+                exitCode: process.env.SCRAPE_EXIT_CODE,
+                report: process.env.SCRAPE_REPORT,
+              },
+            })
+            core.info(`通知の判定: ${decision.action}`)
 
       # 配置まで終えたうえで、要確認の項目があったことを実行結果（赤）として残す
       - name: Fail when degraded
