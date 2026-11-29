@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T13:26:50.721Z",
+  "generatedAt": "2026-11-29T21:43:20.683Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-11-29T13:26:50.721Z",
-      "lastSuccessAt": "2026-11-29T13:26:50.721Z",
+      "checkedAt": "2026-11-29T21:43:20.683Z",
+      "lastSuccessAt": "2026-11-29T21:43:20.683Z",
       "eventCount": 26,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-11-29T13:26:50.721Z",
-      "lastSuccessAt": "2026-11-29T13:26:50.721Z",
-      "eventCount": 53,
+      "checkedAt": "2026-11-29T21:43:20.683Z",
+      "lastSuccessAt": "2026-11-29T21:43:20.683Z",
+      "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-11-29T13:26:50.721Z",
-      "lastSuccessAt": "2026-11-29T13:26:50.721Z",
+      "checkedAt": "2026-11-29T21:43:20.683Z",
+      "lastSuccessAt": "2026-11-29T21:43:20.683Z",
       "eventCount": 25,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-11-29T13:26:50.721Z",
-      "lastSuccessAt": "2026-11-29T13:26:50.721Z",
-      "eventCount": 103,
+      "checkedAt": "2026-11-29T21:43:20.683Z",
+      "lastSuccessAt": "2026-11-29T21:43:20.683Z",
+      "eventCount": 102,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-11-29T13:26:50.721Z",
-      "lastSuccessAt": "2026-11-29T13:26:50.721Z",
+      "checkedAt": "2026-11-29T21:43:20.683Z",
+      "lastSuccessAt": "2026-11-29T21:43:20.683Z",
       "eventCount": 168,
       "message": null
     }
@@ -66,14 +66,6 @@
     "2028-01-01": "元日"
   },
   "days": {
-    "2026-10-29": {
-      "level": 1,
-      "visitors": 16200,
-      "byFacility": {
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 9000
-      }
-    },
     "2026-10-30": {
       "level": 1,
       "visitors": 9000,
@@ -1456,56 +1448,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/09/THE%E5%9C%9F%E7%94%A3SHOP%E6%9C%80%E7%B5%82%E3%83%AD%E3%82%B4_1-768x548.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/4719/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5951",
-      "facility": "tokyo-garden-theater",
-      "title": "YouTube Fanfest Japan 2026 Live Show",
-      "performers": null,
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-10-29",
-          "end": "2026-10-29"
-        }
-      ],
-      "times": {
-        "2026-10-29": "開場 17:30 / 開演 19:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": null,
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5951/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-9xe4_hvcv",
-      "facility": "toyota-arena-tokyo",
-      "title": "WANTED MAN TOUR 2026",
-      "performers": "BENSON BOONE",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-10-29",
-          "end": "2026-10-29"
-        }
-      ],
-      "times": {
-        "2026-10-29": "OPEN 18:00 / START 19:00"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/3525e443ac3247adb8d1a068958a6b5c/7ddcbc56-c9d8-418a-9512-b3e7c73b2f49.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/9xe4_hvcv/",
-      "visitors": 9000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
