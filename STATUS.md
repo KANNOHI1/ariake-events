@@ -2,98 +2,81 @@
 
 ## 現在地
 
-**2026-06-04: EventCard Pinterest 風 revert PR 作成中 → マージ・デプロイ待ち**
-- PR #6 (`201c489` Pinterest 風) を `git revert` → branch `revert/pr-6-pinterest-cards` 作成、ローカル 197/197 PASS 確認
-- 次は GitHub に push → PR 作成 → CI 通過確認 → マージで Cloudflare Pages 自動デプロイ → HK 本番目視確認
-- Cloudflare Pages 移行は完了済 (`https://ariake-events.pages.dev/` 稼働中)、旧 GitHub Pages は並走中 (Disable 未実施)
-- X アカウント `@ariake_events` セットアップ完了 (プロフィール画像/ヘッダー画像/bio・Location 入力済)
+**2026-11-29: v2 全面リファクタリングの実装完了。ブランチ `claude/focused-hypatia-critd8` のプルリクエストでレビュー待ち。マージすると本番に反映される。**
 
-最新リモート同期: 2026-06-04 01:11 JST — branch `revert/pr-6-pinterest-cards` (ローカル、未 push)
+- きっかけ: 当日の公演（東京ガーデンシアター「Endless SHOCK」11/28〜30）がサイトに出ていなかった
+- 原因は3層あった（詳細は `docs/ROADMAP.md` の v2 節）
+  1. **配置**: 毎日の取得結果がコミットされるだけで配置されず、公開サイトのデータが 2026-06-03 で止まっていた
+  2. **取得**: 5施設のうち4施設に欠落（ガーデンシアター: 開催中の公演が消える / 有明ガーデン: 0件 / ビッグサイト: 168件中50件 / TOYOTA ARENA: 設営日など416件を誤取得）
+  3. **検知**: 取得の失敗がどこにも通知されず、気づけなかった
+- 対処: スクレイパー・Web・CI を作り直した。設計は `docs/ARCHITECTURE.md`、運用は `docs/OPERATIONS.md`
+- 検証: テスト 425 件（shared 45 / scraper 210 / web 170）が4つのタイムゾーンで通過。実サイトから取得した 375 件で画面を確認済み
 
 ## 次にやること
 
-1. **revert PR をマージ & 本番反映確認** — push → PR 作成 → CI 通過 → `gh pr merge --merge` → 1〜2 分で `https://ariake-events.pages.dev/` に反映。HK が強制リロード (Ctrl+Shift+R) で目視確認 [Claude/HK]
-2. **GitHub Pages 廃止** — Settings → Pages → Disabled に変更 (HK 本人作業)
-3. **X プロフィール Website 欄に新 URL 入力** — `https://ariake-events.pages.dev` (HK 本人作業)
-4. **ドキュメント URL 一括置換** — README/CLAUDE.md/docs/* の `kannohi1.github.io/ariake-events` → `ariake-events.pages.dev` (別 PR) [Claude]
-5. **Phase 11 M1 (HK本人作業)** — X Developer Portal で Free tier API キー発行 (`docs/X_API_SETUP_GUIDE.md`)
-6. **Phase 12 M1 (HK本人作業)** — バリューコマース等経由でぴあ/e+/ローチケ アフィリエイト加入申請
-7. **Phase 10 M1 (Claude/Codex)** — 計測ツール選定 (GA4 / Vercel Analytics / Plausible)
-8. **LINE OGキャッシュ更新確認** — 数時間後にLINEで再シェアして新サムネが反映されてるか確認 [Claude]
+1. **プルリクエストをマージ → 本番反映を確認** — マージすると `ci.yml` が本番に配置する。`https://ariake-events.pages.dev/` を開き、フッターの「最終更新」が当日になっていることを確認 [HK]
+2. **マージ後の最初の定期実行を確認** — 日本時間 06:07 または 14:07 の `Scrape Events` が緑で、サイトの「最終更新」が進んでいること。旧形式の `packages/web/public/events.json` と `public/history/` は、この初回実行が自動で削除する [HK/Claude]
+3. **交通タブのデータ確認** — 下の「未解決・保留」1行目。正しい内容を教えてもらえれば直す [HK → Claude]
+4. **GitHub Pages の停止** — Settings → Pages → Disabled（旧 URL に古い内容が残り続けるのを防ぐ）[HK]
+5. **ドキュメント内の旧 URL** — `docs/X_*.md` と `docs/archive/` に `kannohi1.github.io/ariake-events` が残る（記録として残すか、置換するかは任意）[任意]
 
 ## 未解決・保留
 
 | 項目 | 状態 | メモ |
 |---|---|---|
-| TOYOTA ARENA TOKYOフィクスチャが月ボタン押下後を再現できない | 既知の制約（確定） | テスト設計上の限界。修正不要 |
-| ZAIKO チケット検索リンク | 除外（確定） | Vue SPA で URL params 非対応 |
-| 楽天チケット検索リンク | 除外（確定） | 在庫小・アリーナ規模公演ほぼ未登録（DIR EN GREY/MAZZEL/桑田佳祐/乃木坂46 全0件） [Claude] |
-| ぴあDB 全角表記問題 | 未解決（許容） | 例: TM NETWORK は ぴあDBでは「ＴＭＮＥＴＷＯＲＫ」（全角スペース無し）。半角検索で当たらない |
-| 桑田佳祐 LIVE TOUR 2026 等の販売前公演 | 仕様 | クエリ整形では解決不可。プラットフォーム側DB登録待ち |
+| 交通タブ: りんかい線の駅名が「有明テニスの森駅」になっている | **HK 確認待ち** | 有明テニスの森駅はゆりかもめの駅。りんかい線の最寄りは国際展示場駅。時刻・徒歩分数・地図の座標も公式と照合していない。v2 では表示ロジック（日本時間・祝日判定）だけ直し、データは変えていない |
+| 交通タブ: 時刻表が 2026年4月時点 | 未確認 | 10月のダイヤ改正を反映したか不明。画面に「2026年4月時点」と注記した |
+| 混雑度の係数 | 推計のまま | 収容人数・使用ホール数からの机上の見積もり。実測との突き合わせはしていない（`docs/ARCHITECTURE.md` 6章） |
+| コミックマーケット等 | 仕様 | 東京ビッグサイトの公式一覧に載っていないイベントは出ない |
+| 東京ビッグサイトの同時開催展 | 仕様 | 公式一覧どおり1展示会 = 1カードで並ぶ（同じ会期・ホールの展示会が10件以上並ぶ日がある） |
+| マネタイズ（Phase 10〜14） | 保留 | 2026-11-29 HK 判断 |
+| X アカウント `@ariake_events` の Website 欄 | 未対応 | `https://ariake-events.pages.dev` を入れる [HK] |
 
 ## 判断済みの決定
 
 | 決定 | 理由 | 日付 |
 |---|---|---|
-| EventCard Pinterest 風 (PR #6) を revert | ariake-events は順序依存 (sortEvents.ts) + 情報主体 (バッジ/タイトル/混雑度/チケット) のため Pinterest と不適合。CSS columns 移行も既に Grid のため不要、画像 max-width も aspect-video で対応済 → 単純 revert で完結 | 2026-06-04 [Claude] |
-| Cloudflare Pages 採用 (GitHub Pages 廃止) | 商用利用 OK・無料・帯域無制限・Next.js 静的エクスポート互換・URL から個人名 kannohi1 排除 | 2026-06-03 [Claude] |
-| Vercel Hobby 不採用 | 規約上「個人利用のみ・商用 NG」、Phase 12 アフィリエイト導入と非整合 | 2026-06-03 [Claude] |
-| wrangler-action@v3 不採用、npx wrangler 直接呼出 | wrangler-action は内部で `pnpm add wrangler` を実行し pnpm workspace ルートで失敗 (ERR_PNPM_ADDING_TO_ROOT)。npx は workspace 制約を回避 | 2026-06-03 [Claude] |
-| `pages project create` 明示ステップを deploy.yml に追加 | wrangler 4.x は初回 deploy 時に project auto-create を廃止 ("Project not found [code: 8000007]")。`|| true` で再実行時の重複エラーをスキップ | 2026-06-03 [Claude] |
-| Codex hang 時は Claude 直接 Edit で代行 (例外発動) | gpt-5.5 high で stdout 0 バイト 10 分以上 hang → 単純文字列置換のために再起動・stderr 復活する ROI が悪い。HK 明示指示で例外として Claude 代行 | 2026-06-03 [Claude] |
-| マネタイズ戦略導入: Phase 10〜14 新設 | 「機能拡張だけでは『誰の役に立つ』を証明できない」HK判断。収益発生を最も嘘がつけない指標として再定義 | 2026-05-25 [Claude] |
-| X 自動告知: モノレポ `packages/x-poster/` で追加 | CI/データ受け渡し/Secrets を既存と統合。別リポは管理コスト2倍で利点なし | 2026-05-25 [Claude] |
-| X API は Free tier ($0) で運用 | 推定120〜320投稿/月 vs 上限1500/月。有料化検討するほど成長したら収益で賄える | 2026-05-25 [Claude] |
-| X 告知パターン: 引用RT スレッド | 検出/1週間前/前日/当日の4段階、引用RTで元投稿カード埋込+新メッセージ追加。リーチ最大化 | 2026-05-25 [Claude] |
-| 計測ツールは Phase 10 M1 で再選定 | GA4 / Vercel Analytics / Plausible の比較は実装前に確定する | 2026-05-25 [Claude] |
-| OG画像: Big Sight 写真ベース | エリア最強アイコン（コミケ等で国際知名度）・写真完成度高・他施設はOG向きでない。チケットバッジは折り返しダサさのため削除 | 2026-05-24 [Claude] |
-| 楽天削除（4→3社モーダル） | 実検証で楽天在庫が極めて小さくarikaのアリーナ規模イベントとマッチしない。ZAIKO同様の判断 | 2026-05-24 [Claude] |
-| 楽天URL は `?s=&q=` 形式必須 | `?q=` 単独だとホームページ表示で検索走らない（Playwrightで実機検証） | 2026-05-24 [Claude] |
-| Phase 9 (B案) を候補・未着手で正式化 | A案のヒット率が実用で1〜2割。直行リンク化が必要だが詳細ページ確認スパイク必須 | 2026-05-24 |
-| commit & push は自動化 | HK指示「コミットプッシュは言われなくてもやってくれ」。memory `feedback_autonomous_commit.md` に保存 | 2026-05-24 |
-| buildSearchQuery ロジック: 重複除去+括弧切り捨て+ツアーマーカー切り捨て+×正規化+施設名付与 | 実検証データに基づく。DIR EN GREYヒット成功例で施設名付与が有効と確認 | 2026-05-24 |
-| チケット導線: A案（4社の検索URL直リン）採用 | スクレイパー変更ゼロで全カテゴリ即適用、HK の「5社試す」方針 | 2026-05-24 |
-| ZAIKO は除外（5社→4社） | Vue SPA で keyword URL 非対応、再入力させる体験はダスい | 2026-05-24 |
-| 混雑度プログレスバー削除 | 画像右上のバッジと情報が重複、カード下部を静かにしてチケットボタンを目立たせる | 2026-05-24 |
-| 対象カテゴリは music/sports/anime のみ | food/exhibition にチケット導線は不適切 | 2026-05-24 |
-| 交通マップUI: A案（時刻表/マップ切替トグル）採用 | HTMLプロトタイプ3案比較後ユーザーが選択 | 2026-04-08 |
-| Leaflet + OpenStreetMap 採用 | APIキー不要・無料・react-leaflet対応 | 2026-04-08 |
-| agent-browser 導入断念・Playwright継続 | HTML非返却＋Windows既知バグ | 2026-04-07 |
-| sortEvents: 4日以上開催にペナルティ+10 | 長期展示イベントを短期コンサートより下に | 2026-04-07 |
-| getDurationDays に Date.UTC 使用 | Windows/UTC環境でのタイムゾーン安全性 | 2026-04-07 |
+| 取得は HTTP のみ（Playwright 廃止） | 5施設とも HTML か URL パラメータで取れる。TOYOTA ARENA の月切り替えも `?year=&month=` で直接開ける。CI が約1分で終わり、壊れる箇所が減る | 2026-11-29 [Claude] |
+| 取得結果で丸ごと上書きせず、前回データと統合する | 公式サイトが開催中の公演を一覧から外すため。「開催中は残す／これからの分で消えたものは外す／終了分は31日残す」 | 2026-11-29 [Claude] |
+| 0件・件数不一致・急減は「取得失敗」として扱い、前回データを残す | 有明ガーデンが0件のまま数週間、ビッグサイトが3割しか取れないまま気づかなかった | 2026-11-29 [Claude] |
+| 取得と配置を1つのワークフローにする | GitHub Actions が行った push では別のワークフローが起動しない | 2026-11-29 [Claude] |
+| 新形式のデータは `public/data/events.json` に置く（旧 `public/events.json` とは別パス） | マージまでの間も main では旧ワークフローが毎朝 `public/events.json` をコミットする。同じファイルを触るとプルリクエストが衝突するため。旧ファイルは新ワークフローの初回実行で削除する | 2026-11-29 [Claude] |
+| 失敗時は実行を赤にし、Issue（`scrape-alert`）を自動作成。サイトにも表示 | 黙って失敗し続けるのを防ぐ | 2026-11-29 [Claude] |
+| `events.json` のスキーマを `packages/shared` に一本化 | 型の二重定義がずれていた。書き出し時と読み込み時の両方で検証する | 2026-11-29 [Claude] |
+| 日付は日本時間の暦日文字列で扱い、`Date` のローカル時刻を使わない | CI は UTC、利用者は JST。Web のテストが UTC で落ちていた | 2026-11-29 [Claude] |
+| 時刻は公式の表記をそのまま表示（開演時刻などに分解しない） | 書式が施設・公演ごとに違い、解釈すると誤りが入る | 2026-11-29 [Claude] |
+| 混雑度は「想定来場者数」ベース。日ごとの合計と施設別内訳を表示 | 旧モデルは今日（4会場同時開催）を「空いている」と出していた。人数にすると根拠を説明できる | 2026-11-29 [Claude] |
+| カテゴリを7種に再編（ライブ・公演／スポーツ／展示会／一般イベント／キッズ・体験／グルメ・ショップ／その他） | 公式サイトのラベル・入場区分で決められる分類にした。旧 URL の `category=music` 等は読み替える | 2026-11-29 [Claude] |
+| カードの混雑バッジを廃止し、日ごとの混雑予想カードにまとめる | 旧バッジは「その日のエリア全体の値」を全カードに同じ値で出していた | 2026-11-29 [Claude] |
+| 月ビューを日付ごとの予定表にする | 旧: カテゴリ順の平らな一覧（ビッグサイト全件取得後は1か月100件超になる） | 2026-11-29 [Claude] |
+| 一覧の並びは「大規模イベント → ライブ → スポーツ → 一般 → 展示会」 | 旧方針（カテゴリ優先・長期開催は下）を引き継ぎつつ、同時開催の展示会がライブを押し下げないように | 2026-11-29 [Claude] |
+| アイコンフォント（Material Symbols）をやめてインライン SVG に | 外部読み込みの待ち・失敗で文字化けする | 2026-11-29 [Claude] |
+| 有明アリーナの公演画像を表示する（旧: 「認証 URL のため公開不可」として除外） | 予約システムの転送 URL は認証なしで画像に転送される。実ブラウザで全件の表示を確認した。持つのは期限の無い転送 URL で、期限付きの転送先 URL ではない | 2026-11-29 [Claude] |
+| EventCard は等高（リスト表示は高さ固定）、Pinterest 風は不採用 | 2026-06-04 の決定を維持 | 2026-06-04 [Claude] |
+| Cloudflare Pages（GitHub Actions + `npx wrangler`） | 2026-06-03 の決定を維持。`wrangler-action` は pnpm ワークスペースで失敗する | 2026-06-03 [Claude] |
+| チケット導線は検索リンク3社（ぴあ・ローチケ・イープラス） | 2026-05-24 の決定を維持。v2 で検索語を「出演者名＋会場名」に改善 | 2026-05-24 |
+| 交通マップは 時刻表/マップ 切替、Leaflet + OpenStreetMap | 2026-04-08 の決定を維持 | 2026-04-08 |
 
 ## ハマりパターン
 
-- **wrangler-action@v3 は pnpm workspace ルートで動かない**: 内部で `pnpm add wrangler` を実行するが `-w` フラグ無しでエラー終了 (ERR_PNPM_ADDING_TO_ROOT)。回避: `npx -y wrangler@latest pages deploy` 直接呼出 + 環境変数で認証 [Claude]
-- **wrangler 4.x はプロジェクト auto-create を廃止**: 初回 deploy 時に「Project not found [code: 8000007]」。事前に `wrangler pages project create <name> --production-branch=main || true` を実行する必要あり [Claude]
-- **Cloudflare Pages の GitHub Integration UI がループバグ**: 「Connect GitHub」→ 承認 → Cloudflare に戻ると未連携状態に戻り、無限ループに陥る。回避: UI 連携諦めて GitHub Actions + wrangler CLI 方式に切替 [Claude]
-- **Codex CLI が stderr 抑止 (2>/dev/null) で hang し原因不明化**: gpt-5.5 high が thinking phase で stuck、stdout 0 バイトのまま 10 分以上停止、プロセスが11個爆発。stderr 抑止のためエラー原因が見えない。対処: 単純タスクは Claude 直接 Edit、複雑タスクは stderr 復活させて再試行 [Claude]
-- **`taskkill /F /IM <name>.exe` を Git Bash から実行するとパス変換エラー**: MSYS が `/F` を `F:/` と誤解釈する。回避: `MSYS_NO_PATHCONV=1 taskkill /F /IM ...` で実行 [Claude]
-- **`gh pr merge` 後の sleep 確認は最低 5 秒以上**: マージ反映に時間がかかり、即時 `gh run list` だと旧 run が見える。`sleep 5` 程度後でないと正確に検出できない [Claude]
-- **agent-browser系ライブラリ**: HTML非返却のものが多い。スクレイパー置き換え前に API の返却値形式を必ず確認する
-- **検索URLは推測せず実機検証**: WebFetch では JS レンダ系サイトのフォーム構造が読めない。Playwright で実際に検索を実行して URL を観察するのが確実
-- **チケット検索のヒット率はクエリ整形ではなくプラットフォームDB登録状況に依存**: クエリを完璧にしても「販売開始前」「他プラットフォーム独占」公演は 0件のまま。改善余地はB案（直接URL取得）のみ
-- **PowerShell `git pull --rebase` のブロッカー**: `tsconfig.tsbuildinfo` 等 auto-generated ファイルが unstaged だと rebase が失敗する。`git stash push <file>` → rebase → push → `git stash pop` で回避
-- **shell escape での inline regex 検証は信用するな**: `node -e` への bash heredoc で `\\\\s` などのエスケープが多重崩壊する。Vitest テスト結果のほうが正
-- **OG画像は日本語フォント込みで生成すること**: 過去 ogp.png が「□□□□」豆腐化していた。HTML+Playwright+Noto Sans JP で生成すれば確実 [Claude]
-- **`file://` プロトコルは Playwright MCP でブロック**: ローカル HTML 表示は Python `http.server` 経由で `http://localhost:{port}/` でアクセス [Claude]
+- **公式サイトの「一覧」は全件とは限らない**: ガーデンシアターの一覧は開催が始まった公演を外す。ビッグサイトのページ番号リンクは5ページ分しか出ない。件数表示やカレンダーなど、別の経路で全件であることを確かめる [Claude]
+- **GitHub Actions が行った push は別のワークフローを起動しない**: 「データを push → 配置ワークフローが起動」は成り立たない。同じワークフロー内で配置する [Claude]
+- **「実行が緑」は「正しく取れた」を意味しない**: 0件でも緑だった。取得結果の検査（件数照合・急減）を入れ、失敗は赤にする [Claude]
+- **`Date` のローカル時刻を使わない**: `getHours()` `getDay()` `toLocaleDateString()`（timeZone 指定なし）は実行環境で結果が変わる。`@ariake/shared` の `tokyoDateOf` / `tokyoTimeOf` / `weekdayOf` を使う [Claude]
+- **Tailwind のクラス名をセレクタにしない**: `li.bg-gray-f5` のようなクラスは変わりやすい。構造や文言（日付表記など）を手がかりにする [Claude]
+- **文字列全体に NFKC をかけない**: 「～」「①」「！」が変わってしまう。PDF 由来の部首文字（⽴ など）だけを個別に直す [Claude]
+- **wrangler-action@v3 は pnpm workspace ルートで動かない**: `npx -y wrangler@4 pages deploy` を直接呼ぶ [Claude]
+- **wrangler 4.x は Pages プロジェクトを自動作成しない**: プロジェクトは作成済み。作り直す場合は `wrangler pages project create ariake-events --production-branch=main` [Claude]
+- **OG画像は日本語フォント込みで生成すること**: `scripts/og-template.html` を使う [Claude]
 
 ## 更新履歴
 
 | 日付 | 内容 |
 |---|---|
-| 2026-06-04 | PR #6 (`201c489` Pinterest 風 EventCard) を `git revert` 実行、branch `revert/pr-6-pinterest-cards` 作成、ローカル `pnpm --filter web test` 197/197 PASS 確認。次は push → PR 作成 → マージ [Claude] |
-| 2026-06-04 | EventCard Pinterest 風 (PR #6, `201c489`) を revert 方針確定。プランファイル `~/.claude/plans/sunny-churning-wilkes.md` 更新 (Cloudflare 移行プラン上書き)、新セッションで実行へ引継ぎ [Claude] |
-| 2026-06-03 | Cloudflare Pages 移行完了 (PR #1/#2/#3 マージ)、`ariake-events.pages.dev` 本番稼働。X アカウント `@ariake_events` セットアップ完了 (プロフィール画像 / ヘッダー画像 / bio / Location)。EventCard 高さ制限 PR #4/5 + Pinterest 風 PR #6 試行で PC 画像巨大化が判明、revert 方針へ [Claude] |
-| 2026-05-25 | マネタイズ戦略ピボット。Phase 10〜14 (計測/X告知/アフィ/混雑度チューニング/マップ) を ROADMAP に追記。`docs/X_POSTER_DESIGN.md` と `docs/X_API_SETUP_GUIDE.md` を新規作成 [Claude] |
-| 2026-05-24 | OG画像差し替え（Big Sight写真ベース・1200x630）push 済 (`21de7c1`)、scripts/og-template.html で再生成可能に [Claude] |
-| 2026-05-24 | 楽天URL修正→在庫小のため楽天除外で3社化、Phase 9 (B案) 候補化・永続化 [Claude] |
-| 2026-05-24 | Phase 8 M5/M6 リリース + Phase 9 (B案) 候補化・永続化。buildSearchQuery 強化（重複除去+括弧+ツアーマーカー+×正規化）、 196 PASS。実検証で4社並列の有効性確認 [Claude] |
-| 2026-05-24 | Phase 8 M5・M6 完了（交通マップA案、チケット導線4社、混雑バー削除）、test 179/179 PASS [Claude] |
-| 2026-04-08 | 交通マップ機能A案実装（MapView/stops/coords/トグルUI）、テスト165PASS、目視確認待ち [Claude] |
-| 2026-04-07 | UI不具合2件修正（カード文字潰れ・今日ラベル/ボタン分離）、agent-browser調査→断念、sortEvents完了、交通ページ全面刷新 [Claude] |
-| 2026-04-06 | Airbnb全面リデザイン完了（push: 5269a89） [Claude] |
-| 2026-04-05 | Phase 8 M7-M8: FilterBar Popover・CalendarView 2カラム・月曜始まり [Claude] |
-| 2026-04-04 | Phase 8 M5-M6: EventCard画像改善・Blurred Backdrop [Claude] |
-| 2026-04-03 | Phase 8 M1-M4: FilterBar Bottom Sheet・Masonry・UI Polish・交通リデザイン [Claude] |
-| 2026-03-30 | Phase 7 M1-M3: ビュー切替・月リスト・実画像 [Claude] |
+| 2026-11-29 | v2 全面リファクタリング。`packages/shared` 新設、スクレイパー・Web・CI を作り直し、ルートの試作ファイル・スクリーンショット約80点を削除、ドキュメントを刷新 [Claude] |
+| 2026-11-15 | `fix(ci): pin scrape runner to ubuntu-24.04` |
+| 2026-06-04 | PR #6（Pinterest 風 EventCard）を revert（PR #7 マージ済み）[Claude] |
+| 2026-06-03 | Cloudflare Pages 移行完了、`ariake-events.pages.dev` 稼働。X アカウント `@ariake_events` セットアップ [Claude] |
+| 2026-05-25 | マネタイズ戦略（Phase 10〜14）を ROADMAP に追記（2026-11-29 保留）[Claude] |
+| 2026-05-24 | Phase 8 M5・M6 完了（交通マップ、チケット導線）、OG 画像差し替え [Claude] |
+| 2026-04-08 以前 | Phase 1〜8 の経緯は `docs/ROADMAP.md` と `docs/archive/` を参照 |

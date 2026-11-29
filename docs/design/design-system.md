@@ -1,241 +1,156 @@
-# ariake-events デザインシステム v2
+# ariake-events デザインシステム v3
 
-> Phase 6 UIリデザイン（2026-03-29〜）で確定した設計。
 > Web UI を生成・修正するときは必ずこのファイルを参照すること。
-> リファレンス: https://stitch.withgoogle.com/projects/7599240322536651962
+> 最終更新: 2026-11-29（v2 全面リファクタリングに合わせて改訂）
 
 ---
 
 ## 設計原則
 
-1. **モバイルファースト** — 390px幅を基準に設計。Stitch RIGHTスクリーン準拠。
-2. **ライトモードのみ** — ダークモード対応なし。`dark:` クラスは使わない。
-3. **情報密度優先** — 横長カードで1画面あたりの情報量を最大化。
-4. **カード全体クリック** — 「公式サイト →」リンクテキスト不要。カード自体が公式リンク。
-5. **No-Line原則** — 境界は背景色の差で表現。1px solid ボーダーは最小限に。
+1. **モバイルファースト** — 390px 幅を基準に設計し、1024px 以上で2カラムに広げる。
+2. **ライトモードのみ** — `dark:` クラスは使わない。
+3. **1日の全体像を先に** — 各ビューは「その日の混雑予想」→「イベント」の順に見せる。
+4. **等高のカード** — リスト表示のカードは高さを固定し、並びを揃える（画像の縦横比で高さを変えない）。
+5. **外部リソースに依存しない** — アイコンはインライン SVG（`components/icons.tsx`）、フォントは端末のもの。
+   アイコンフォントや Web フォントは読み込まない。
+6. **事実は公式の表記のまま、推計は推計と明記** — 時刻は公式サイトの文言をそのまま出す。
+   来場者数・混雑度には「想定」「予想」を付ける。
 
 ---
 
-## カラーパレット
+## カラー
 
-### ブランドカラー
+### ブランド
 
 | トークン | 値 | 用途 |
 |---|---|---|
-| `primary` | `#ff385c` | アクティブ状態・CTA・強調（Rausch Red） |
-| `background` | `#ffffff` | アプリ背景（ページ全体） |
-| `surface` | `#ffffff` | カード・モーダル背景 |
-| `on-surface` | `#222222` | 本文テキスト（near-black） |
-| `muted` | `#6a6a6a` | 補助テキスト |
+| `primary-500` | `#ff385c` | 選択中のチップ、今日の印、フォーカスの枠 |
+| `primary-700` | `#d70a3f` | 白地の上の文字（リンク、選択中のタブ）。コントラスト比 4.5 以上 |
+| `primary-50` / `primary-100` | `#fff0f3` / `#ffd6de` | 淡い背景・枠 |
+| `near-black` | `#222222` | 本文・見出し |
+| slate 系 | Tailwind 既定 | 補助テキスト（`slate-500` 以上の濃さ）、枠、面 |
 
-### 施設カラー（バッジ用）
+配色のクラスは `src/lib/theme.ts` に集約する。コンポーネントに色を直書きしない。
 
-| 施設 | bg | text |
-|---|---|---|
-| 有明ガーデン | `bg-emerald-50` | `text-emerald-700` |
-| 東京ガーデンシアター | `bg-pink-50` | `text-pink-700` |
-| 有明アリーナ | `bg-sky-50` | `text-sky-700` |
-| TOYOTA ARENA TOKYO | `bg-amber-50` | `text-amber-700` |
-| 東京ビッグサイト | `bg-blue-50` | `text-blue-700` |
+### 施設バッジ（`FACILITY_BADGE`）
 
-### カテゴリカラー（バッジ用）
-
-| カテゴリ | bg | text |
-|---|---|---|
-| music | `bg-indigo-50` | `text-indigo-700` |
-| sports | `bg-emerald-50` | `text-emerald-700` |
-| exhibition | `bg-purple-50` | `text-purple-700` |
-| kids | `bg-pink-50` | `text-pink-700` |
-| food | `bg-orange-50` | `text-orange-700` |
-| fashion | `bg-fuchsia-50` | `text-fuchsia-700` |
-| anime | `bg-cyan-50` | `text-cyan-700` |
-| other | `bg-slate-100` | `text-slate-600` |
-
-### 混雑バッジカラー（画像オーバーレイ用）
-
-| レベル | ラベル | imageBadgeClass |
-|---|---|---|
-| < 0.3 | 空いている | `bg-emerald-500/90 text-white` |
-| 0.3〜0.6 | やや混雑 | `bg-amber-500/90 text-white` |
-| 0.6〜0.8 | 混雑 | `bg-orange-600/90 text-white` |
-| ≥ 0.8 | 非常に混雑 | `bg-rose-600/90 text-white` |
-
----
-
-## タイポグラフィ
-
-| 種別 | フォント | 読み込み |
-|---|---|---|
-| 見出し・UI | **Public Sans** | Google Fonts |
-| 日本語全般 | **Noto Sans JP** | Google Fonts |
-
-```
-font-family: 'Public Sans', 'Noto Sans JP', sans-serif
-```
-
-> `layout.tsx` の `<head>` に Google Fonts リンクを追加する。
-> `tailwind.config.ts` の `fontFamily.sans` を更新する。
-
----
-
-## EventCard（横長カード）
-
-### 構造
-
-```
-<a href={sourceURL} target="_blank">  ← カード全体リンク
-  <article class="flex rounded-xl bg-white shadow-sm overflow-hidden">
-
-    <!-- 左 40%: 画像エリア -->
-    <div class="relative w-[40%] shrink-0">
-      <img src={imageUrl} class="w-full h-full object-cover" />
-      <!-- 混雑バッジ（congestionRisk が null / undefined / 0 の場合は非表示） -->
-      {congestionRisk > 0 && (
-        <span class="absolute top-2 right-2 ... rounded-full backdrop-blur-sm">
-          {congestionInfo.label}
-        </span>
-      )}
-    </div>
-
-    <!-- 右 60%: テキストエリア -->
-    <div class="p-3 flex flex-col justify-center gap-1.5">
-      <div class="flex flex-wrap gap-1.5">
-        <span class="badge [施設カラー]">{facility}</span>
-        <span class="badge [カテゴリカラー]">{categoryLabel}</span>
-      </div>
-      <h3 class="text-sm font-bold leading-snug">{eventName}</h3>
-      <p class="text-xs text-muted">📅 {dateRange}</p>
-    </div>
-
-  </article>
-</a>
-```
-
-### ビューモード
-
-- **リスト表示（デフォルト）**: `flex` 横長カード（左40%画像 / 右60%テキスト）
-- **グリッド表示**: `flex flex-col` 縦型カード（上: aspect-video画像 / 下: テキスト）
-- FilterBar右上の ☰/⊞ トグルで切替。localStorage に保存。
-
-### 廃止
-
-- `FACILITY_GRADIENTS` — 削除（実画像/施設写真に置き換え）
-- 「公式サイト →」リンク — 削除（カード全体がリンク）
-- Picsum Photos / Unsplash ランダム画像 — 削除（実画像に置き換え）
-
-### EventCard.test.tsx — 検証要件
-
-以下の境界条件を必ずテストすること:
-
-1. **カード全体がリンク** — `<a>` の `href` が `sourceURL` と一致すること
-2. **施設バッジ表示** — 施設名がバッジとして表示されること
-3. **カテゴリバッジ表示** — カテゴリラベルがバッジとして表示されること
-4. **混雑バッジ非表示** — `congestionRisk=0` のとき混雑バッジが描画されないこと
-5. **混雑バッジ表示** — `congestionRisk=0.5` のとき適切なラベルが表示されること
-6. **施設写真フォールバック** — `imageUrl` なしのとき施設写真パスが `src` に設定されること
-7. **実画像表示** — `imageUrl` ありのとき実画像URLが `src` に設定されること
-
----
-
-## 画像戦略（imageMap.ts）
-
-### 方針
-
-実画像優先・施設写真フォールバックの2段階:
-
-1. **`event.imageUrl`** — スクレイパーがリスティングページから取得した実画像URL
-2. **施設写真** — `public/facilities/` に配置した各施設の建物写真
-
-`getImageUrl(event)` でイベントオブジェクトから画像URLを返す。
-`getFacilityPhoto(facility)` で施設写真パスを返す（onErrorフォールバック用）。
-
-### 画像取得状況（施設別）
-
-| 施設 | ソース | 方法 |
-|---|---|---|
-| TOYOTA ARENA TOKYO | リスティングページ実画像 | Cheerio: `li.bg-gray-f5 img` src |
-| 東京ビッグサイト | リスティングページサムネイル | Cheerio: `article.lyt-event-01 img` src |
-| 有明ガーデン | 静的施設写真（Wikimedia Commons） | `/facilities/ariake-garden.jpg` |
-| 東京ガーデンシアター | 静的施設写真（公式サイト） | `/facilities/tokyo-garden-theater.webp` |
-| 有明アリーナ | 静的施設写真（公式サイト） | `/facilities/ariake-arena.jpg` |
-
-### ファイル配置
-
-```
-packages/web/src/lib/imageMap.ts        ← getImageUrl() + getFacilityPhoto()
-packages/web/public/facilities/         ← 5施設の建物写真
-  ariake-garden.jpg                       Wikimedia Commons (CC)
-  tokyo-garden-theater.webp               公式サイト
-  ariake-arena.jpg                        公式サイト
-  toyota-arena.jpg                        公式サイト OGP
-  tokyo-bigsight.jpg                      公式サイト
-```
-
-### 画像読み込み失敗時
-
-`onError` で `imgError` state を true にし、`getFacilityPhoto()` にフォールバック。
-全カテゴリ共通で施設写真が表示される（ランダム画像やアイコンプレースホルダーは使用しない）。
-
----
-
-## コンポーネント変更一覧
-
-### `tailwind.config.ts`
-
-```typescript
-theme: {
-  extend: {
-    colors: {
-      primary: '#ec5b13',
-      background: '#f8f6f6',
-    },
-    fontFamily: {
-      sans: ['Public Sans', 'Noto Sans JP', 'sans-serif'],
-    },
-  },
-}
-```
-
-### `layout.tsx`
-
-```html
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet"/>
-```
-
-### `FilterBar.tsx`
-
-- アクティブチップ: `bg-primary text-white`
-- 非アクティブ: `bg-white border border-slate-200 text-slate-600`
-
-### `BottomNav.tsx`
-
-- アクティブ状態: `text-primary` → `text-[#ec5b13]`（または `text-primary`）
-- 変更最小限
-
-### `colorMap.ts`
-
-- `FACILITY_GRADIENTS` を削除
-- 他は維持
-
----
-
-## ファイル変更サマリー
-
-| ファイル | 変更種別 |
+| 施設 | クラス |
 |---|---|
-| `packages/web/src/lib/imageMap.ts` | **新規作成** |
-| `packages/web/src/components/EventCard.tsx` | 大幅変更（横長化） |
-| `packages/web/src/lib/colorMap.ts` | FACILITY_GRADIENTS削除 |
-| `packages/web/src/app/layout.tsx` | フォント追加 |
-| `packages/web/tailwind.config.ts` | primary色・フォント更新 |
-| `packages/web/src/components/FilterBar.tsx` | アクティブ色変更 |
-| `packages/web/src/components/BottomNav.tsx` | アクティブ色変更 |
-| `packages/web/src/components/EventCard.test.tsx` | テスト更新 |
+| 有明ガーデン | `bg-emerald-100 text-emerald-800` |
+| 東京ガーデンシアター | `bg-pink-100 text-pink-800` |
+| 有明アリーナ | `bg-rose-100 text-rose-800` |
+| TOYOTA ARENA TOKYO | `bg-amber-100 text-amber-900` |
+| 東京ビッグサイト | `bg-sky-100 text-sky-800` |
+
+カード上では短い名前（ガーデンシアター／TOYOTA ARENA／ビッグサイト）を使う。
+
+### カテゴリバッジ（`CATEGORY_BADGE`）
+
+| カテゴリ | ラベル | クラス |
+|---|---|---|
+| `live` | ライブ・公演 | `bg-violet-100 text-violet-800` |
+| `sports` | スポーツ | `bg-green-100 text-green-800` |
+| `expo` | 展示会 | `bg-blue-100 text-blue-800` |
+| `fair` | 一般イベント | `bg-cyan-100 text-cyan-800` |
+| `kids` | キッズ・体験 | `bg-fuchsia-100 text-fuchsia-800` |
+| `shop` | グルメ・ショップ | `bg-orange-100 text-orange-800` |
+| `other` | その他 | `bg-slate-100 text-slate-700` |
+
+### 混雑度（`LEVEL_STYLE`）
+
+| レベル | ラベル | 塗り（バッジ） | 淡い背景 | 帯 |
+|---|---|---|---|---|
+| 0 | 空いている | `bg-emerald-600` | `bg-emerald-50` | `bg-emerald-400` |
+| 1 | やや混雑 | `bg-amber-500` | `bg-amber-50` | `bg-amber-400` |
+| 2 | 混雑 | `bg-orange-600` | `bg-orange-50` | `bg-orange-500` |
+| 3 | 非常に混雑 | `bg-rose-600` | `bg-rose-50` | `bg-rose-600` |
+
+混雑度は色だけで伝えない。必ずラベル（文字）か、読み上げ用の `aria-label` を添える。
 
 ---
 
-## 参照ドキュメント
+## 画面構成
 
-- `docs/ROADMAP.md` — Phase 6 進捗管理
-- `PROGRESS.md` — セッション間の状態管理
-- Stitch: https://stitch.withgoogle.com/projects/7599240322536651962
+```
+ヘッダー（固定）    有明イベント ／ 今日の日付
+お知らせ            データが古い・取得できていない施設があるときだけ
+絞り込みバー        絞り込みボタン ／ 選択中の条件 ／ リスト⇔グリッド切替（交通タブでは非表示）
+本文                日 ／ 月 ／ カレンダー ／ 交通
+フッター            最終更新・推計である旨・公式サイトへのリンク
+下部ナビ（固定）    日・月・カレンダー・交通
+```
+
+### 日ビュー
+
+- 日付ナビ（前の日／次の日／今日に戻る、祝日名）
+- 混雑予想カード（`DaySummary`）: レベル、想定来場者数の合計、施設別の内訳
+- イベント一覧。有明ガーデンの長期キャンペーン・販売会は末尾に折りたたむ
+
+### 月ビュー
+
+- その月の予定表。イベントは開始日の欄に1回だけ載せる（3日間の展示会を3回並べない）
+- 日付の見出しに、その日の混雑度と想定来場者数を添える。見出しを押すと日ビューが開く
+- 今月は今日から先を表示し、「月初から表示」で過ぎた日も出せる
+
+### カレンダー
+
+- 月曜始まりの月グリッド。各マスに日付・混雑度の帯・イベント件数
+- 日付を押すと、PC は右のパネル、スマホは下からのシートにその日の内容を出す
+
+### 交通
+
+- 時刻表／マップの切り替え。時刻とダイヤ種別は日本時間で判定する
+
+---
+
+## EventCard
+
+```
+┌────────────┬──────────────────────────────┐
+│            │ [施設] [カテゴリ]            │
+│  画像 38%  │ 公演名（2行まで・公式ページへのリンク）│
+│            │ 出演者 または 説明（1行）    │
+│            │ 🕐 その日の時刻（2行まで）   │
+│            │ 📅 期間・N日目   📍 会場   [🎫]│
+└────────────┴──────────────────────────────┘
+```
+
+- **リスト表示**: 高さ固定（`h-[10.25rem]`）。**グリッド表示**: 画像を上（16:9）、テキストを下
+- カード全体がクリックできる（公演名のリンクを `after:absolute after:inset-0` でカード全体に広げる）。
+  チケットボタンはその上に重ねる（`relative z-10`）。`<a>` の中に `<button>` を入れない
+- 画像: イベント画像があれば `object-contain` + ぼかした背景、無ければ施設の写真を `object-cover`。
+  読み込みに失敗したら施設の写真に切り替える。`loading="lazy"`、`referrerPolicy="no-referrer"`
+- 出演者が公演名に含まれるとき（"GLAY" と "GLAY ARENA TOUR…"）は出演者を繰り返さない
+- 中止・延期: 画像に「中止」「延期」の印、全体を薄く、公演名に取り消し線。チケットボタンは出さない
+- チケットボタン: これから開催されるライブ・スポーツだけ。スマホではアイコンのみ
+
+### テストで必ず確かめること（`EventCard.test.tsx`）
+
+1. 公演名が公式ページへのリンクになっている（別タブ・`rel="noopener noreferrer"`）
+2. 施設・カテゴリのバッジ
+3. 表示している日の時刻が出る（日を変えると時刻も変わる）
+4. 複数日開催の期間と「N日目」
+5. イベント画像 → 無ければ施設写真 → 読み込み失敗でも施設写真
+6. 中止・延期の表示
+7. チケットボタンの出し分けと、3社の検索リンク
+
+---
+
+## モーダル（`Sheet`）
+
+- スマホは画面下からのシート、640px 以上は中央のダイアログ
+- 閉じ方: 背景をタップ／閉じるボタン／Esc／見出し部分を下にスワイプ
+- `role="dialog"` `aria-modal="true"`、開いたらフォーカスを中に移し、Tab は中で循環、閉じたら元の要素に戻す
+- 開いている間は背面をスクロールさせない
+
+PC の絞り込みはモーダルにせず、ボタンの下のポップオーバーで出す。
+
+---
+
+## アクセシビリティの基準
+
+- 操作できる要素はすべて `<button>` か `<a>`。`:focus-visible` の枠を消さない
+- 切り替えの状態は `aria-pressed`（チップ・カレンダーの日付）、`aria-current="page"`（下部ナビ）、
+  `aria-selected`（交通のタブ）、`aria-expanded`（折りたたみ）で示す
+- 補助テキストは `text-slate-500` より薄くしない
+- `prefers-reduced-motion` のときはアニメーションを止める（`globals.css`）

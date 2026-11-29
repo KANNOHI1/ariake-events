@@ -1,46 +1,72 @@
 # Ariake Events
 
-有明エリア5施設のイベント情報を自動収集・可視化するWebサイト。
+有明エリア5施設のイベントと、その日の混雑予想をまとめて見られるサイト。
 
-**URL**: [kannohi1.github.io/ariake-events](https://kannohi1.github.io/ariake-events)
+**URL**: https://ariake-events.pages.dev/
 
 ---
 
 ## 対象施設
 
-| 施設名 | 公式サイト |
+| 施設 | 公式サイト（取得元） |
 |:---|:---|
-| 有明ガーデン | https://www.shopping-sumitomo-rd.com/ariake/event/ |
+| 有明ガーデン | https://ariake.shopping-sumitomo-rd.com/event/ |
 | 東京ガーデンシアター | https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/ |
 | 有明アリーナ | https://ariake-arena.tokyo/event/ |
-| TOYOTA ARENA TOKYO | https://toyota-arena-tokyo.jp/events/ |
+| TOYOTA ARENA TOKYO | https://www.toyota-arena-tokyo.jp/events/ |
 | 東京ビッグサイト | https://www.bigsight.jp/visitor/event/ |
 
 > 有明コロシアムは公式サイトに民間イベントが掲載されないため対象外。
 
 ---
 
+## しくみ
+
+```
+各施設の公式サイト
+      │  1日2回（日本時間 06:07 / 14:07）GitHub Actions が取得
+      ▼
+packages/scraper ──► packages/web/public/data/events.json ──► packages/web ──► Cloudflare Pages
+   取得・検査・統合          （コミットして履歴を残す）           静的サイト
+```
+
+- `packages/shared` … スクレイパーと Web が共有するスキーマ（`events.json` の型と検証）、日付処理
+- `packages/scraper` … 5施設の取得、前回データとの統合、混雑度の推計
+- `packages/web` … Next.js（静的書き出し）+ Tailwind CSS
+
+詳しくは [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
+---
+
 ## コマンド
 
+Node.js 22 以上、pnpm 9。
+
 ```bash
-pnpm --filter scraper test        # スクレイパーテスト
-pnpm --filter scraper start       # スクレイパー実行（要Playwright）
-pnpm --filter web test            # Webテスト
-pnpm --filter web dev             # Web開発サーバー
+pnpm install          # 依存関係のインストール
+
+pnpm test             # 全パッケージのテスト
+pnpm typecheck        # 全パッケージの型チェック
+
+pnpm scrape           # 公式サイトから取得して events.json を更新
+pnpm scrape:check     # 取得結果を表示するだけ（events.json は書き換えない）
+
+pnpm dev              # Web の開発サーバー（http://localhost:3000）
+pnpm build            # Web のビルド（packages/web/out に書き出し）
 ```
 
 ---
 
 ## ドキュメント
 
-| ドキュメント | パス |
+| 内容 | パス |
 |:---|:---|
-| ロードマップ | `docs/ROADMAP.md` |
-| UIデザインルール | `docs/design/melta-ui.md` |
-| カラーシステム | `docs/design/color-system.md` |
-| トラブルシューティング | `docs/TROUBLESHOOTING.md` |
-| GitHub Actions運用 | `.github/docs/GITHUB_ACTIONS_GUIDE.md` |
-| 完了済みPlans/Specs | `docs/archive/` |
+| 現在地・次にやること | [`STATUS.md`](STATUS.md) |
+| 設計（データの流れ・スキーマ・混雑度モデル） | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
+| 運用（自動更新・障害時の対応） | [`docs/OPERATIONS.md`](docs/OPERATIONS.md) |
+| UI デザインルール | [`docs/design/design-system.md`](docs/design/design-system.md) |
+| ロードマップ | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| 過去の計画・仕様 | `docs/archive/` |
 
 ---
 

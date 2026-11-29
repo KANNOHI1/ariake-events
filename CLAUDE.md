@@ -1,6 +1,6 @@
 # CLAUDE.md — ariake-events
 
-有明エリア5施設のイベント情報を自動収集し、混雑度スコアを付与してWebサイトに公開するプロジェクト。
+有明エリア5施設のイベント情報を自動収集し、混雑予想を付けて Web サイトに公開するプロジェクト。
 
 ---
 
@@ -8,38 +8,53 @@
 
 - **目的**: 有明エリアのイベント情報と混雑度を可視化する
 - **対象施設**: 有明ガーデン、東京ガーデンシアター、有明アリーナ、TOYOTA ARENA TOKYO、東京ビッグサイト
-- **実行**: GitHub Actions日次cron（UTC 00:00 / JST 09:00）
-- **出力**: `packages/web/public/events.json`（congestionRiskフィールド付き）
-- **公開URL**: https://kannohi1.github.io/ariake-events
+- **実行**: GitHub Actions が1日2回（日本時間 06:07 / 14:07）取得 → コミット → 配置
+- **出力**: `packages/web/public/data/events.json`（スキーマは `packages/shared/src/schema.ts`）
+- **公開URL**: https://ariake-events.pages.dev/ （Cloudflare Pages）
 
 ## 技術スタック
 
-- TypeScript + Node.js 22（tsx直接実行、ビルド不要）
-- Playwright（ブラウザ自動化）+ Cheerio（HTML解析）
+- TypeScript + Node.js 22（tsx 直接実行、ビルド不要）
+- スクレイパー: Node.js 標準の `fetch` + Cheerio（HTML 解析）。**ブラウザ自動操作は使わない**
+- Web: Next.js 15（静的書き出し）+ Tailwind CSS 3
 - Vitest（テスト）
-- pnpm モノレポ（packages/scraper, packages/web）
-- GitHub Actions
+- pnpm モノレポ（`packages/shared`, `packages/scraper`, `packages/web`）
+- GitHub Actions + Cloudflare Pages
 
 ## アーキテクチャ
 
-- `ScrapeContext` DI パターン: `fetchHtml` を注入、テスト時はモック可能
-- 各施設ごとに独立した `FacilityScraper` を実装
-- オーケストレーター: 120秒タイムアウト、部分失敗許容（全施設ゼロの時のみ exit 1）
-- HTMLフィクスチャベースのTDD
+詳細は `docs/ARCHITECTURE.md`。要点だけ:
+
+- `packages/shared` が `events.json` の型・検証（`parseDataset`）と日付処理を持ち、スクレイパーと Web の両方が使う
+- 施設ごとのパーサーは純粋関数（HTML → 下書き）。HTTP 取得は注入するので、テストでは `test/fixtures/` の写しを使う
+- 取得結果は丸ごと上書きせず、前回の `events.json` と統合する（開催中のイベントは公式の一覧から消えても残す）
+- 施設単位で成否を判定する。0件・公式サイトの件数表示との不一致・急減は「取得失敗」とし、その施設は前回データを残す
+- 終了コード: 0 = 全施設正常 / 2 = 更新したが失敗・警告あり / 1 = 更新できず
 
 ## コマンド
 
 ```bash
-pnpm --filter scraper test              # スクレイパーテスト実行
-pnpm --filter scraper start             # スクレイパー実行（要Playwright）
-pnpm --filter scraper update-fixtures   # HTMLフィクスチャ更新（セレクタ変更検知用）
-pnpm --filter web test                  # WebテストUIT実行
-pnpm --filter web dev                   # Web開発サーバー起動
+pnpm test             # 全パッケージのテスト
+pnpm typecheck        # 全パッケージの型チェック
+pnpm scrape           # 取得して events.json を更新
+pnpm scrape:check     # 取得結果を表示するだけ（events.json は書き換えない）
+pnpm dev              # Web 開発サーバー
+pnpm build            # Web ビルド
+
+pnpm --filter scraper test              # スクレイパーだけテスト
+pnpm --filter web test                  # Web だけテスト
+pnpm --filter scraper capture-fixtures  # フィクスチャの撮り直し（テストの期待値も直すこと）
 ```
 
 ## 実装ルール
 
 - 5ファイル超の変更や独立タスクが複数ある場合、GPT-Codexを呼び出すSkills（subagent-driven-development, dispatching-parallel-agents等）を常に意識し、積極的に活用すること
+- **日付は日本時間の暦日文字列（`"YYYY-MM-DD"`）で扱う。** `Date` のローカル時刻（`getHours()` / `getDay()` / timeZone 指定なしの `toLocaleDateString()`）は使わない。`@ariake/shared` の `tokyoDateOf` / `tokyoTimeOf` / `weekdayOf` / `addDays` を使う（CI は UTC、利用者は JST で動く）
+- **`events.json` の形を変えるときは `packages/shared/src/schema.ts` を直す。** スクレイパーと Web に型を別々に書かない
+- **取得の失敗を黙って通さない。** 「公式サイトの件数表示と照合する」「読めなかった項目は警告にする」を新しいパーサーでも守る
+- **セレクタに Tailwind のユーティリティクラスを使わない。** 構造や文言（日付表記など）を手がかりにする
+- 公式サイトの「一覧」が全件とは限らない（開催中の公演を外す、ページ番号リンクが一部しか出ない等）。別の経路で件数を確かめる
+- 推計値（来場者数・混雑度）には、画面上で「想定」「予想」と明記する
 
 ## ⚠️ フェーズ・マイルストーン完了時チェックリスト（必須）
 
@@ -57,11 +72,14 @@ pnpm --filter web dev                   # Web開発サーバー起動
 - [ ] `CLAUDE.md` のセッション開始手順に参照が必要なら追加した
 - [ ] `README.md` のドキュメント一覧に追加が必要なら追加した
 
+**過去の失敗:** Cloudflare Pages 移行時、「取得結果を push すれば配置される」と想定したまま確認せず、公開サイトのデータが約6か月止まった。配置・通知など外部に作用する仕組みは、**公開側（本番 URL）で結果を見て** 確認すること。
+
 ## セッション開始時
 
-1. **`/recall`** を実行（`STATUS.md` の現在地・次のアクションを確認）
-2. **`docs/ROADMAP.md` を読む**（必要なら）
-3. 作業内容を1〜2行でサマリしてから開始
+1. **`/recall`** を実行（`STATUS.md` の現在地・次のアクションを確認）。コマンドが無い環境では `STATUS.md` を直接読む
+2. **本番が生きているか確認** — https://ariake-events.pages.dev/ のフッター「最終更新」が当日か、ラベル `scrape-alert` の Issue が開いていないか
+3. **`docs/ROADMAP.md` を読む**（必要なら）
+4. 作業内容を1〜2行でサマリしてから開始
 
 ---
 
@@ -70,4 +88,4 @@ pnpm --filter web dev                   # Web開発サーバー起動
 Web UI を生成・修正するときのみ参照: `docs/design/design-system.md`
 
 ---
-最終更新: 2026-03-29
+最終更新: 2026-11-29
