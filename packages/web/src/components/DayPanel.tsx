@@ -25,7 +25,7 @@ export default function DayPanel({ dataset, date, today, filters, layout, onRese
 
   return (
     <div className="space-y-3">
-      <DaySummary stat={dataset.days[date]} />
+      <DaySummary stat={dataset.days[date]} isPast={date < today} />
 
       {isEmpty ? (
         <div className="py-10 text-center text-sm text-slate-500">

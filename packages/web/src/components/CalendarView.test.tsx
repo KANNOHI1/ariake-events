@@ -42,7 +42,23 @@ describe('CalendarView: 月のマス目', () => {
     expect(cell('2026-11-29')).toHaveAttribute('data-level', '3')
     expect(cell('2026-11-29')).toHaveAccessibleName('11月29日(日)、今日、混雑予想 非常に混雑、イベント4件')
     expect(cell('2026-11-30')).toHaveAccessibleName('11月30日(月)、混雑予想 やや混雑、イベント1件')
-    expect(cell('2026-11-23')).toHaveAccessibleName('11月23日(月)、勤労感謝の日、混雑予想 空いている、イベントなし')
+    // 過ぎた日: 記録があれば「推計」、無ければ「記録なし」（「空いている」とは言わない）
+    expect(cell('2026-11-28')).toHaveAccessibleName('11月28日(土)、推計 混雑、イベント2件')
+    expect(cell('2026-11-23')).toHaveAccessibleName('11月23日(月)、勤労感謝の日、記録なし、催事のみ')
+    expect(cell('2026-11-10')).toHaveAccessibleName('11月10日(火)、記録なし、イベントなし')
+  })
+
+  it('折りたたんで見せる催事しか無い日は「催事のみ」とし、件数には数えない', () => {
+    const { cell } = setup()
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    expect(cell('2026-12-10')).toHaveAccessibleName('12月10日(木)、混雑予想 空いている、催事のみ')
+    expect(cell('2026-12-10')).not.toHaveTextContent('件')
+  })
+
+  it('絞り込み中は、催事も含めて条件に合う件数を出す', () => {
+    const { cell } = setup({ facility: null, category: 'shop' })
+    expect(cell('2026-11-29')).toHaveAccessibleName('11月29日(日)、今日、混雑予想 非常に混雑、イベント1件')
+    expect(cell('2026-11-29')).toHaveTextContent('1件')
   })
 
   it('件数は絞り込みを反映し、混雑度はエリア全体の値のままにする', () => {
@@ -79,12 +95,22 @@ describe('CalendarView: スマホ（日付を押すとシートが開く）', ()
     expect(within(dialog).getByText('開演 13:00')).toBeInTheDocument()
   })
 
-  it('イベントの無い日も開ける', () => {
+  it('記録の無い過去の日は、「空いている」ではなく「記録なし」として開く', () => {
     const { cell } = setup()
     fireEvent.click(cell('2026-11-10'))
     const dialog = screen.getByRole('dialog', { name: '11月10日(火)' })
     expect(within(dialog).getByText('この日のイベントはありません')).toBeInTheDocument()
+    expect(within(dialog).getByText('この日の記録はありません')).toBeInTheDocument()
+    expect(within(dialog).queryByText('空いている')).not.toBeInTheDocument()
+  })
+
+  it('これからの日でイベントが無ければ、「空いている」として開く', () => {
+    const { cell } = setup({ facility: 'ariake-arena', category: null })
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    fireEvent.click(cell('2026-12-10'))
+    const dialog = screen.getByRole('dialog', { name: '12月10日(木)' })
     expect(within(dialog).getByText('空いている')).toBeInTheDocument()
+    expect(within(dialog).getByText('大きなイベントの予定はありません')).toBeInTheDocument()
   })
 
   it('閉じるボタン・背景・Esc で閉じる', () => {
@@ -116,6 +142,27 @@ describe('CalendarView: スマホ（日付を押すとシートが開く）', ()
     fireEvent.click(cell('2026-11-30'))
     fireEvent.click(screen.getByRole('button', { name: 'この日を日ビューで開く' }))
     expect(onOpenDate).toHaveBeenCalledWith('2026-11-30')
+  })
+})
+
+describe('CalendarView: 月の追従', () => {
+  it('今月を表示しているときは、月が変わると新しい月に進む', () => {
+    const props = { dataset: makeDataset(), filters: NO_FILTERS, layout: 'list' as const, onOpenDate: vi.fn(), onResetFilters: vi.fn() }
+    const { rerender } = render(<CalendarView {...props} today="2026-11-30" />)
+    expect(screen.getByRole('heading', { level: 2, name: '2026年11月' })).toBeInTheDocument()
+
+    rerender(<CalendarView {...props} today="2026-12-01" />)
+    expect(screen.getByRole('heading', { level: 2, name: '2026年12月' })).toBeInTheDocument()
+  })
+
+  it('別の月を選んでいるときは、月が変わってもその月のままにする', () => {
+    const props = { dataset: makeDataset(), filters: NO_FILTERS, layout: 'list' as const, onOpenDate: vi.fn(), onResetFilters: vi.fn() }
+    const { rerender } = render(<CalendarView {...props} today="2026-11-30" />)
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+
+    rerender(<CalendarView {...props} today="2026-12-01" />)
+    expect(screen.getByRole('heading', { level: 2, name: '2027年1月' })).toBeInTheDocument()
   })
 })
 

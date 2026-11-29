@@ -58,3 +58,26 @@ export function dayIndexOf(event: Pick<EventRecord, 'periods'>, date: ISODate): 
   }
   return index
 }
+
+/**
+ * 月の予定表に出す時刻表記。
+ * 全日同じ（または1日だけの開催）なら1行。日によって違うときは "12/19 開場 16:00 / 開演 17:00" のように
+ * 日付つきで並べる（初日の時刻だけを期間全体の時刻のように見せないため）。
+ */
+export function agendaTimeLines(event: Pick<EventRecord, 'periods' | 'times' | 'timeNote'>, maxLines = 3): string[] {
+  const entries = Object.entries(event.times)
+    .filter(([date]) => coversDate(event, date))
+    .sort(([a], [b]) => a.localeCompare(b))
+  if (entries.length === 0) return event.timeNote ? [event.timeNote] : []
+
+  const first = entries[0] as [ISODate, string]
+  const sameEveryDay = entries.every(([, text]) => text === first[1]) && entries.length === totalDaysOf(event)
+  if (sameEveryDay) return [first[1]]
+
+  const lines = entries.slice(0, maxLines).map(([date, text]) => {
+    const { month, day } = splitISODate(date)
+    return `${month}/${day} ${text}`
+  })
+  if (entries.length > maxLines) lines.push(`ほか${entries.length - maxLines}日`)
+  return lines
+}

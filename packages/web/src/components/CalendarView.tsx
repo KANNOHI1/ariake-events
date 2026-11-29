@@ -16,7 +16,7 @@ import {
 import { eventsOn } from '../lib/eventOrder'
 import { LEVEL_STYLE } from '../lib/theme'
 import { useIsDesktop } from '../lib/useIsDesktop'
-import type { Filters } from '../lib/urlState'
+import { hasActiveFilters, type Filters } from '../lib/urlState'
 import DayPanel from './DayPanel'
 import type { CardLayout } from './EventCard'
 import { CalendarIcon } from './icons'
@@ -44,9 +44,12 @@ const dayNumberClass = (date: ISODate, isHoliday: boolean): string => {
 
 export default function CalendarView({ dataset, today, filters, layout, onOpenDate, onResetFilters }: Props) {
   const current = splitISODate(today)
-  const [shown, setShown] = useState({ year: current.year, month: current.month })
+  /** 表示する月。null は「今月」に追従する（月が変わったら自動で進む）。 */
+  const [picked, setPicked] = useState<{ year: number; month: number } | null>(null)
   const [selected, setSelected] = useState<ISODate | null>(null)
   const isDesktop = useIsDesktop()
+  const shown = picked ?? { year: current.year, month: current.month }
+  const filtered = hasActiveFilters(filters)
 
   const firstDate = makeISODate(shown.year, shown.month, 1) as ISODate
   const leadingBlanks = (weekdayOf(firstDate) + 6) % 7
@@ -56,7 +59,8 @@ export default function CalendarView({ dataset, today, filters, layout, onOpenDa
   )
 
   const move = (delta: number) => {
-    setShown((value) => shiftMonth(value.year, value.month, delta))
+    const next = shiftMonth(shown.year, shown.month, delta)
+    setPicked(next.year === current.year && next.month === current.month ? null : next)
     setSelected(null)
   }
 
@@ -98,16 +102,22 @@ export default function CalendarView({ dataset, today, filters, layout, onOpenDa
             {dates.map((date) => {
               const stat = dataset.days[date]
               const level = stat?.level ?? 0
-              const count = eventsOn(dataset.events, date, filters).main.length
+              const onDate = eventsOn(dataset.events, date, filters)
+              // 件数は主要なイベントだけ。絞り込み中は、折りたたんで見せる催事も含めて「条件に合う件数」を出す
+              //（グルメ・ショップで絞り込むと全日「イベントなし」に見えてしまうため）。
+              const count = filtered ? onDate.main.length + onDate.ambient.length : onDate.main.length
               const holiday = dataset.holidays[date]
               const isToday = date === today
               const isSelected = date === panelDate
+              // 終了したイベントは31日で消えるので、記録の無い過去の日を「空いている」とは言わない
+              const crowding =
+                date >= today ? `混雑予想 ${CONGESTION_LABELS[level]}` : stat ? `推計 ${CONGESTION_LABELS[level]}` : '記録なし'
               const label = [
                 formatMonthDay(date),
                 holiday,
                 isToday ? '今日' : null,
-                `混雑予想 ${CONGESTION_LABELS[level]}`,
-                count > 0 ? `イベント${count}件` : 'イベントなし',
+                crowding,
+                count > 0 ? `イベント${count}件` : onDate.ambient.length > 0 ? '催事のみ' : 'イベントなし',
               ]
                 .filter(Boolean)
                 .join('、')
@@ -167,7 +177,7 @@ export default function CalendarView({ dataset, today, filters, layout, onOpenDa
                 {panel(panelDate)}
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-2 py-16 text-slate-400">
+              <div className="flex flex-col items-center gap-2 py-16 text-slate-500">
                 <CalendarIcon size={32} />
                 <p className="text-sm">日付を選ぶと、その日のイベントを表示します</p>
               </div>

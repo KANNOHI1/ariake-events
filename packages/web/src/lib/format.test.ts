@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SHOCK, makeEvent } from '../test/fixtures'
-import { dayIndexOf, formatPeriods, formatPeriodsCompact, formatTimestamp, formatVisitors } from './format'
+import { agendaTimeLines, dayIndexOf, formatPeriods, formatPeriodsCompact, formatTimestamp, formatVisitors } from './format'
 
 describe('formatVisitors', () => {
   it('1万人未満は桁区切り、1万人以上は「万人」で表す', () => {
@@ -71,5 +71,47 @@ describe('dayIndexOf', () => {
     expect(dayIndexOf(makeEvent({ periods: [{ start: '2026-12-01', end: '2026-12-01' }] }), '2026-12-01')).toBeNull()
     expect(dayIndexOf(SHOCK, '2026-12-01')).toBeNull()
     expect(dayIndexOf(makeEvent({ periods: [{ start: '2026-11-20', end: '2027-02-26' }] }), '2026-11-29')).toBeNull()
+  })
+})
+
+describe('agendaTimeLines', () => {
+  it('日によって時刻が違う公演は、日付つきで並べる', () => {
+    expect(agendaTimeLines(SHOCK)).toEqual(['11/28 開演 18:00', '11/29 開演 13:00 ／ 開演 19:00', '11/30 開演 13:00'])
+  })
+
+  it('全日同じ時刻なら1行にまとめる', () => {
+    const event = makeEvent({
+      periods: [{ start: '2026-12-15', end: '2026-12-16' }],
+      times: { '2026-12-15': '開場18:00 / 開演 19:00', '2026-12-16': '開場18:00 / 開演 19:00' },
+    })
+    expect(agendaTimeLines(event)).toEqual(['開場18:00 / 開演 19:00'])
+  })
+
+  it('1日だけの開催は日付を付けない', () => {
+    const event = makeEvent({ periods: [{ start: '2026-12-06', end: '2026-12-06' }], times: { '2026-12-06': 'TIPOFF：17:05' } })
+    expect(agendaTimeLines(event)).toEqual(['TIPOFF：17:05'])
+  })
+
+  it('一部の日にしか時刻が無ければ、どの日の時刻かが分かるよう日付を付ける', () => {
+    const event = makeEvent({ periods: [{ start: '2026-12-05', end: '2026-12-06' }], times: { '2026-12-05': '開演 18:00' } })
+    expect(agendaTimeLines(event)).toEqual(['12/5 開演 18:00'])
+  })
+
+  it('日付別の時刻が無ければ、全日共通の時刻を返す', () => {
+    expect(agendaTimeLines(makeEvent({ times: {}, timeNote: '10:00-17:00' }))).toEqual(['10:00-17:00'])
+    expect(agendaTimeLines(makeEvent({ times: {}, timeNote: null }))).toEqual([])
+  })
+
+  it('日数が多いときは先頭だけを出し、残りの日数を添える', () => {
+    const event = makeEvent({
+      periods: [{ start: '2027-01-28', end: '2027-01-31' }],
+      times: { '2027-01-28': 'A', '2027-01-29': 'B', '2027-01-30': 'C', '2027-01-31': 'D' },
+    })
+    expect(agendaTimeLines(event)).toEqual(['1/28 A', '1/29 B', '1/30 C', 'ほか1日'])
+  })
+
+  it('開催日でない日付の時刻は無視する', () => {
+    const event = makeEvent({ periods: [{ start: '2026-12-06', end: '2026-12-06' }], times: { '2026-12-06': 'X', '2026-12-07': 'Y' } })
+    expect(agendaTimeLines(event)).toEqual(['X'])
   })
 })

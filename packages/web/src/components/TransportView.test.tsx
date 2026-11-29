@@ -102,6 +102,8 @@ describe('TransportView: マップ', () => {
     fireEvent.click(screen.getByRole('button', { name: 'マップ' }))
 
     expect(screen.getByTestId('map-view')).toBeInTheDocument()
+    // 地図の重なり順を枠の中に閉じ込めている（固定ヘッダーや下部ナビの上に地図がかぶらない）
+    expect(screen.getByTestId('map-view').closest('.isolate')).not.toBeNull()
     for (const name of ['全て', '鉄道', 'BRT', 'バス']) {
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
     }

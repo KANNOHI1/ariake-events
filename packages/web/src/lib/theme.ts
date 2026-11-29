@@ -38,9 +38,11 @@ export interface LevelStyle {
   bar: string
 }
 
+// 塗りつぶしバッジは、文字とのコントラスト比 4.5 以上になる組み合わせにしている
+//（黄色系は白文字だと読めないので、濃い文字を載せる）。
 export const LEVEL_STYLE: Record<CongestionLevel, LevelStyle> = {
-  0: { solid: 'bg-emerald-600 text-white', soft: 'bg-emerald-50', text: 'text-emerald-700', bar: 'bg-emerald-400' },
-  1: { solid: 'bg-amber-500 text-white', soft: 'bg-amber-50', text: 'text-amber-700', bar: 'bg-amber-400' },
-  2: { solid: 'bg-orange-600 text-white', soft: 'bg-orange-50', text: 'text-orange-700', bar: 'bg-orange-500' },
+  0: { solid: 'bg-emerald-700 text-white', soft: 'bg-emerald-50', text: 'text-emerald-700', bar: 'bg-emerald-400' },
+  1: { solid: 'bg-amber-400 text-amber-950', soft: 'bg-amber-50', text: 'text-amber-800', bar: 'bg-amber-400' },
+  2: { solid: 'bg-orange-700 text-white', soft: 'bg-orange-50', text: 'text-orange-800', bar: 'bg-orange-500' },
   3: { solid: 'bg-rose-600 text-white', soft: 'bg-rose-50', text: 'text-rose-700', bar: 'bg-rose-600' },
 }

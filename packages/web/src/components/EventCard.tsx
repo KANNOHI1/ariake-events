@@ -12,7 +12,7 @@ import {
   type ISODate,
 } from '@ariake/shared'
 import { facilityPhotoOf } from '../lib/facilityPhoto'
-import { dayIndexOf, formatPeriods, formatPeriodsCompact } from '../lib/format'
+import { agendaTimeLines, dayIndexOf, formatPeriods, formatPeriodsCompact } from '../lib/format'
 import { CATEGORY_BADGE, FACILITY_BADGE } from '../lib/theme'
 import { canSearchTickets } from '../lib/ticketSearch'
 import { CalendarIcon, ClockIcon, MapPinIcon, TicketIcon } from './icons'
@@ -32,9 +32,10 @@ interface Props {
   compact?: boolean
 }
 
+// 会場名より先に出す（幅が足りず会場名が省略されても、入場区分は読めるように）
 const AUDIENCE_LABELS: Record<Audience, string> = {
   general: '一般公開',
-  business: '商談（業界関係者向け）',
+  business: '商談',
   mixed: '商談・一般公開',
   closed: '関係者のみ',
 }
@@ -54,7 +55,9 @@ export default function EventCard({ event, today, date, context = 'day', layout 
 
   const inactive = event.status !== 'scheduled'
   const multiDay = totalDaysOf(event) > 1
-  const timeText = timeTextOn(event, date)
+  // 日ビューではその日の時刻。予定表では期間全体を載せるので、日によって違えば日付つきで並べる
+  const dayTime = timeTextOn(event, date)
+  const timeLines = context === 'agenda' ? agendaTimeLines(event) : dayTime ? [dayTime] : []
   const baseYear = splitISODate(date).year
   // 1日だけの開催は、見出しの日付と同じなので繰り返さない
   let periodText: string | null = null
@@ -66,7 +69,7 @@ export default function EventCard({ event, today, date, context = 'day', layout 
       periodText = formatPeriodsCompact(event, baseYear) + (dayIndex ? `・${dayIndex}日目` : '')
     }
   }
-  const venueText = [event.venue === 'MAIN ARENA' ? null : event.venue, event.audience ? AUDIENCE_LABELS[event.audience] : null]
+  const venueText = [event.audience ? AUDIENCE_LABELS[event.audience] : null, event.venue === 'MAIN ARENA' ? null : event.venue]
     .filter(Boolean)
     .join('・')
   // 出演者欄が公演名の言い換えに過ぎないとき（"GLAY" と "GLAY ARENA TOUR…"）は繰り返さない
@@ -79,12 +82,20 @@ export default function EventCard({ event, today, date, context = 'day', layout 
   return (
     <article
       className={`relative overflow-hidden rounded-2xl bg-white shadow-card transition-shadow hover:shadow-card-hover ${
-        isList ? 'flex h-[10.25rem]' : 'flex flex-col'
+        isList ? 'flex min-h-[10.25rem]' : 'flex flex-col'
       } ${inactive ? 'opacity-70' : ''}`}
     >
       <div className={`relative shrink-0 overflow-hidden bg-slate-900 ${isList ? 'w-[38%]' : 'aspect-video w-full'}`}>
         {usesFacilityPhoto ? null : (
-          <img src={imageSrc} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full scale-150 object-cover opacity-60 blur-md" />
+          <img
+            src={imageSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full scale-150 object-cover opacity-60 blur-md"
+          />
         )}
         <img
           src={imageSrc}
@@ -93,7 +104,7 @@ export default function EventCard({ event, today, date, context = 'day', layout 
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
-          className={`relative h-full w-full ${usesFacilityPhoto ? 'object-cover' : 'object-contain'} ${inactive ? 'grayscale' : ''}`}
+          className={`absolute inset-0 h-full w-full ${usesFacilityPhoto ? 'object-cover' : 'object-contain'} ${inactive ? 'grayscale' : ''}`}
         />
         {inactive ? (
           <span className="absolute left-2 top-2 rounded-full bg-slate-900/85 px-2.5 py-1 text-xs font-bold text-white">
@@ -103,7 +114,7 @@ export default function EventCard({ event, today, date, context = 'day', layout 
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-        <div className="flex gap-1 overflow-hidden">
+        <div className="flex flex-wrap gap-1">
           <span className={`${BADGE} ${FACILITY_BADGE[event.facility]}`} title={facility.name}>
             {facility.shortName}
           </span>
@@ -125,11 +136,17 @@ export default function EventCard({ event, today, date, context = 'day', layout 
 
         <div className={`flex items-end justify-between gap-2 ${isList ? 'mt-auto' : 'mt-1'}`}>
           <div className="min-w-0 space-y-0.5 text-xs text-slate-600">
-            {timeText ? (
-              <p className="flex items-start gap-1">
+            {timeLines.length > 0 ? (
+              <div className="flex items-start gap-1">
                 <ClockIcon size={13} className="mt-[1.5px] shrink-0 text-slate-400" />
-                <span className="line-clamp-2">{timeText}</span>
-              </p>
+                <div className="min-w-0">
+                  {timeLines.map((line) => (
+                    <p key={line} className="line-clamp-3">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
             ) : null}
             {periodText ? (
               <p className="flex items-center gap-1">

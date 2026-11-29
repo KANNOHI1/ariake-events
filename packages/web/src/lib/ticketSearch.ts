@@ -69,6 +69,10 @@ export function simplifyTitle(title: string): string {
     .replace(/[　\s]+/g, ' ')
     .replace(/\s*×\s*/g, ' × ')
 
+  // "Sammy presents NEW HORIZON FEST 2026" の主題は presents の後ろ（前は冠スポンサー・主催者）
+  const presented = /^.+?\s+presents\s+(.+)$/i.exec(query)
+  if (presented) query = (presented[1] as string).replace(/^[「『]/, '').replace(/[」』]$/, '')
+
   // 全角の括弧・波ダッシュ以降を落とす。半角の括弧・引用符は、直前に空白があるときだけ
   //（"BΛBY'S" のようなアポストロフィで切らないため）。
   const japaneseBracket = /^(.+?)\s*[「『（［【＜〜～]/.exec(query)
@@ -82,14 +86,24 @@ export function simplifyTitle(title: string): string {
   return query.trim() || title.trim()
 }
 
-/** 出演者欄が「1組の名前」と見なせるか（出演者の列挙は検索語に向かない）。 */
-function isSingleAct(performers: string): boolean {
-  return performers.length <= 24 && !/[、,／/・]|\s{2,}|他$/.test(performers)
+/**
+ * 出演者欄から、検索に使う1組の名前を取り出す。
+ * "SEAL ／ シール"（別表記）や "AKLO / ZORN"（2組）は先頭の名前で探せる。
+ * 3組以上の列挙や長い出演者欄は検索語に向かないので null（公演名で探す）。
+ */
+function primaryAct(performers: string): string | null {
+  const parts = performers
+    .split(/[、,／/]|\s{2,}/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const first = parts[0]
+  if (!first || parts.length > 2 || first.length > 24 || /他$|・.+・/.test(performers)) return null
+  return first
 }
 
-/** 検索語: 出演者が1組ならその名前、そうでなければ縮めた公演名。末尾に会場名を付ける。 */
+/** 検索語: 出演者が1〜2組なら先頭の名前、その名前、そうでなければ縮めた公演名。末尾に会場名を付ける。 */
 export function buildTicketQuery(event: Pick<EventRecord, 'title' | 'performers' | 'facility'>): string {
-  const base = event.performers && isSingleAct(event.performers) ? event.performers : simplifyTitle(event.title)
+  const base = (event.performers ? primaryAct(event.performers) : null) ?? simplifyTitle(event.title)
   const facilityName = getFacility(event.facility).name
   return base.includes(facilityName) ? base : `${base} ${facilityName}`
 }

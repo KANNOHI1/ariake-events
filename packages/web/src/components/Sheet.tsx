@@ -16,6 +16,28 @@ interface Props {
 const DISMISS_DISTANCE = 80
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
+// シートは重ねて開くことがある（カレンダーの日のシート → チケット検索）。
+// 開いている順を覚えておき、Esc と Tab はいちばん手前のシートだけが受ける。
+const openSheets: symbol[] = []
+
+// 背面のスクロール止めは、開いているシートの数で管理する。
+// シートごとに「前の値を覚えて戻す」と、重ねて開いたときに hidden のまま戻らなくなる。
+let overflowBeforeLock: string | null = null
+
+function lockBodyScroll(): void {
+  if (openSheets.length === 1) {
+    overflowBeforeLock = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+}
+
+function unlockBodyScroll(): void {
+  if (openSheets.length === 0) {
+    document.body.style.overflow = overflowBeforeLock ?? ''
+    overflowBeforeLock = null
+  }
+}
+
 /**
  * モーダル。スマホでは画面下からのシート、広い画面では中央のダイアログになる。
  * 閉じ方: 背景をタップ / 閉じるボタン / Esc / 見出し部分を下にスワイプ。
@@ -26,16 +48,25 @@ export default function Sheet({ open, onClose, title, subtitle, children }: Prop
   const dragStartY = useRef<number | null>(null)
   const [dragY, setDragY] = useState(0)
 
+  // onClose は親の再描画のたびに新しい関数になる。開閉のたびにだけ動かしたい処理が
+  // それに引きずられて毎回やり直されないよう、最新の関数を ref 越しに呼ぶ。
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
+
   useEffect(() => {
     if (!open) return
+    const id = Symbol('sheet')
     const previouslyFocused = document.activeElement as HTMLElement | null
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    openSheets.push(id)
+    lockBodyScroll()
     panelRef.current?.focus()
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (openSheets[openSheets.length - 1] !== id) return
       if (event.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab' || !panelRef.current) return
@@ -54,12 +85,15 @@ export default function Sheet({ open, onClose, title, subtitle, children }: Prop
       }
     }
     document.addEventListener('keydown', onKeyDown)
+
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = previousOverflow
-      previouslyFocused?.focus?.()
+      const index = openSheets.indexOf(id)
+      if (index !== -1) openSheets.splice(index, 1)
+      unlockBodyScroll()
+      if (previouslyFocused?.isConnected) previouslyFocused.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   useEffect(() => {
     if (!open) setDragY(0)
@@ -74,8 +108,7 @@ export default function Sheet({ open, onClose, title, subtitle, children }: Prop
     if (dragStartY.current === null) return
     setDragY(Math.max(0, (event.touches[0]?.clientY ?? 0) - dragStartY.current))
   }
-  const onTouchEnd = () => {
-    const shouldClose = dragY > DISMISS_DISTANCE
+  const endDrag = (shouldClose: boolean) => {
     dragStartY.current = null
     setDragY(0)
     if (shouldClose) onClose()
@@ -100,7 +133,8 @@ export default function Sheet({ open, onClose, title, subtitle, children }: Prop
           className="shrink-0 touch-none px-5 pb-3 pt-2"
           onTouchStart={onTouchStart}
           onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
+          onTouchEnd={() => endDrag(dragY > DISMISS_DISTANCE)}
+          onTouchCancel={() => endDrag(false)}
         >
           <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-300 sm:hidden" aria-hidden="true" />
           <div className="flex items-start justify-between gap-3">

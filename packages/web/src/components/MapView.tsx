@@ -17,6 +17,25 @@ const COLORS: Record<RouteData['tabGroup'], string> = {
   bus: '#f97316',
 }
 
+interface Spot {
+  key: string
+  lat: number
+  lng: number
+  routes: RouteData[]
+}
+
+/** 同じ座標の路線を1地点にまとめる。 */
+export function groupByLocation(routes: readonly RouteData[]): Spot[] {
+  const spots = new Map<string, Spot>()
+  for (const route of routes) {
+    const key = `${route.coords.lat},${route.coords.lng}`
+    const spot = spots.get(key) ?? { key, lat: route.coords.lat, lng: route.coords.lng, routes: [] }
+    spot.routes.push(route)
+    spots.set(key, spot)
+  }
+  return [...spots.values()]
+}
+
 export default function MapView({ routes, activeFilter }: Props) {
   const visibleRoutes = activeFilter === 'all' ? routes : routes.filter((route) => route.tabGroup === activeFilter)
 
@@ -26,21 +45,25 @@ export default function MapView({ routes, activeFilter }: Props) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      {visibleRoutes.map((route) => (
-        <CircleMarker
-          key={`${route.name}-${route.station}`}
-          center={[route.coords.lat, route.coords.lng]}
-          pathOptions={{ color: COLORS[route.tabGroup], fillColor: COLORS[route.tabGroup], fillOpacity: 0.9 }}
-          radius={10}
-        >
-          <Popup>
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-slate-900">{route.station}</p>
-              <p className="text-xs text-slate-600">{route.name}</p>
-            </div>
-          </Popup>
-        </CircleMarker>
-      ))}
+      {groupByLocation(visibleRoutes).map((spot) => {
+        const color = COLORS[(spot.routes[0] as RouteData).tabGroup]
+        const stations = [...new Set(spot.routes.map((route) => route.station))]
+        return (
+          <CircleMarker
+            key={spot.key}
+            center={[spot.lat, spot.lng]}
+            pathOptions={{ color, fillColor: color, fillOpacity: 0.9 }}
+            radius={10}
+          >
+            <Popup>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-slate-900">{stations.join(' / ')}</p>
+                <p className="text-xs text-slate-600">{spot.routes.map((route) => route.name).join('・')}</p>
+              </div>
+            </Popup>
+          </CircleMarker>
+        )
+      })}
     </MapContainer>
   )
 }

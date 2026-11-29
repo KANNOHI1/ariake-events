@@ -21,22 +21,24 @@ export interface UrlState {
 
 export const NO_FILTERS: Filters = { facility: null, category: null }
 
-// 旧バージョンの共有 URL（?facility=ariakeGarden&category=music）も開けるようにする
-const LEGACY_FACILITY_KEYS: Record<string, FacilityId> = {
-  ariakeGarden: 'ariake-garden',
-  tokyoGardenTheatre: 'tokyo-garden-theater',
-  ariakeArena: 'ariake-arena',
-  toyotaArenaTokyo: 'toyota-arena-tokyo',
-  tokyoBigSight: 'tokyo-big-sight',
-}
+// 旧バージョンの共有 URL（?facility=ariakeGarden&category=music）も開けるようにする。
+// Map にしているのは、素のオブジェクトだと "constructor" や "toString" のような
+// URL の値がプロトタイプのメンバーに当たってしまうため。
+const LEGACY_FACILITY_KEYS = new Map<string, FacilityId>([
+  ['ariakeGarden', 'ariake-garden'],
+  ['tokyoGardenTheatre', 'tokyo-garden-theater'],
+  ['ariakeArena', 'ariake-arena'],
+  ['toyotaArenaTokyo', 'toyota-arena-tokyo'],
+  ['tokyoBigSight', 'tokyo-big-sight'],
+])
 
-const LEGACY_CATEGORY_KEYS: Record<string, CategoryId> = {
-  music: 'live',
-  exhibition: 'expo',
-  anime: 'fair',
-  food: 'shop',
-  fashion: 'shop',
-}
+const LEGACY_CATEGORY_KEYS = new Map<string, CategoryId>([
+  ['music', 'live'],
+  ['exhibition', 'expo'],
+  ['anime', 'fair'],
+  ['food', 'shop'],
+  ['fashion', 'shop'],
+])
 
 const isViewId = (value: string | null): value is ViewId => VIEW_IDS.includes(value as ViewId)
 
@@ -46,8 +48,8 @@ export function parseUrlState(params: URLSearchParams): UrlState {
   const facilityParam = params.get('facility')
   const categoryParam = params.get('category')
 
-  const facility = isFacilityId(facilityParam) ? facilityParam : (LEGACY_FACILITY_KEYS[facilityParam ?? ''] ?? null)
-  const category = isCategoryId(categoryParam) ? categoryParam : (LEGACY_CATEGORY_KEYS[categoryParam ?? ''] ?? null)
+  const facility = isFacilityId(facilityParam) ? facilityParam : (LEGACY_FACILITY_KEYS.get(facilityParam ?? '') ?? null)
+  const category = isCategoryId(categoryParam) ? categoryParam : (LEGACY_CATEGORY_KEYS.get(categoryParam ?? '') ?? null)
 
   return {
     view: isViewId(viewParam) ? viewParam : 'day',

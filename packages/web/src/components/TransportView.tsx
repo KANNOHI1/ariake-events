@@ -211,7 +211,9 @@ export default function TransportView({ now, holidays }: Props) {
           </p>
         </>
       ) : (
-        <div className="relative px-4 pb-4" style={{ height: 'min(70vh, 560px)' }}>
+        // isolate: 地図ライブラリの重なり順（z-index 400〜1000）をこの枠の中に閉じ込め、
+        // 固定ヘッダーや下部ナビの上に地図がかぶらないようにする
+        <div className="relative isolate px-4 pb-4" style={{ height: 'min(70vh, 560px)' }}>
           <div className="absolute left-1/2 top-4 z-[1000] flex -translate-x-1/2 rounded-full bg-white/95 p-1 shadow-lg ring-1 ring-slate-200">
             {MAP_FILTERS.map((filter) => (
               <button
@@ -219,7 +221,7 @@ export default function TransportView({ now, holidays }: Props) {
                 type="button"
                 onClick={() => setMapFilter(filter.key)}
                 aria-pressed={mapFilter === filter.key}
-                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
                   mapFilter === filter.key ? 'bg-near-black text-white' : 'text-slate-600'
                 }`}
               >

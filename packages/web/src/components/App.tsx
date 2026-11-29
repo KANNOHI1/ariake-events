@@ -49,6 +49,12 @@ export default function App() {
 
   const date = pickedDate ?? today
 
+  // 選んでいた日が「今日」になったら（明日を見ていて日付が変わった、?date= が今日だった等）、
+  // 今日への追従に戻す。固定したままだと、次に日付が変わったときに昨日の表示で止まる。
+  useEffect(() => {
+    if (pickedDate !== null && pickedDate === today) setPickedDate(null)
+  }, [pickedDate, today])
+
   useEffect(() => {
     if (!mounted) return
     const query = serializeUrlState({ view, date: pickedDate === today ? null : pickedDate, filters })

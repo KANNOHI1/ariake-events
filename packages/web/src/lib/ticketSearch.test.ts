@@ -30,6 +30,9 @@ describe('simplifyTitle', () => {
     ['Endless SHOCK Memories -CONTINUE-', 'Endless SHOCK Memories -CONTINUE-'],
     ['≠ME GRAND CONCERT', '≠ME GRAND'],
     ['ナポリ10', 'ナポリ10'],
+    ['Sammy presents NEW HORIZON FEST 2026', 'NEW HORIZON FEST 2026'],
+    ['陣 presents 『CL6th LDH紅白頂上決戦』', 'CL6th LDH紅白頂上決戦'],
+    ['KURE 5-56 Presents Rockon Social Club Tour 2026 WARRIORS', 'Rockon Social Club'],
   ])('%s → %s', (title, expected) => {
     expect(simplifyTitle(title)).toBe(expected)
   })
@@ -47,6 +50,20 @@ describe('buildTicketQuery', () => {
 
   it('出演者が列挙されている公演は、公演名で探す', () => {
     expect(buildTicketQuery(SHOCK)).toBe('Endless SHOCK Memories -CONTINUE- 東京ガーデンシアター')
+  })
+
+  it('出演者欄が別表記の併記・2組までなら、先頭の名前で探す', () => {
+    expect(buildTicketQuery(makeEvent({ title: 'CELEBRATION 30+ YEARS', performers: 'SEAL ／ シール', facility: 'tokyo-garden-theater' }))).toBe(
+      'SEAL 東京ガーデンシアター'
+    )
+    expect(buildTicketQuery(makeEvent({ title: 'A2Z 2026', performers: 'AKLO / ZORN' }))).toBe('AKLO 有明アリーナ')
+  })
+
+  it('3組以上の列挙は、公演名で探す', () => {
+    expect(
+      buildTicketQuery(makeEvent({ title: 'AyaFubuMi 1st Live「百花繚乱あやふぶみ」', performers: '白上フブキ、百鬼あやめ、大神ミオ' }))
+    ).toBe('AyaFubuMi 有明アリーナ')
+    expect(buildTicketQuery(makeEvent({ title: 'チンチロ', performers: '粗品・前田龍二・シモタ・大東翔生' }))).toBe('チンチロ 有明アリーナ')
   })
 
   it('出演者欄が無い公演は、縮めた公演名で探す', () => {

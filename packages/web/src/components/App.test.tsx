@@ -188,6 +188,34 @@ describe('App: 開いたままのタブ', () => {
     expect(window.location.search).toBe('')
   })
 
+  it('明日を開いたまま日付が変わると「今日」になり、その後は今日に追従する', async () => {
+    setUrl('?date=2026-11-30')
+    await renderReady()
+    expect(screen.getByRole('button', { name: '今日に戻る' })).toBeInTheDocument()
+
+    vi.setSystemTime(new Date('2026-11-29T15:05:00Z')) // 日本時間 11/30 00:05
+    showTab('visible')
+    await waitFor(() => expect(screen.getByText('今日')).toBeInTheDocument())
+    expect(screen.getByRole('heading', { level: 2, name: '11月30日(月)' })).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+
+    // さらに翌日。11/30 に固定されたままにならず、12/1 に進む
+    vi.setSystemTime(new Date('2026-11-30T15:05:00Z')) // 日本時間 12/1 00:05
+    showTab('visible')
+    expect(await screen.findByRole('heading', { level: 2, name: '12月1日(火)' })).toBeInTheDocument()
+    expect(screen.getByText('今日')).toBeInTheDocument()
+  })
+
+  it('URL の日付が今日なら、今日への追従として扱う', async () => {
+    setUrl('?date=2026-11-29')
+    await renderReady()
+    await waitFor(() => expect(window.location.search).toBe(''))
+
+    vi.setSystemTime(new Date('2026-11-29T15:05:00Z'))
+    showTab('visible')
+    expect(await screen.findByRole('heading', { level: 2, name: '11月30日(月)' })).toBeInTheDocument()
+  })
+
   it('特定の日を開いているときは、日付が変わってもその日のままにする', async () => {
     setUrl('?date=2026-12-06')
     await renderReady()

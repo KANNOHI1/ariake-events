@@ -24,6 +24,12 @@ describe('parseUrlState', () => {
     })
   })
 
+  it('オブジェクトの組み込みメンバーと同名の値を、絞り込みとして扱わない', () => {
+    for (const value of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty']) {
+      expect(parse(`facility=${value}&category=${value}`).filters).toEqual(NO_FILTERS)
+    }
+  })
+
   it('旧バージョンの共有 URL の値を読み替える', () => {
     expect(parse('facility=ariakeGarden&category=music').filters).toEqual({ facility: 'ariake-garden', category: 'live' })
     expect(parse('facility=tokyoGardenTheatre&category=exhibition').filters).toEqual({

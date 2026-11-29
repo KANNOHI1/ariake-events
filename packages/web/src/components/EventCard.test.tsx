@@ -64,6 +64,13 @@ describe('EventCard: 日時', () => {
     expect(screen.getByText('11/28(土)〜11/30(月)')).toBeInTheDocument()
   })
 
+  it('月の予定表では、日によって違う時刻を日付つきで並べる（初日の時刻だけを見せない）', () => {
+    renderCard(SHOCK, { date: '2026-11-28', context: 'agenda' })
+    expect(screen.getByText('11/28 開演 18:00')).toBeInTheDocument()
+    expect(screen.getByText('11/29 開演 13:00 ／ 開演 19:00')).toBeInTheDocument()
+    expect(screen.getByText('11/30 開演 13:00')).toBeInTheDocument()
+  })
+
   it('1日だけの開催は、見出しと同じ日付を繰り返さない', () => {
     renderCard(COMIC_CITY)
     expect(screen.queryByText(/11\/29/)).not.toBeInTheDocument()
@@ -76,7 +83,7 @@ describe('EventCard: 日時', () => {
 
   it('東京ビッグサイトは使用ホールと入場区分を出す', () => {
     renderCard(COMIC_CITY)
-    expect(screen.getByText('西1-4ホール・一般公開')).toBeInTheDocument()
+    expect(screen.getByText('一般公開・西1-4ホール')).toBeInTheDocument()
   })
 
   it('"MAIN ARENA" は会場として出さない（施設名と同じ意味なので）', () => {
@@ -86,13 +93,29 @@ describe('EventCard: 日時', () => {
   })
 })
 
+describe('EventCard: 入場区分', () => {
+  it('商談展は「商談」を会場名より先に出す', () => {
+    renderCard(EXPO, { date: '2026-12-03' })
+    expect(screen.getByText('商談・西1・2ホール、南1-4ホール')).toBeInTheDocument()
+  })
+})
+
 describe('EventCard: 画像', () => {
   const mainImage = (container: HTMLElement) => container.querySelector('img:not([aria-hidden])') as HTMLImageElement
 
   it('イベント画像があればそれを使う', () => {
     const { container } = renderCard(SHOCK)
     expect(mainImage(container)).toHaveAttribute('src', SHOCK.imageUrl)
-    expect(mainImage(container)).toHaveAttribute('loading', 'lazy')
+  })
+
+  it('画像は背景のぼかしも含めて、遅延読み込み・リファラなしで取得する', () => {
+    const { container } = renderCard(SHOCK)
+    const images = container.querySelectorAll('img')
+    expect(images).toHaveLength(2)
+    for (const image of images) {
+      expect(image).toHaveAttribute('loading', 'lazy')
+      expect(image).toHaveAttribute('referrerpolicy', 'no-referrer')
+    }
   })
 
   it('イベント画像が無ければ施設の写真を使う', () => {

@@ -52,6 +52,71 @@ describe('MonthView: 今月', () => {
   })
 })
 
+describe('MonthView: 月の追従', () => {
+  it('今月を表示しているときは、月が変わると新しい月に進む', () => {
+    const props = { dataset: makeDataset(), filters: NO_FILTERS, layout: 'list' as const, onOpenDate: vi.fn(), onResetFilters: vi.fn() }
+    const { rerender } = render(<MonthView {...props} today="2026-11-30" />)
+    expect(screen.getByRole('heading', { level: 2, name: '2026年11月' })).toBeInTheDocument()
+
+    rerender(<MonthView {...props} today="2026-12-01" />)
+    expect(screen.getByRole('heading', { level: 2, name: '2026年12月' })).toBeInTheDocument()
+    expect(sections()[0]).toBe('12月1日(火)')
+  })
+})
+
+describe('MonthView: 新しく始まるイベントの無い日', () => {
+  it('混雑する日は、行だけを出して開催中の件数を添える', () => {
+    const dataset = makeDataset()
+    dataset.days['2026-12-03'] = { level: 2, visitors: 34_000, byFacility: { 'tokyo-big-sight': 34_000 } }
+    render(<MonthView dataset={dataset} today={TODAY} filters={NO_FILTERS} layout="list" onOpenDate={vi.fn()} onResetFilters={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+
+    expect(sections()).toEqual(['12月1日(火)', '12月2日(水)', '12月3日(木)', '12月6日(日)'])
+    const section = screen.getByRole('region', { name: '12月3日(木)' })
+    expect(within(section).getByText('混雑')).toBeInTheDocument()
+    expect(within(section).getByText('この日に始まるイベントはありません（開催中のイベント 1件）')).toBeInTheDocument()
+  })
+
+  it('混雑しない日（やや混雑まで）は行を出さない', () => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    expect(sections()).not.toContain('12月3日(木)') // やや混雑
+  })
+
+  it('絞り込み中は、条件に合うイベントのある日だけを出す', () => {
+    const dataset = makeDataset()
+    dataset.days['2026-12-03'] = { level: 3, visitors: 60_000, byFacility: { 'tokyo-big-sight': 60_000 } }
+    render(
+      <MonthView
+        dataset={dataset}
+        today={TODAY}
+        filters={{ facility: 'toyota-arena-tokyo', category: null }}
+        layout="list"
+        onOpenDate={vi.fn()}
+        onResetFilters={vi.fn()}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: '次の月' }))
+    expect(sections()).toEqual(['12月6日(日)'])
+  })
+})
+
+describe('MonthView: 見出し', () => {
+  it('見出しの中にボタンを置く（ボタンの中に見出しを入れない）', () => {
+    setup()
+    const heading = screen.getByRole('heading', { level: 3, name: /11月29日/ })
+    expect(within(heading).getByRole('button', { name: '11月29日(日)' })).toBeInTheDocument()
+    expect(heading.closest('button')).toBeNull()
+  })
+
+  it('記録の無い過去の日には、混雑度のバッジを出さない', () => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: '月初から表示' }))
+    const past = screen.getByRole('region', { name: '11月20日(金)' })
+    expect(within(past).queryByText('空いている')).not.toBeInTheDocument()
+  })
+})
+
 describe('MonthView: 月の移動', () => {
   it('次の月では、各イベントを開始日に1回だけ載せる', () => {
     setup()
