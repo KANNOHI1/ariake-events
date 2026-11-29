@@ -30,6 +30,7 @@ jobs:
       - name: Create the reminder issue
         uses: actions/github-script@v7
         with:
+          retries: 3
           script: |
             const { createTransportReminder } = require('./.github/scripts/issues.cjs')
             const number = await createTransportReminder({ github, context })

@@ -11,6 +11,12 @@ const ALERT_TITLE = '🚨 イベント情報の自動更新に問題がありま
 const TEST_TITLE = '🧪 [テスト] 取得状況の通知の動作確認'
 const REMINDER_LABEL = 'maintenance'
 
+const ALERT_LABEL_SPEC = {
+  name: ALERT_LABEL,
+  color: 'b60205',
+  description: 'イベント情報の自動更新の異常（自動で作成・クローズされる）',
+}
+
 /**
  * ラベルが無ければ作る。
  * 存在しないラベルを付けて Issue を作ると、権限によってはラベルが黙って外される。
@@ -26,20 +32,28 @@ async function ensureLabel(github, repo, { name, color, description }) {
 
 /**
  * 取得・配置の結果から、通知の内容を決める。
- * @returns {{ action: 'skip' } | { action: 'recovered' } | { action: 'alert', body: string }}
+ *
+ * ジョブの結果が cancelled になるのは、人が実行を止めたときだけではない。ジョブの制限時間（timeout-minutes）を
+ * 超えたときや、順番待ちの配置が後続に置き換えられたときも cancelled になる。
+ * 人が実行を止めたときは、通知のジョブ自体が動かない（ワークフロー側の `if: !cancelled()`）。
+ * だからここに届く cancelled は「終わらなかった」こととして知らせる。
+ *
+ * @returns {{ action: 'recovered' } | { action: 'alert', body: string }}
  */
 function decideAlert({ scrapeResult, deployResult, exitCode, report, runUrl }) {
-  // 手動で止めた実行（cancelled）は、問題とも復旧とも扱わない
-  if (scrapeResult === 'cancelled' || deployResult === 'cancelled') return { action: 'skip' }
-
   const scrapeFailed = scrapeResult !== 'success'
   const degraded = !scrapeFailed && exitCode !== '0'
+  // 取得ジョブが失敗すると、配置ジョブは実行されない（skipped）。それは配置の失敗として数えない
   const deployFailed = !scrapeFailed && deployResult !== 'success'
   if (!scrapeFailed && !degraded && !deployFailed) return { action: 'recovered' }
 
   const lines = []
   if (scrapeFailed) {
-    lines.push('取得ジョブが失敗し、イベント情報を更新できませんでした。サイトは前回のデータのままです。')
+    lines.push(
+      scrapeResult === 'cancelled'
+        ? '取得ジョブが制限時間内に終わらず、イベント情報を更新できませんでした。サイトは前回のデータのままです。'
+        : '取得ジョブが失敗し、イベント情報を更新できませんでした。サイトは前回のデータのままです。'
+    )
   }
   if (degraded) {
     lines.push(
@@ -48,7 +62,11 @@ function decideAlert({ scrapeResult, deployResult, exitCode, report, runUrl }) {
     )
   }
   if (deployFailed) {
-    lines.push('配置ジョブが失敗しました。データは更新済みですが、サイトには反映されていません。')
+    lines.push(
+      deployResult === 'cancelled'
+        ? '配置ジョブが終わりませんでした（制限時間を超えたか、後から始まった配置に置き換えられました）。データは更新済みですが、サイトに反映されていない可能性があります。'
+        : '配置ジョブが失敗しました。データは更新済みですが、サイトには反映されていません。'
+    )
   }
   if (report) lines.push('', report)
   lines.push('', `実行ログ: ${runUrl}`, '', '対応手順は `docs/OPERATIONS.md` を参照。復旧すると、この Issue は自動で閉じられます。')
@@ -57,34 +75,51 @@ function decideAlert({ scrapeResult, deployResult, exitCode, report, runUrl }) {
 
 const runUrlOf = (context) => `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
 
+const labelNamesOf = (issue) => (issue.labels ?? []).map((label) => (typeof label === 'string' ? label : label.name))
+
 /** そのラベルの付いた、開いている Issue（API はプルリクエストも返すので除く）。 */
 async function listOpenIssues(github, repo, label) {
   const { data } = await github.rest.issues.listForRepo({ ...repo, state: 'open', labels: label, per_page: 100 })
   return data.filter((entry) => !entry.pull_request)
 }
 
-/** 問題があれば Issue を作る（すでに開いていれば本文を書き換える）。復旧していれば閉じる。 */
-async function syncAlertIssue({ github, context, results }) {
+const closeIssue = (github, repo, number) =>
+  github.rest.issues.update({ ...repo, issue_number: number, state: 'closed', state_reason: 'completed' })
+
+/**
+ * 問題があれば Issue を作る（すでに開いていれば本文を書き換える）。復旧していれば閉じる。
+ *
+ * 対象は「同じラベル・同じ題名」の Issue に限る。動作確認用の Issue（題名が違う）を、本物の通知と取り違えない。
+ *
+ * @returns {Promise<{ action: string, body?: string, issueNumber: number | null, created: boolean, labels: string[], closed: number[] }>}
+ */
+async function syncAlertIssue({ github, context, results, title = ALERT_TITLE, preface = '', warn = () => {} }) {
   const runUrl = runUrlOf(context)
   const decision = decideAlert({ ...results, runUrl })
-  if (decision.action === 'skip') return decision
+  const outcome = { ...decision, issueNumber: null, created: false, labels: [], closed: [] }
 
-  await ensureLabel(github, context.repo, {
-    name: ALERT_LABEL,
-    color: 'b60205',
-    description: 'イベント情報の自動更新の異常（自動で作成・クローズされる）',
-  })
-  const open = await listOpenIssues(github, context.repo, ALERT_LABEL)
+  try {
+    await ensureLabel(github, context.repo, ALERT_LABEL_SPEC)
+  } catch (error) {
+    // ラベルを用意できなくても、通知そのものは試みる（ラベルがすでにあれば、このあとの作成は通る）
+    warn(`ラベル ${ALERT_LABEL} を用意できませんでした: ${error.message}`)
+  }
+  const open = (await listOpenIssues(github, context.repo, ALERT_LABEL)).filter((issue) => issue.title === title)
 
   if (decision.action === 'alert') {
+    const body = preface ? `${preface}\n\n${decision.body}` : decision.body
     const current = open[0]
     if (current) {
       // 実行のたびにコメントを増やさず、本文を最新の状況に書き換える
-      await github.rest.issues.update({ ...context.repo, issue_number: current.number, body: decision.body })
+      await github.rest.issues.update({ ...context.repo, issue_number: current.number, body })
+      outcome.issueNumber = current.number
     } else {
-      await github.rest.issues.create({ ...context.repo, title: ALERT_TITLE, body: decision.body, labels: [ALERT_LABEL] })
+      const { data: issue } = await github.rest.issues.create({ ...context.repo, title, body, labels: [ALERT_LABEL] })
+      outcome.issueNumber = issue.number
+      outcome.created = true
+      outcome.labels = labelNamesOf(issue)
     }
-    return decision
+    return outcome
   }
 
   for (const issue of open) {
@@ -93,9 +128,10 @@ async function syncAlertIssue({ github, context, results }) {
       issue_number: issue.number,
       body: `全施設の取得と配置が正常に戻りました。\n\n実行ログ: ${runUrl}`,
     })
-    await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' })
+    await closeIssue(github, context.repo, issue.number)
+    outcome.closed.push(issue.number)
   }
-  return decision
+  return outcome
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -113,48 +149,62 @@ async function waitUntilListed(github, repo, label, number, { attempts = 6, inte
   return null
 }
 
+const TEST_PREFACE = '**これは通知の動作確認（テスト）です。対応は不要で、このあと自動で閉じます。**'
+const TEST_PROBLEM = {
+  scrapeResult: 'success',
+  deployResult: 'success',
+  exitCode: '2',
+  report: '（動作確認のための仮の報告です。実際の取得結果ではありません）',
+}
+const TEST_HEALTHY = { scrapeResult: 'success', deployResult: 'success', exitCode: '0', report: '' }
+
+/** 動作確認用の Issue を、開いたまま残さない（`number` は、ラベルでの検索にまだ出てこなくても閉じる）。 */
+async function closeTestIssues(github, repo, number = null) {
+  const open = (await listOpenIssues(github, repo, ALERT_LABEL)).filter((issue) => issue.title === TEST_TITLE)
+  const numbers = new Set(open.map((issue) => issue.number))
+  if (number !== null) numbers.add(number)
+  for (const target of numbers) await closeIssue(github, repo, target)
+}
+
 /**
  * 通知の経路が実際に動くことを確かめる（手動実行で test_alert を選んだときだけ）。
- * 本番の通知と同じ権限・同じ呼び出し（ラベル作成 → Issue 作成 → ラベルで検索 → 更新 → コメント → クローズ）を通す。
- * テスト用の Issue は、作ってすぐ閉じる。
+ *
+ * 本番の通知と同じ処理（`syncAlertIssue`）を、題名だけ変えて3回通す:
+ * 問題あり（Issue を作る）→ 続けて問題あり（同じ Issue を書き換える）→ 復旧（コメントして閉じる）。
+ *
  * @returns {Promise<{ number: number, attempts: number }>} 作った Issue の番号と、ラベル検索で見つかるまでの回数
  */
-async function testAlertChannel({ github, context, wait }) {
-  const runUrl = runUrlOf(context)
-  await ensureLabel(github, context.repo, {
-    name: ALERT_LABEL,
-    color: 'b60205',
-    description: 'イベント情報の自動更新の異常（自動で作成・クローズされる）',
-  })
-  const { data: issue } = await github.rest.issues.create({
-    ...context.repo,
-    title: TEST_TITLE,
-    body: `通知の動作確認のために作成した Issue です。対応は不要で、このあと自動で閉じます。\n\n実行ログ: ${runUrl}`,
-    labels: [ALERT_LABEL],
-  })
-  let attempts = null
+async function testAlertChannel({ github, context, wait, warn }) {
+  const shared = { github, context, title: TEST_TITLE, preface: TEST_PREFACE, warn }
+
+  // 前回の動作確認が途中で止まって Issue が残っていたら、先に閉じる（「新しく作る」ところから確かめるため）
+  await closeTestIssues(github, context.repo)
+
+  let number = null
+  let closed = false
   try {
-    const labelled = (issue.labels ?? []).some((label) => (typeof label === 'string' ? label : label.name) === ALERT_LABEL)
-    if (!labelled) throw new Error(`作成した Issue #${issue.number} に、ラベル ${ALERT_LABEL} が付いていません`)
-    attempts = await waitUntilListed(github, context.repo, ALERT_LABEL, issue.number, { wait })
-    if (attempts === null) {
-      throw new Error(`作成した Issue #${issue.number} を、ラベル ${ALERT_LABEL} で見つけられません`)
+    const first = await syncAlertIssue({ ...shared, results: TEST_PROBLEM })
+    number = first.issueNumber
+    if (!first.created) throw new Error('動作確認用の Issue が作られませんでした')
+    if (!first.labels.includes(ALERT_LABEL)) throw new Error(`作成した Issue #${number} に、ラベル ${ALERT_LABEL} が付いていません`)
+
+    // 次の実行は、ラベルでの検索で前回の Issue を見つける。検索に出てくることを確かめる
+    const attempts = await waitUntilListed(github, context.repo, ALERT_LABEL, number, { wait })
+    if (attempts === null) throw new Error(`作成した Issue #${number} を、ラベル ${ALERT_LABEL} で見つけられません`)
+
+    const second = await syncAlertIssue({ ...shared, results: TEST_PROBLEM })
+    if (second.created || second.issueNumber !== number) {
+      throw new Error(`2回目の通知が、同じ Issue #${number} の書き換えになりませんでした`)
     }
-    await github.rest.issues.update({
-      ...context.repo,
-      issue_number: issue.number,
-      body: `通知の動作確認のために作成した Issue です。対応は不要です。\n\n作成・ラベルでの検索・本文の更新を確認しました。\n\n実行ログ: ${runUrl}`,
-    })
-    await github.rest.issues.createComment({
-      ...context.repo,
-      issue_number: issue.number,
-      body: '通知の経路（作成・検索・更新・コメント・クローズ）が動くことを確認しました。この Issue を閉じます。',
-    })
+
+    const third = await syncAlertIssue({ ...shared, results: TEST_HEALTHY })
+    if (!third.closed.includes(number)) throw new Error(`復旧の通知で、Issue #${number} が閉じられませんでした`)
+    closed = true
+    return { number, attempts }
   } finally {
-    // 途中で失敗しても、テスト用の Issue を開いたままにしない（本物の通知と取り違えるため）
-    await github.rest.issues.update({ ...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' })
+    // 途中で失敗しても、動作確認用の Issue を開いたままにしない
+    if (!closed) await closeTestIssues(github, context.repo, number)
   }
-  return { number: issue.number, attempts }
 }
 
 /** 交通タブの手入力データを見直すための Issue の内容。 */
@@ -179,7 +229,7 @@ function buildTransportReminder(now) {
       '## 手順',
       '',
       '1. 公式の内容と違っていれば直す（推測で足さない。ほかの停留所の時刻を流用しない）',
-      '2. 日付を更新する（`BUS_TIMETABLE_REVISED_ON` はダイヤの改正日、`ACCESS_CHECKED_ON` は確認した日）',
+      '2. 日付を更新する（`BUS_TIMETABLE_REVISED_ON` はダイヤの改正日、`ACCESS_CHECKED_ON` は確認した日）。内容が変わっていなくても、確認した日は更新する',
       '3. `pnpm --filter web test` が通ることを確認して commit & push',
       '4. この Issue を閉じる',
       '',
