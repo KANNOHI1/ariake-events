@@ -62,8 +62,12 @@ jobs:
 
       - name: Commit and push
         run: |
-          # v1 からの移行: 旧形式のデータファイルが残っていれば消す（初回の実行だけ意味を持つ）
-          git rm -q --ignore-unmatch packages/web/public/events.json packages/web/public/history/congestion-scores.json
+          # v1 からの移行: 旧形式のデータファイルが残っていれば消す（main での初回実行だけ意味を持つ）。
+          # main 以外では消さない。マージ前のブランチで消すと、main で旧ワークフローが続けている
+          # 同じファイルへのコミットと衝突する。
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            git rm -q --ignore-unmatch packages/web/public/events.json packages/web/public/history/congestion-scores.json
+          fi
           git add packages/web/public/data/events.json
           if git diff --cached --quiet; then
             echo "データに変更はありません"
