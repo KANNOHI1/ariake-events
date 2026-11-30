@@ -1,14 +1,17 @@
 /**
  * スクレイパー実行の本体（入出力を引数で受け取るので、テストから呼べる）。
  *
+ * イベント（events.json）に続けて、バス時刻表（bus.json）も更新する。
+ *
  * 終了コード:
- *   0 … 全施設を正常に取得し、events.json を更新した
- *   2 … events.json は更新したが、取得に失敗した施設または要確認の項目がある
+ *   0 … 全施設を正常に取得し、events.json とバス時刻表を更新した
+ *   2 … events.json は更新したが、取得に失敗した施設・更新できなかったバス時刻表・要確認の項目がある
  *   1 … events.json を更新できなかった
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { parseDataset, type Dataset } from '@ariake/shared'
+import { updateBusTimetable } from './bus/update'
 import type { FetchText } from './http'
 import { runPipeline } from './pipeline'
 import { formatReport } from './report'
@@ -16,6 +19,8 @@ import type { Source } from './sources'
 
 export interface CliOptions {
   outputPath: string
+  /** バス時刻表の書き出し先。指定しなければ、バス時刻表は更新しない */
+  busOutputPath?: string
   now: Date
   fetchText: FetchText
   /** true なら取得結果を表示するだけで、ファイルは書き換えない */
@@ -83,7 +88,21 @@ export async function runCli(options: CliOptions): Promise<0 | 1 | 2> {
     log(`${report.dataset.events.length} 件を書き出しました: ${options.outputPath}`)
   }
 
-  const markdown = formatReport(report, notes)
+  // バス時刻表。失敗しても events.json の更新は取り消さない（前回のバス時刻表を表示し続ける）
+  const extra: string[] = []
+  if (options.busOutputPath) {
+    const bus = await updateBusTimetable({
+      outputPath: options.busOutputPath,
+      now: options.now,
+      fetchText: options.fetchText,
+      dryRun: options.dryRun,
+      log,
+    })
+    extra.push(bus.summary)
+    notes.push(...bus.notes)
+  }
+
+  const markdown = formatReport(report, notes, extra)
   console.log(`\n${markdown}`)
   if (options.summaryPath) appendFileSync(options.summaryPath, `${markdown}\n`, 'utf-8')
   if (options.reportPath) writeFileSync(options.reportPath, markdown, 'utf-8')

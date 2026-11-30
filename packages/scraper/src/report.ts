@@ -6,8 +6,9 @@ const MAX_LISTED_WARNINGS = 10
 
 /**
  * @param notes 施設の取得とは別に、人が確認すべき点（前回データを読めなかった等）
+ * @param extra 表のあとに添える行（バス時刻表の更新結果など）
  */
-export function formatReport(report: PipelineReport, notes: readonly string[] = []): string {
+export function formatReport(report: PipelineReport, notes: readonly string[] = [], extra: readonly string[] = []): string {
   const { dataset, outcomes } = report
   const generated = new Date(dataset.generatedAt)
   const lines: string[] = [
@@ -21,6 +22,7 @@ export function formatReport(report: PipelineReport, notes: readonly string[] = 
     lines.push(`| ${getFacility(outcome.facility).name} | ${outcome.fetched} | ${outcome.eventCount} | ${state} |`)
   }
   lines.push(`| **合計** | | **${dataset.events.length}** | |`, '')
+  if (extra.length > 0) lines.push(...extra, '')
 
   const failures = outcomes.filter((outcome) => !outcome.ok)
   if (failures.length > 0) {

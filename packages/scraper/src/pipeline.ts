@@ -20,6 +20,7 @@ import type { FetchText } from './http'
 import { computeDays } from './lib/congestion'
 import { holidaysBetween } from './lib/holidays'
 import { RETENTION_DAYS, mergeFacility, sortEvents } from './lib/merge'
+import { withTimeout } from './lib/timeout'
 import { SOURCES, type EventDraft, type Source } from './sources'
 
 /** 1施設の取得にかけてよい時間 */
@@ -57,14 +58,6 @@ export interface PipelineReport {
   outcomes: FacilityOutcome[]
   /** 失敗した施設、または確認が必要な警告がある */
   degraded: boolean
-}
-
-const withTimeout = <T>(promise: Promise<T>, ms: number, label: string): Promise<T> => {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${label}: ${Math.round(ms / 1000)}秒でタイムアウト`)), ms)
-  })
-  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
 const describeError = (error: unknown): string => (error instanceof Error ? error.message : String(error))

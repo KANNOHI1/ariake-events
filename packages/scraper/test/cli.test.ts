@@ -2,9 +2,10 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FACILITY_IDS, parseDataset, type FacilityId } from '@ariake/shared'
+import { FACILITY_IDS, parseBusDataset, parseDataset, type FacilityId } from '@ariake/shared'
 import { loadPrevious, runCli } from '../src/cli'
 import type { Source, SourceResult } from '../src/sources'
+import { NOW as BUS_NOW, fakeApi, fullRaw, simpleRaw } from './bus/helpers'
 import { FIXTURE_NOW, makeDraft } from './helpers'
 
 const fetchText = async (url: string): Promise<string> => {
@@ -105,6 +106,55 @@ describe('runCli', () => {
     const dataset = parseDataset(JSON.parse(readFileSync(outputPath, 'utf-8')))
     expect(dataset.generatedAt).toBe('2026-11-30T00:10:00.000Z')
     expect(dataset.events.every((event) => event.firstSeenAt === FIXTURE_NOW.toISOString())).toBe(true)
+  })
+})
+
+describe('runCli: バス時刻表', () => {
+  // 都バスの公式データだけを返す偽の取得関数（施設の取得は sources で差し替えているので、ほかの URL は呼ばれない）
+  const busPath = () => path.join(dir, 'src', 'bus.json')
+  const runWithBus = (fetch: (url: string) => Promise<string>, extra: Partial<Parameters<typeof runCli>[0]> = {}) =>
+    run(healthy(), { busOutputPath: busPath(), fetchText: fetch, ...extra })
+
+  it('イベントに続けてバス時刻表も書き出し、結果をレポートに載せる', async () => {
+    const reportPath = path.join(dir, 'report.md')
+    const code = await runWithBus(fakeApi(fullRaw()).fetchText, { reportPath, now: BUS_NOW })
+    expect(code).toBe(0)
+    expect(parseDataset(JSON.parse(readFileSync(outputPath, 'utf-8'))).events).toHaveLength(5)
+    const bus = parseBusDataset(JSON.parse(readFileSync(busPath(), 'utf-8')))
+    expect(bus.stops.map((stop) => stop.name)).toEqual(['有明二丁目', '有明小中学校前', '都橋住宅前'])
+    const report = readFileSync(reportPath, 'utf-8')
+    expect(report).toContain('バス時刻表: ✅ 正常（公式データ 2026-11-26 更新分、3 停留所・のべ 3 系統・9 便）')
+    expect(report).toContain('すべての施設を正常に取得しました')
+  })
+
+  it('確認のみ（--dry-run 相当）では、バス時刻表も書き出さない', async () => {
+    expect(await runWithBus(fakeApi(fullRaw()).fetchText, { now: BUS_NOW, dryRun: true })).toBe(0)
+    expect(existsSync(busPath())).toBe(false)
+  })
+
+  it('公式データが筋の通らない内容なら、バス時刻表は書き出さず、理由をレポートに載せて 2 を返す', async () => {
+    const reportPath = path.join(dir, 'report.md')
+    // simpleRaw は「有明二丁目」だけを持つ。既定の3停留所のうち2つが見つからない
+    const code = await runWithBus(fakeApi(simpleRaw()).fetchText, { reportPath })
+    expect(code).toBe(2)
+    expect(existsSync(outputPath)).toBe(true) // events.json は更新されている
+    expect(existsSync(busPath())).toBe(false) // 筋の通らないバス時刻表は書き出さない
+    const report = readFileSync(reportPath, 'utf-8')
+    expect(report).toContain('バス時刻表: ❌ 更新できませんでした')
+    expect(report).toContain('有明小中学校前: 停留所が見つからない')
+    expect(report).not.toContain('すべての施設を正常に取得しました')
+  })
+
+  it('バス時刻表の取得に失敗しても、events.json は更新し、2 を返す', async () => {
+    const code = await runWithBus(async (url) => {
+      throw new Error(`${url}: HTTP 503`)
+    })
+    expect(code).toBe(2)
+    expect(parseDataset(JSON.parse(readFileSync(outputPath, 'utf-8'))).events).toHaveLength(5)
+  })
+
+  it('バス時刻表の書き出し先を指定しなければ、バス時刻表には触れない', async () => {
+    expect(await run(healthy())).toBe(0) // 既定の fetchText は、呼ばれると例外を投げる
   })
 })
 

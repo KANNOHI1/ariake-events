@@ -1,8 +1,8 @@
 /**
  * スクレイパーの実行入口。
  *
- *   pnpm --filter scraper start    取得して events.json を更新する
- *   pnpm --filter scraper check    取得結果を表示するだけ（events.json は書き換えない）
+ *   pnpm --filter scraper start    取得して events.json とバス時刻表（bus.json）を更新する
+ *   pnpm --filter scraper check    取得結果を表示するだけ（ファイルは書き換えない）
  *
  * 終了コードは cli.ts を参照（0 = 正常 / 2 = 更新したが要確認あり / 1 = 更新できず）。
  *
@@ -17,6 +17,8 @@ import { createHttpClient } from './http'
 
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT_PATH = path.resolve(PACKAGE_ROOT, '..', 'web', 'public', 'data', 'events.json')
+// バス時刻表は Web のビルドに取り込む（画面を開いてから読み込むのではなく、最初から入っている）
+const BUS_OUTPUT_PATH = path.resolve(PACKAGE_ROOT, '..', 'web', 'src', 'data', 'bus.json')
 
 /**
  * 明示的に終了する。タイムアウトした施設の取得がまだ裏で続いていても、結果を書き終えた時点で
@@ -28,6 +30,7 @@ const exit = (code: number): void => {
 
 runCli({
   outputPath: OUTPUT_PATH,
+  busOutputPath: BUS_OUTPUT_PATH,
   now: new Date(),
   fetchText: createHttpClient(),
   dryRun: process.argv.includes('--dry-run'),
