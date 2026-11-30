@@ -1,140 +1,120 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { describe, it, expect, vi } from 'vitest'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { NO_FILTERS, type Filters } from '../lib/urlState'
 import FilterBar from './FilterBar'
 
-const defaultFilters = { facility: null, category: null }
-const defaultViewProps = { viewMode: 'list' as const, onToggleViewMode: vi.fn() }
+const setup = (filters: Filters = NO_FILTERS, layout: 'list' | 'grid' = 'list') => {
+  const onChange = vi.fn()
+  const onToggleLayout = vi.fn()
+  render(<FilterBar filters={filters} onChange={onChange} layout={layout} onToggleLayout={onToggleLayout} />)
+  return { onChange, onToggleLayout }
+}
+
+const openPanel = () => fireEvent.click(screen.getByRole('button', { name: /絞り込み/ }))
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
 
 describe('FilterBar', () => {
-  it('「絞り込み」ボタンが表示される', () => {
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    expect(screen.getByRole('button', { name: /絞り込み/ })).toBeInTheDocument()
+  it('最初は閉じていて、件数バッジも出さない', () => {
+    setup()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('filter-count')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '解除' })).not.toBeInTheDocument()
   })
 
-  it('フィルター未選択時はバッジが表示されない', () => {
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    expect(screen.queryByTestId('filter-badge')).not.toBeInTheDocument()
+  it('開くと、5施設と7カテゴリの選択肢を出す', () => {
+    setup()
+    openPanel()
+    const dialog = screen.getByRole('dialog', { name: '絞り込み' })
+    const facilityGroup = within(dialog).getByRole('group', { name: '施設' })
+    const categoryGroup = within(dialog).getByRole('group', { name: 'カテゴリ' })
+    expect(within(facilityGroup).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'すべての施設',
+      '有明ガーデン',
+      '東京ガーデンシアター',
+      '有明アリーナ',
+      'TOYOTA ARENA TOKYO',
+      '東京ビッグサイト',
+    ])
+    expect(within(categoryGroup).getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'すべてのカテゴリ',
+      'ライブ・公演',
+      'スポーツ',
+      '展示会',
+      '一般イベント',
+      'キッズ・体験',
+      'グルメ・ショップ',
+      'その他',
+    ])
   })
 
-  it('施設のみ選択時にバッジ「1」が表示される', () => {
-    render(
-      <FilterBar
-        filters={{ facility: '有明ガーデン', category: null }}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    expect(screen.getByTestId('filter-badge')).toHaveTextContent('1')
+  it('施設を選ぶと、カテゴリの選択は保ったまま通知する', () => {
+    const { onChange } = setup({ facility: null, category: 'live' })
+    openPanel()
+    fireEvent.click(screen.getByRole('button', { name: '有明アリーナ' }))
+    expect(onChange).toHaveBeenCalledWith({ facility: 'ariake-arena', category: 'live' })
   })
 
-  it('施設+カテゴリ選択時にバッジ「2」が表示される', () => {
-    render(
-      <FilterBar
-        filters={{ facility: '有明ガーデン', category: 'music' }}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    expect(screen.getByTestId('filter-badge')).toHaveTextContent('2')
+  it('カテゴリを選ぶと、施設の選択は保ったまま通知する', () => {
+    const { onChange } = setup({ facility: 'tokyo-big-sight', category: null })
+    openPanel()
+    fireEvent.click(screen.getByRole('button', { name: '展示会' }))
+    expect(onChange).toHaveBeenCalledWith({ facility: 'tokyo-big-sight', category: 'expo' })
   })
 
-  it('「絞り込み」ボタンクリックでフィルターパネルが開く（施設・カテゴリが表示される）', () => {
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: /絞り込み/ }))
-    expect(screen.getAllByText('施設').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('カテゴリ').length).toBeGreaterThan(0)
+  it('選択中の項目を aria-pressed で示す', () => {
+    setup({ facility: 'ariake-arena', category: null })
+    openPanel()
+    expect(screen.getByRole('button', { name: '有明アリーナ' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'すべての施設' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: 'すべてのカテゴリ' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('「絞り込み」ボタンクリックでデスクトップPopoverが表示される', () => {
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: /絞り込み/ }))
-    expect(screen.getByTestId('filter-popover')).toBeInTheDocument()
+  it('絞り込み中は、件数・内容・解除ボタンを出す', () => {
+    const { onChange } = setup({ facility: 'tokyo-garden-theater', category: 'live' })
+    expect(screen.getByTestId('filter-count')).toHaveTextContent('2')
+    expect(screen.getByText('東京ガーデンシアター / ライブ・公演')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '解除' }))
+    expect(onChange).toHaveBeenCalledWith({ facility: null, category: null })
   })
 
-  it('グリッドトグルボタンが表示される', () => {
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    expect(screen.getByRole('button', { name: 'グリッド表示に切り替え' })).toBeInTheDocument()
+  it('スマホではシートで開き、「この条件で表示」で閉じる', () => {
+    setup()
+    openPanel()
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'この条件で表示' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('グリッドトグルクリック → onToggleViewMode が呼ばれる', () => {
-    const onToggleViewMode = vi.fn()
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={vi.fn()}
-        viewMode='list'
-        onToggleViewMode={onToggleViewMode}
-      />
+  it('PC ではポップオーバーで開き、Esc と外側クリックで閉じる', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     )
+    setup()
+
+    openPanel()
+    expect(screen.getByRole('dialog', { name: '絞り込み' })).not.toHaveAttribute('aria-modal')
+    expect(screen.queryByRole('button', { name: 'この条件で表示' })).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    openPanel()
+    expect(document.body.style.overflow).toBe('') // ポップオーバーは背面のスクロールを止めない
+    fireEvent.click(screen.getByRole('dialog').previousElementSibling as Element)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('表示形式（リスト／グリッド）を切り替えられる', () => {
+    const { onToggleLayout } = setup(NO_FILTERS, 'list')
     fireEvent.click(screen.getByRole('button', { name: 'グリッド表示に切り替え' }))
-    expect(onToggleViewMode).toHaveBeenCalledOnce()
+    expect(onToggleLayout).toHaveBeenCalledOnce()
   })
 
-  it('フィルタ内で施設チップクリック → onSetFacility が呼ばれる', () => {
-    const onSetFacility = vi.fn()
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={onSetFacility}
-        onSetCategory={vi.fn()}
-        {...defaultViewProps}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: /絞り込み/ }))
-    fireEvent.click(screen.getAllByRole('button', { name: '有明ガーデン' })[0])
-    expect(onSetFacility).toHaveBeenCalledWith('有明ガーデン')
-  })
-
-  it('フィルタ内でカテゴリチップクリック → onSetCategory が呼ばれる', () => {
-    const onSetCategory = vi.fn()
-    render(
-      <FilterBar
-        filters={defaultFilters}
-        onSetFacility={vi.fn()}
-        onSetCategory={onSetCategory}
-        {...defaultViewProps}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: /絞り込み/ }))
-    fireEvent.click(screen.getAllByRole('button', { name: 'ミュージック' })[0])
-    expect(onSetCategory).toHaveBeenCalledWith('music')
+  it('グリッド表示中は、リストへの切り替えボタンになる', () => {
+    setup(NO_FILTERS, 'grid')
+    expect(screen.getByRole('button', { name: 'リスト表示に切り替え' })).toBeInTheDocument()
   })
 })

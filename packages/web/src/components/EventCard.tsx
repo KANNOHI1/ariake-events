@@ -1,109 +1,182 @@
 'use client'
 
 import { useState } from 'react'
-import { CATEGORY_COLORS, CATEGORY_LABELS, FACILITY_COLORS, getCongestionInfo } from '../lib/colorMap'
-import { getFacilityPhoto, getImageUrl } from '../lib/imageMap'
-import { shouldShowTicketLinks } from '../lib/ticketPlatforms'
-import type { EventItem } from '../types'
-import type { ViewMode } from './FilterBar'
-import TicketModal from './TicketModal'
+import {
+  getCategoryLabel,
+  getFacility,
+  splitISODate,
+  timeTextOn,
+  totalDaysOf,
+  type Audience,
+  type EventRecord,
+  type ISODate,
+} from '@ariake/shared'
+import { facilityPhotoOf } from '../lib/facilityPhoto'
+import { agendaTimeLines, dayIndexOf, formatPeriods, formatPeriodsCompact } from '../lib/format'
+import { CATEGORY_BADGE, FACILITY_BADGE } from '../lib/theme'
+import { canSearchTickets } from '../lib/ticketSearch'
+import { CalendarIcon, ClockIcon, MapPinIcon, TicketIcon } from './icons'
+import TicketDialog from './TicketDialog'
+
+export type CardLayout = 'list' | 'grid'
 
 interface Props {
-  event: EventItem
-  viewMode?: ViewMode
+  event: EventRecord
+  today: ISODate
+  /** どの日の欄に出しているか。その日の時刻表記を選ぶのに使う。 */
+  date: ISODate
+  /** day: 1日分の一覧（「2日目」を添える） / agenda: 月の予定表（開催期間を曜日つきで出す） */
+  context?: 'day' | 'agenda'
+  layout?: CardLayout
+  /** 幅の狭い場所（カレンダー横のパネルなど）に置くとき。ボタンをアイコンだけにする。 */
+  compact?: boolean
 }
 
-export default function EventCard({ event, viewMode = 'list' }: Props) {
-  const [imgError, setImgError] = useState(false)
-  const [modalOpen, setModalOpen] = useState(false)
+// 会場名より先に出す（幅が足りず会場名が省略されても、入場区分は読めるように）
+const AUDIENCE_LABELS: Record<Audience, string> = {
+  general: '一般公開',
+  business: '商談',
+  mixed: '商談・一般公開',
+  closed: '関係者のみ',
+}
 
-  const facilityBadgeClass = FACILITY_COLORS[event.facility] ?? 'bg-slate-100 text-slate-700'
-  const categoryClass = CATEGORY_COLORS[event.category] ?? 'bg-slate-100 text-slate-600'
-  const categoryLabel = CATEGORY_LABELS[event.category] ?? event.category
-  const congestionInfo = getCongestionInfo(event.congestionRisk)
-  const imageUrl = getImageUrl(event)
-  const displaySrc = imgError ? getFacilityPhoto(event.facility) : imageUrl
-  const isFacilityPhoto = !event.imageUrl || imgError
-  const showTicket = shouldShowTicketLinks(event.category)
+const STATUS_LABELS = { cancelled: '中止', postponed: '延期' } as const
 
-  const dateRange =
-    event.startDate === event.endDate ? event.startDate : `${event.startDate} - ${event.endDate}`
+const BADGE = 'shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold leading-4'
 
-  const imageArea = (
-    <div
-      className={`relative shrink-0 overflow-hidden bg-black ${
-        viewMode === 'grid' ? 'aspect-video w-full max-h-[200px]' : 'w-[40%] max-h-[160px]'
-      }`}
-    >
-      <img
-        src={displaySrc}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 h-full w-full scale-[200%] object-cover blur-sm opacity-70"
-      />
-      <img
-        src={displaySrc}
-        alt={event.eventName}
-        className={`relative z-10 h-full w-full ${isFacilityPhoto ? 'object-cover' : 'object-contain'}`}
-        onError={() => setImgError(true)}
-      />
-      {congestionInfo && (
-        <span
-          className={`absolute right-2 top-2 z-20 rounded-full px-2 py-1 text-[10px] font-bold backdrop-blur-sm ${congestionInfo.imageBadgeClass}`}
-        >
-          {congestionInfo.label}
-        </span>
-      )}
-    </div>
-  )
+export default function EventCard({ event, today, date, context = 'day', layout = 'list', compact = false }: Props) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const [ticketOpen, setTicketOpen] = useState(false)
 
-  const textArea = (
-    <div className="flex min-w-0 flex-col justify-center gap-1.5 p-3">
-      <div className="flex flex-wrap gap-1.5">
-        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${facilityBadgeClass}`}>
-          {event.facility}
-        </span>
-        <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${categoryClass}`}>
-          {categoryLabel}
-        </span>
-      </div>
-      <h3 className={`text-sm font-bold leading-snug text-near-black ${viewMode === 'list' ? 'line-clamp-2' : ''}`}>
-        {event.eventName}
-      </h3>
-      <p className="text-xs text-slate-500">開催 {dateRange}</p>
-    </div>
-  )
+  const facility = getFacility(event.facility)
+  const fallbackPhoto = facilityPhotoOf(event.facility)
+  const usesFacilityPhoto = !event.imageUrl || imageFailed
+  const imageSrc = usesFacilityPhoto ? fallbackPhoto : (event.imageUrl as string)
+
+  const inactive = event.status !== 'scheduled'
+  const multiDay = totalDaysOf(event) > 1
+  // 日ビューではその日の時刻。予定表では期間全体を載せるので、日によって違えば日付つきで並べる
+  const dayTime = timeTextOn(event, date)
+  const timeLines = context === 'agenda' ? agendaTimeLines(event) : dayTime ? [dayTime] : []
+  const baseYear = splitISODate(date).year
+  // 1日だけの開催は、見出しの日付と同じなので繰り返さない
+  let periodText: string | null = null
+  if (multiDay) {
+    if (context === 'agenda') {
+      periodText = formatPeriods(event, baseYear)
+    } else {
+      const dayIndex = dayIndexOf(event, date)
+      periodText = formatPeriodsCompact(event, baseYear) + (dayIndex ? `・${dayIndex}日目` : '')
+    }
+  }
+  const venueText = [event.audience ? AUDIENCE_LABELS[event.audience] : null, event.venue === 'MAIN ARENA' ? null : event.venue]
+    .filter(Boolean)
+    .join('・')
+  // 出演者欄が公演名の言い換えに過ぎないとき（"GLAY" と "GLAY ARENA TOUR…"）は繰り返さない
+  const performers = event.performers && !event.title.includes(event.performers) ? event.performers : null
+  const subline = performers ?? event.description
+  const showTicket = canSearchTickets(event, today)
+
+  const isList = layout === 'list'
 
   return (
-    <div>
-      <article className="overflow-hidden rounded-2xl bg-white shadow-airbnb-card transition-shadow hover:shadow-airbnb-card-hover">
-        <a
-          href={event.sourceURL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={viewMode === 'grid' ? 'flex flex-col' : 'flex h-[140px]'}
-        >
-          {imageArea}
-          {textArea}
-        </a>
-        {showTicket && (
-          <button
-            type="button"
-            onClick={() => setModalOpen(true)}
-            className="w-full border-t border-slate-100 px-3 py-2 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50"
-          >
-            🎫 チケットを探す
-          </button>
+    <article
+      className={`relative overflow-hidden rounded-2xl bg-white shadow-card transition-shadow hover:shadow-card-hover ${
+        isList ? 'flex min-h-[10.25rem]' : 'flex flex-col'
+      } ${inactive ? 'opacity-70' : ''}`}
+    >
+      <div className={`relative shrink-0 overflow-hidden bg-slate-900 ${isList ? 'w-[38%]' : 'aspect-video w-full'}`}>
+        {usesFacilityPhoto ? null : (
+          <img
+            src={imageSrc}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full scale-150 object-cover opacity-60 blur-md"
+          />
         )}
-      </article>
-      {showTicket && (
-        <TicketModal
-          open={modalOpen}
-          onClose={() => setModalOpen(false)}
-          eventName={event.eventName}
-          facility={event.facility}
+        <img
+          src={imageSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImageFailed(true)}
+          className={`absolute inset-0 h-full w-full ${usesFacilityPhoto ? 'object-cover' : 'object-contain'} ${inactive ? 'grayscale' : ''}`}
         />
-      )}
-    </div>
+        {inactive ? (
+          <span className="absolute left-2 top-2 rounded-full bg-slate-900/85 px-2.5 py-1 text-xs font-bold text-white">
+            {STATUS_LABELS[event.status as keyof typeof STATUS_LABELS]}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
+        <div className="flex flex-wrap gap-1">
+          <span className={`${BADGE} ${FACILITY_BADGE[event.facility]}`} title={facility.name}>
+            {facility.shortName}
+          </span>
+          <span className={`${BADGE} ${CATEGORY_BADGE[event.category]}`}>{getCategoryLabel(event.category)}</span>
+        </div>
+
+        <h3 className={`line-clamp-2 text-sm font-bold leading-snug text-near-black ${inactive ? 'line-through decoration-slate-400' : ''}`}>
+          <a
+            href={event.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-primary-500"
+          >
+            {event.title}
+          </a>
+        </h3>
+
+        {subline ? <p className="truncate text-xs text-slate-500">{subline}</p> : null}
+
+        <div className={`flex items-end justify-between gap-2 ${isList ? 'mt-auto' : 'mt-1'}`}>
+          <div className="min-w-0 space-y-0.5 text-xs text-slate-600">
+            {timeLines.length > 0 ? (
+              <div className="flex items-start gap-1">
+                <ClockIcon size={13} className="mt-[1.5px] shrink-0 text-slate-400" />
+                <div className="min-w-0">
+                  {timeLines.map((line) => (
+                    <p key={line} className="line-clamp-3">
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            {periodText ? (
+              <p className="flex items-center gap-1">
+                <CalendarIcon size={13} className="shrink-0 text-slate-400" />
+                <span className="truncate">{periodText}</span>
+              </p>
+            ) : null}
+            {venueText ? (
+              <p className="flex items-center gap-1">
+                <MapPinIcon size={13} className="shrink-0 text-slate-400" />
+                <span className="truncate">{venueText}</span>
+              </p>
+            ) : null}
+          </div>
+
+          {showTicket ? (
+            <button
+              type="button"
+              onClick={() => setTicketOpen(true)}
+              aria-label={`「${event.title}」のチケットを探す`}
+              className="relative z-10 flex h-8 shrink-0 items-center gap-1 rounded-full border border-primary-100 bg-primary-50 px-2 text-[11px] font-bold text-primary-700 transition-colors hover:bg-primary-100 sm:px-2.5"
+            >
+              <TicketIcon size={16} />
+              {compact ? null : <span className="hidden sm:inline">チケット</span>}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {showTicket ? <TicketDialog event={event} open={ticketOpen} onClose={() => setTicketOpen(false)} /> : null}
+    </article>
   )
 }

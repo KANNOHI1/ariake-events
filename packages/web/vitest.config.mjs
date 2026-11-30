@@ -12,6 +12,7 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     globals: true,
     pool: 'threads',
+    include: ['src/**/*.test.{ts,tsx}'],
   },
   resolve: {
     alias: {

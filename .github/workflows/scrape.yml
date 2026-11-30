@@ -1,59 +1,179 @@
+# イベント情報とバス時刻表の取得 → コミット → 配置。
+#
+# 取得と配置を1つのワークフローで行う。GitHub Actions が行った push は別のワークフローを
+# 起動しないため、「push されたら配置」という分け方では配置が走らない。
 name: Scrape Events
 
 on:
   schedule:
-    # 毎日午前9時（JST）= UTC 0:00 に実行
-    - cron: '0 0 * * *'
-  workflow_dispatch: # 手動実行も可能
+    # 1日2回（日本時間 06:07 と 14:07）。毎時0分は GitHub 側が混むので避ける。
+    - cron: '7 21 * * *'
+    - cron: '7 5 * * *'
+  workflow_dispatch:
+    inputs:
+      accept_drop:
+        description: イベント件数・バス時刻表の急減を正しい変化として受け入れる
+        type: boolean
+        default: false
+      test_alert:
+        description: 通知の動作確認をする（テスト用の Issue を作ってすぐ閉じる）
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   scrape:
+    name: 取得してコミット
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: scrape-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      exit_code: ${{ steps.scrape.outputs.exit_code }}
+      report: ${{ steps.scrape.outputs.report }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      # 実行が始まった時点のコミットではなく、ブランチの最新を取る。
+      # 再実行や、前の実行を待ってから始まった実行が、古いデータを土台にして push に失敗するのを防ぐ。
+      - uses: actions/checkout@v4
         with:
-          node-version: '22'
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/setup
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter scraper test
-
-      - name: Install Playwright browsers
-        run: pnpm --filter scraper exec playwright install --with-deps chromium
-
-      - name: Run scraper
-        run: pnpm --filter scraper start
-
-      - name: Check for changes
-        id: check_changes
+      # ジョブの制限時間（15分）で打ち切られると、結果が「失敗」ではなく「cancelled」になる。
+      # 取得が終わらないときは、このステップを先に「失敗」で終わらせる
+      - name: Scrape
+        id: scrape
+        timeout-minutes: 12
+        env:
+          SCRAPE_ACCEPT_DROP: ${{ inputs.accept_drop && '1' || '0' }}
+          SCRAPE_REPORT_PATH: ${{ runner.temp }}/scrape-report.md
         run: |
-          changes=$(git status --porcelain packages/web/public/events.json packages/web/public/history/ 2>/dev/null)
-          if [ -z "$changes" ]; then
-            echo "changed=false" >> $GITHUB_OUTPUT
-          else
-            echo "changed=true" >> $GITHUB_OUTPUT
+          # イベント（events.json）と、バス時刻表（bus.json）を更新する。
+          # 終了コード: 0 = すべて正常 / 2 = 更新はしたが失敗・警告あり / それ以外 = 更新できず
+          set +e
+          pnpm --filter scraper start
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          if [ -f "$SCRAPE_REPORT_PATH" ]; then
+            {
+              echo "report<<SCRAPE_REPORT_EOF"
+              cat "$SCRAPE_REPORT_PATH"
+              echo
+              echo "SCRAPE_REPORT_EOF"
+            } >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$code" -ne 0 ] && [ "$code" -ne 2 ]; then
+            exit "$code"
           fi
 
-      - name: Commit and push changes
-        if: steps.check_changes.outputs.changed == 'true'
+      - name: Commit and push
         run: |
-          git config --global user.name "GitHub Actions"
-          git config --global user.email "actions@github.com"
-          git add packages/web/public/events.json packages/web/public/history/
-          git commit -m "chore: update events.json and congestion history [skip ci]"
-          git push
-          # Cloudflare Pages がこの push を検知して自動ビルド・デプロイする
+          # v1 からの移行: 旧形式のデータファイルが残っていれば消す（main での初回実行だけ意味を持つ）。
+          # main 以外では消さない。マージ前のブランチで消すと、main で旧ワークフローが続けている
+          # 同じファイルへのコミットと衝突する。
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            git rm -q --ignore-unmatch packages/web/public/events.json packages/web/public/history/congestion-scores.json
+          fi
+          # バス時刻表は、更新できなかった回は書き換わらない（前回のまま）
+          git add packages/web/public/data/events.json packages/web/src/data/bus.json
+          if git diff --cached --quiet; then
+            echo "データに変更はありません"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): update events and bus timetable [skip ci]"
+          # 取得中にブランチが進んでいても、取り込んでから push する
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+  deploy:
+    name: 配置
+    needs: scrape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # 本番への配置は1つずつ。コード変更側の配置（ci.yml）とも同じ列に並ぶ。
+    concurrency:
+      group: ${{ github.ref == 'refs/heads/main' && 'production-deploy' || format('preview-deploy-{0}', github.ref_name) }}
+      cancel-in-progress: false
+    steps:
+      # 直前のジョブが push したデータを含む、ブランチの最新を取る
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/deploy-pages
+        with:
+          # main なら本番、それ以外のブランチで手動実行した場合はプレビュー
+          branch: ${{ github.ref_name }}
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  report:
+    name: 取得状況の通知
+    needs: [scrape, deploy]
+    # 取得や配置が失敗したとき・時間切れになったときこそ通知が要るので、前のジョブの成否にかかわらず動かす。
+    # 人が実行を止めたときだけは動かさない（止めたことを「問題」として通知しないため）
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # Issue の作成・更新に必要。既定の権限では 403 になり、通知が黙って失敗する
+      issues: write
+    steps:
+      # 通知の処理（.github/scripts/issues.cjs）だけを取り出す
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      # 問題は Issue にして残す（復旧したら自動で閉じる）
+      - name: Open or close the alert issue
+        if: github.ref == 'refs/heads/main'
+        uses: actions/github-script@v7
+        env:
+          SCRAPE_RESULT: ${{ needs.scrape.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          SCRAPE_EXIT_CODE: ${{ needs.scrape.outputs.exit_code }}
+          SCRAPE_REPORT: ${{ needs.scrape.outputs.report }}
+        with:
+          retries: 3
+          script: |
+            const { syncAlertIssue } = require('./.github/scripts/issues.cjs')
+            const outcome = await syncAlertIssue({
+              github,
+              context,
+              warn: core.warning,
+              results: {
+                scrapeResult: process.env.SCRAPE_RESULT,
+                deployResult: process.env.DEPLOY_RESULT,
+                exitCode: process.env.SCRAPE_EXIT_CODE,
+                report: process.env.SCRAPE_REPORT,
+              },
+            })
+            core.info(`通知の判定: ${outcome.action}`)
+
+      # 通知の経路そのものの動作確認。手動実行で test_alert にチェックを入れたときだけ動く。
+      # 本物の通知と同じ処理を、動作確認用の Issue に対して通す（作る → 書き換える → 復旧で閉じる）
+      - name: Test the alert channel
+        if: inputs.test_alert
+        uses: actions/github-script@v7
+        with:
+          retries: 3
+          script: |
+            const { testAlertChannel } = require('./.github/scripts/issues.cjs')
+            const { number, attempts } = await testAlertChannel({ github, context, warn: core.warning })
+            core.notice(`通知の動作確認に成功しました（動作確認用の Issue #${number} を作り、書き換えて、閉じました。ラベルでの検索は ${attempts} 回目で見つかりました）`)
+
+      # 配置まで終えたうえで、要確認の項目があったことを実行結果（赤）として残す
+      - name: Fail when degraded
+        if: needs.scrape.result == 'success' && needs.scrape.outputs.exit_code != '0'
+        run: |
+          echo "::error::取得に失敗した施設、または確認が必要な項目があります（取得ジョブのサマリーを参照）"
+          exit 1

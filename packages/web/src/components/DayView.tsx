@@ -1,104 +1,53 @@
 'use client'
 
-import { useState } from 'react'
-import EventCard from './EventCard'
-import type { EventItem } from '../types'
-import { getTodayString, addDays } from '../lib/dateUtils'
-import type { ViewMode } from './FilterBar'
-import { sortEvents } from '../lib/sortEvents'
+import { addDays, formatMonthDay, type Dataset, type ISODate } from '@ariake/shared'
+import type { Filters } from '../lib/urlState'
+import DayPanel from './DayPanel'
+import type { CardLayout } from './EventCard'
+import PeriodNav from './PeriodNav'
 
 interface Props {
-  events: EventItem[]
+  dataset: Dataset
+  date: ISODate
+  today: ISODate
+  filters: Filters
+  layout: CardLayout
+  onChangeDate: (date: ISODate) => void
   onResetFilters: () => void
-  viewMode: ViewMode
 }
 
-export default function DayView({ events, onResetFilters, viewMode }: Props) {
-  const [selectedDate, setSelectedDate] = useState(() => getTodayString())
+const PILL = 'rounded-full px-2.5 py-0.5 text-xs font-bold'
 
-  const today = getTodayString()
-  const isToday = selectedDate === today
-
-  const prevDay = () => setSelectedDate(d => addDays(d, -1))
-  const nextDay = () => setSelectedDate(d => addDays(d, 1))
-  const goToToday = () => setSelectedDate(today)
-
-  const dayEvents = sortEvents(
-    events.filter(e => e.startDate <= selectedDate && e.endDate >= selectedDate)
-  )
-
-  // Short label for nav header: "M月D日(曜)" without year
-  const shortLabel = new Date(selectedDate + 'T00:00:00').toLocaleDateString('ja-JP', {
-    month: 'long',
-    day: 'numeric',
-    weekday: 'short',
-    timeZone: 'Asia/Tokyo',
-  })
-
-  const gridClass =
-    viewMode === 'grid'
-      ? 'grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 p-4'
-      : 'grid grid-cols-1 lg:grid-cols-2 gap-3 p-4'
-
-  const todayBadgeClass =
-    'text-xs font-medium text-primary-500 bg-[#fff3ed] px-2 py-0.5 rounded-full'
+export default function DayView({ dataset, date, today, filters, layout, onChangeDate, onResetFilters }: Props) {
+  const isToday = date === today
+  const holiday = dataset.holidays[date]
 
   return (
     <div>
-      {/* Day navigation header - same pattern as MonthView */}
-      <div className="flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3">
-        <button
-          onClick={prevDay}
-          className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-          aria-label="前の日"
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-            chevron_left
-          </span>
-        </button>
-
-        <div className="flex items-center gap-2">
-          <h2 className="text-base font-bold text-slate-900">{shortLabel}</h2>
-          {isToday ? (
-            <span className={todayBadgeClass} aria-label="今日">
-              今日
-            </span>
-          ) : (
-            <button
-              onClick={goToToday}
-              className={`${todayBadgeClass} hover:bg-orange-100 transition-colors cursor-pointer`}
-              aria-label="今日に戻る"
-            >
-              ↩ 今日に戻る
-            </button>
-          )}
-        </div>
-
-        <button
-          onClick={nextDay}
-          className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-          aria-label="次の日"
-        >
-          <span className="material-symbols-outlined" style={{ fontSize: '20px' }}>
-            chevron_right
-          </span>
-        </button>
-      </div>
-
-      {dayEvents.length === 0 ? (
-        <div className="text-center py-16 text-slate-500">
-          <p className="mb-4">この日のイベントはありません</p>
-          <button onClick={onResetFilters} className="text-sm text-primary-500 underline cursor-pointer">
-            絞り込みをリセット
+      <PeriodNav
+        onPrev={() => onChangeDate(addDays(date, -1))}
+        onNext={() => onChangeDate(addDays(date, 1))}
+        prevLabel="前の日"
+        nextLabel="次の日"
+      >
+        <h2 className="text-base font-bold text-near-black">{formatMonthDay(date)}</h2>
+        {holiday ? <span className="text-xs font-medium text-rose-600">{holiday}</span> : null}
+        {isToday ? (
+          <span className={`${PILL} bg-primary-50 text-primary-700`}>今日</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onChangeDate(today)}
+            className={`${PILL} bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200`}
+          >
+            今日に戻る
           </button>
-        </div>
-      ) : (
-        <div className={gridClass}>
-          {dayEvents.map(event => (
-            <EventCard key={event.id} event={event} viewMode={viewMode} />
-          ))}
-        </div>
-      )}
+        )}
+      </PeriodNav>
+
+      <div className="p-4">
+        <DayPanel dataset={dataset} date={date} today={today} filters={filters} layout={layout} onResetFilters={onResetFilters} />
+      </div>
     </div>
   )
 }

@@ -3,15 +3,28 @@
 @tailwind utilities;
 
 html {
+  /* モーダルの開閉でスクロールバーの分だけ画面がずれないようにする */
   scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
 }
 
-body {
-  background: #ffffff;
-  color: #222222;
+@layer base {
+  /* キーボード操作時のフォーカス位置を、すべての操作要素で見えるようにする */
+  :focus-visible {
+    outline: 2px solid #ff385c;
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
 }
 
-@layer utilities {
-  .hide-scrollbar::-webkit-scrollbar { display: none; }
-  .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

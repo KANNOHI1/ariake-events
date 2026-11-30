@@ -1,14 +1,17 @@
 {
   "name": "ariake-events",
   "private": true,
-  "version": "0.1.0",
+  "version": "2.0.0",
   "packageManager": "pnpm@9.12.3",
-  "workspaces": [
-    "packages/*"
-  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "scraper:dev": "pnpm --filter scraper dev",
-    "scraper:run": "pnpm --filter scraper start",
-    "build": "pnpm -r build"
+    "scrape": "pnpm --filter scraper start",
+    "scrape:check": "pnpm --filter scraper check",
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
   }
 }

@@ -1,127 +1,188 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { BLEAGUE, CAMPAIGN, CANCELLED, COMIC_CITY, EXPO, SHOCK, TODAY, makeEvent } from '../test/fixtures'
 import EventCard from './EventCard'
-import { CATEGORY_LABELS, getCongestionInfo } from '../lib/colorMap'
-import { buildSearchQuery, TICKET_PLATFORMS } from '../lib/ticketPlatforms'
-import { FACILITIES, type EventItem } from '../types'
 
-const musicEvent: EventItem = {
-  id: 'test-001',
-  eventName: 'テストコンサート',
-  facility: FACILITIES[2],
-  category: 'music',
-  startDate: '2026-03-20',
-  endDate: '2026-03-21',
-  sourceURL: 'https://example.com/event',
-  lastUpdated: '2026-03-18',
-}
+const renderCard = (event = makeEvent(), props: Partial<Parameters<typeof EventCard>[0]> = {}) =>
+  render(<EventCard event={event} today={TODAY} date={TODAY} {...props} />)
 
-describe('EventCard', () => {
-  it('links to the source URL in a new tab', () => {
-    render(<EventCard event={musicEvent} />)
-    const link = screen.getByRole('link')
-    expect(link).toHaveAttribute('href', 'https://example.com/event')
+describe('EventCard: 基本情報', () => {
+  it('公演名を公式ページへのリンクとして出す（別タブ）', () => {
+    renderCard()
+    const link = screen.getByRole('link', { name: 'GLAY ARENA TOUR 2026-2027 “EXOFIRE”' })
+    expect(link).toHaveAttribute('href', 'https://www.glay.co.jp/feature/arenatour2026_27')
     expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
-  it('renders facility and category badges', () => {
-    render(<EventCard event={musicEvent} />)
-    expect(screen.getByText(FACILITIES[2])).toBeInTheDocument()
-    expect(screen.getByText(CATEGORY_LABELS.music)).toBeInTheDocument()
+  it('施設（短い名前）とカテゴリのバッジを出す', () => {
+    renderCard(SHOCK)
+    expect(screen.getByText('ガーデンシアター')).toBeInTheDocument()
+    expect(screen.getByText('ライブ・公演')).toBeInTheDocument()
   })
 
-  it('renders the congestion badge without a bottom progress bar when congestionRisk is positive', () => {
-    const { container } = render(<EventCard event={{ ...musicEvent, congestionRisk: 0.7 }} />)
-    const info = getCongestionInfo(0.7)
-
-    expect(screen.getByText(info?.label ?? '')).toBeInTheDocument()
-    expect(container.querySelector('[data-testid="congestion-bar"]')).toBeNull()
+  it('出演者が公演名に含まれるときは繰り返さない', () => {
+    renderCard() // 出演者 "GLAY"、公演名 "GLAY ARENA TOUR…"
+    expect(screen.queryByText('GLAY')).not.toBeInTheDocument()
   })
 
-  it('uses a rounded-2xl card shell', () => {
-    const { container } = render(<EventCard event={musicEvent} />)
-    const article = container.querySelector('article')
-    expect(article?.className).toContain('rounded-2xl')
+  it('出演者が公演名と別なら出す', () => {
+    renderCard(SHOCK)
+    expect(screen.getByText(/^堂本光一 佐藤勝利/)).toBeInTheDocument()
   })
 
-  it('uses Airbnb card shadows', () => {
-    const { container } = render(<EventCard event={musicEvent} />)
-    const article = container.querySelector('article')
-    expect(article?.className).toContain('shadow-airbnb-card')
-    expect(article?.className).toContain('hover:shadow-airbnb-card-hover')
-  })
-
-  it('uses a video aspect ratio image area in grid mode', () => {
-    const { container } = render(<EventCard event={musicEvent} viewMode="grid" />)
-    const imageArea = container.querySelector('.aspect-video')
-    expect(imageArea).not.toBeNull()
-  })
-
-  it('applies line clamp only in list mode', () => {
-    const listView = render(<EventCard event={musicEvent} viewMode="list" />)
-    expect(screen.getByRole('heading', { name: musicEvent.eventName }).className).toContain('line-clamp-2')
-    listView.unmount()
-
-    render(<EventCard event={musicEvent} viewMode="grid" />)
-    expect(screen.getByRole('heading', { name: musicEvent.eventName }).className).not.toContain('line-clamp-2')
+  it('出演者欄が無ければ、公式サイトの説明文を出す', () => {
+    renderCard(COMIC_CITY)
+    expect(screen.getByText('同人誌即売会')).toBeInTheDocument()
   })
 })
 
-describe('EventCard ticket links', () => {
-  const eventWithCategory = (category: EventItem['category']): EventItem => ({
-    ...musicEvent,
-    id: `test-${category}`,
-    category,
-    eventName: 'Ariake Live 2026',
+describe('EventCard: 日時', () => {
+  it('表示している日の時刻を出す', () => {
+    renderCard(SHOCK, { date: '2026-11-29' })
+    expect(screen.getByText('開演 13:00 ／ 開演 19:00')).toBeInTheDocument()
+    expect(screen.queryByText('開演 18:00')).not.toBeInTheDocument()
   })
 
-  it.each(['music', 'sports', 'anime'] as const)(
-    'renders the ticket search button for %s events',
-    (category) => {
-      render(<EventCard event={eventWithCategory(category)} />)
-      expect(screen.getByRole('button', { name: '🎫 チケットを探す' })).toBeInTheDocument()
-    },
-  )
+  it('別の日を表示していれば、その日の時刻に変わる', () => {
+    renderCard(SHOCK, { date: '2026-11-28' })
+    expect(screen.getByText('開演 18:00')).toBeInTheDocument()
+  })
 
-  it.each(['food', 'exhibition', 'other'] as const)(
-    'does not render the ticket search button for %s events',
-    (category) => {
-      render(<EventCard event={eventWithCategory(category)} />)
-      expect(screen.queryByRole('button', { name: '🎫 チケットを探す' })).not.toBeInTheDocument()
-    },
-  )
+  it('日付別の時刻が無ければ、全日共通の時刻を出す', () => {
+    renderCard(EXPO, { date: '2026-12-03' })
+    expect(screen.getByText('10:00-17:00')).toBeInTheDocument()
+  })
 
-  it('opens a modal with all ticket platform links when the ticket button is clicked', () => {
-    render(<EventCard event={eventWithCategory('music')} />)
+  it('複数日開催は、期間と「何日目か」を出す', () => {
+    renderCard(SHOCK, { date: '2026-11-29' })
+    expect(screen.getByText('11/28〜11/30・2日目')).toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: '🎫 チケットを探す' }))
+  it('月の予定表では、期間を曜日つきで出す', () => {
+    renderCard(SHOCK, { date: '2026-11-28', context: 'agenda' })
+    expect(screen.getByText('11/28(土)〜11/30(月)')).toBeInTheDocument()
+  })
 
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getAllByRole('link')).toHaveLength(3)
-    for (const platform of TICKET_PLATFORMS) {
-      expect(within(dialog).getByRole('link', { name: platform.name })).toBeInTheDocument()
+  it('月の予定表では、日によって違う時刻を日付つきで並べる（初日の時刻だけを見せない）', () => {
+    renderCard(SHOCK, { date: '2026-11-28', context: 'agenda' })
+    expect(screen.getByText('11/28 開演 18:00')).toBeInTheDocument()
+    expect(screen.getByText('11/29 開演 13:00 ／ 開演 19:00')).toBeInTheDocument()
+    expect(screen.getByText('11/30 開演 13:00')).toBeInTheDocument()
+  })
+
+  it('1日だけの開催は、見出しと同じ日付を繰り返さない', () => {
+    renderCard(COMIC_CITY)
+    expect(screen.queryByText(/11\/29/)).not.toBeInTheDocument()
+  })
+
+  it('長期開催は期間だけを出す', () => {
+    renderCard(CAMPAIGN)
+    expect(screen.getByText('11/20〜2027/2/26')).toBeInTheDocument()
+  })
+
+  it('東京ビッグサイトは使用ホールと入場区分を出す', () => {
+    renderCard(COMIC_CITY)
+    expect(screen.getByText('一般公開・西1-4ホール')).toBeInTheDocument()
+  })
+
+  it('"MAIN ARENA" は会場として出さない（施設名と同じ意味なので）', () => {
+    renderCard(BLEAGUE, { date: '2026-12-06' })
+    expect(screen.queryByText(/MAIN ARENA/)).not.toBeInTheDocument()
+    expect(screen.getByText('TIPOFF：17:05')).toBeInTheDocument()
+  })
+})
+
+describe('EventCard: 入場区分', () => {
+  it('商談展は「商談」を会場名より先に出す', () => {
+    renderCard(EXPO, { date: '2026-12-03' })
+    expect(screen.getByText('商談・西1・2ホール、南1-4ホール')).toBeInTheDocument()
+  })
+})
+
+describe('EventCard: 画像', () => {
+  const mainImage = (container: HTMLElement) => container.querySelector('img:not([aria-hidden])') as HTMLImageElement
+
+  it('イベント画像があればそれを使う', () => {
+    const { container } = renderCard(SHOCK)
+    expect(mainImage(container)).toHaveAttribute('src', SHOCK.imageUrl)
+  })
+
+  it('画像は背景のぼかしも含めて、遅延読み込み・リファラなしで取得する', () => {
+    const { container } = renderCard(SHOCK)
+    const images = container.querySelectorAll('img')
+    expect(images).toHaveLength(2)
+    for (const image of images) {
+      expect(image).toHaveAttribute('loading', 'lazy')
+      expect(image).toHaveAttribute('referrerpolicy', 'no-referrer')
     }
   })
 
-  it('uses encoded search queries in each ticket platform href', () => {
-    const eventName = 'DIR EN GREY DIR EN GREY MORTAL DOWNER'
-    const event = { ...eventWithCategory('music'), eventName }
-    const query = buildSearchQuery(eventName, event.facility)
-    render(<EventCard event={event} />)
-
-    fireEvent.click(screen.getByRole('button', { name: '🎫 チケットを探す' }))
-
-    for (const platform of TICKET_PLATFORMS) {
-      expect(screen.getByRole('link', { name: platform.name })).toHaveAttribute('href', platform.buildUrl(query))
-    }
+  it('イベント画像が無ければ施設の写真を使う', () => {
+    const { container } = renderCard()
+    expect(mainImage(container)).toHaveAttribute('src', '/facilities/ariake-arena.jpg')
   })
 
-  it('closes the modal when the backdrop is clicked', () => {
-    render(<EventCard event={eventWithCategory('music')} />)
+  it('イベント画像の読み込みに失敗したら施設の写真に切り替える', () => {
+    const { container } = renderCard(SHOCK)
+    fireEvent.error(mainImage(container))
+    expect(mainImage(container)).toHaveAttribute('src', '/facilities/tokyo-garden-theater.webp')
+  })
+})
 
-    fireEvent.click(screen.getByRole('button', { name: '🎫 チケットを探す' }))
-    fireEvent.click(screen.getByTestId('ticket-modal-backdrop'))
+describe('EventCard: 中止・延期', () => {
+  it('中止公演には「中止」を明示し、チケット検索は出さない', () => {
+    renderCard(CANCELLED)
+    expect(screen.getByText('中止')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /チケットを探す/ })).not.toBeInTheDocument()
+  })
 
+  it('延期公演には「延期」を明示する', () => {
+    renderCard(makeEvent({ status: 'postponed', visitors: null }))
+    expect(screen.getByText('延期')).toBeInTheDocument()
+  })
+
+  it('開催予定の公演には状態の表示を出さない', () => {
+    renderCard()
+    expect(screen.queryByText('中止')).not.toBeInTheDocument()
+    expect(screen.queryByText('延期')).not.toBeInTheDocument()
+  })
+})
+
+describe('EventCard: チケット検索', () => {
+  it('ライブ・スポーツにはボタンを出し、押すと3社の検索リンクを開く', () => {
+    renderCard()
+    fireEvent.click(screen.getByRole('button', { name: '「GLAY ARENA TOUR 2026-2027 “EXOFIRE”」のチケットを探す' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'チケットを探す' })
+    expect(dialog).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'チケットぴあで探す' })).toHaveAttribute(
+      'href',
+      `https://t.pia.jp/pia/search_all.do?kw=${encodeURIComponent('GLAY 有明アリーナ')}`
+    )
+    expect(screen.getByRole('link', { name: 'ローチケで探す' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'イープラスで探す' })).toBeInTheDocument()
+  })
+
+  it('展示会・商業施設の催事・終了した公演にはボタンを出さない', () => {
+    const { unmount } = renderCard(COMIC_CITY)
+    expect(screen.queryByRole('button', { name: /チケットを探す/ })).not.toBeInTheDocument()
+    unmount()
+
+    renderCard(makeEvent(), { today: '2026-12-01' })
+    expect(screen.queryByRole('button', { name: /チケットを探す/ })).not.toBeInTheDocument()
+  })
+
+  it('ダイアログは閉じるボタンと Esc で閉じる', () => {
+    renderCard()
+    const open = () => fireEvent.click(screen.getByRole('button', { name: /チケットを探す/ }))
+
+    open()
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    open()
+    fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
