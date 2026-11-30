@@ -7,7 +7,7 @@
  * 終了コードは cli.ts を参照（0 = 正常 / 2 = 更新したが要確認あり / 1 = 更新できず）。
  *
  * 環境変数:
- *   SCRAPE_ACCEPT_DROP=1   件数の急減を正当な変化として受け入れる
+ *   SCRAPE_ACCEPT_DROP=1   イベント件数・バス時刻表の急減を、正しい変化として受け入れる
  *   SCRAPE_REPORT_PATH     結果レポート（Markdown）の書き出し先
  */
 import path from 'node:path'

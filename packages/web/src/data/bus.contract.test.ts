@@ -27,7 +27,7 @@ describe('bus.json（実際に配るバス時刻表）', () => {
 
   it('平日・土曜・休日のダイヤを、多くの方面が持っている（公式カレンダーに無い日の代わりに使う）', () => {
     const directions = busDataset.stops.flatMap((stop) => stop.routes.flatMap((route) => route.directions))
-    const withWeekday = directions.filter((direction) => direction.schedules.some((schedule) => schedule.kind === 'weekday'))
+    const withWeekday = directions.filter((direction) => direction.schedules.some((schedule) => schedule.kinds.includes('weekday')))
     expect(withWeekday.length).toBeGreaterThan(directions.length / 2)
   })
 

@@ -9,6 +9,8 @@ export const pole = (stop: string, number: number, overrides: Record<string, unk
   'owl:sameAs': poleId(stop, number),
   'dc:title': stop,
   'odpt:busstopPoleNumber': String(number),
+  // 公式が「こののりばの時刻表」として挙げる一覧。`rawData` / `relist` が、入っている時刻表に合わせて埋める
+  'odpt:busstopPoleTimetable': [],
   ...overrides,
 })
 
@@ -24,10 +26,12 @@ export interface TimetableSpec {
   calendar: string
   trips: Trip[]
   updatedAt?: string
+  /** 同じのりば・系統・カレンダー・行き先の時刻表を2つ作るときに、ID を分けるための名前 */
+  id?: string
 }
 
 export const timetable = (spec: TimetableSpec): Record<string, unknown> => ({
-  'owl:sameAs': `odpt.BusstopPoleTimetable:Toei.X.${spec.stop}.${spec.pole}.${spec.calendar}.${spec.trips[0]?.[1] ?? ''}`,
+  'owl:sameAs': `odpt.BusstopPoleTimetable:Toei.${spec.route ?? 'KM01'}.${spec.stop}.${spec.pole}.${spec.calendar}.${spec.trips[0]?.[1] ?? ''}${spec.id ? `.${spec.id}` : ''}`,
   'dc:title': `${spec.route ?? '海０１（ＫＭ０１）'}:${spec.stop}:${spec.trips[0]?.[1] ?? ''}:平日`,
   'dc:date': spec.updatedAt ?? '2026-11-26T03:08:07+09:00',
   'odpt:calendar': `odpt.Calendar:Specific.Toei.${spec.calendar}`,
@@ -46,6 +50,20 @@ export const calendar = (code: string, title: string | null, days: string[]): Re
   'odpt:day': days,
 })
 
+/**
+ * のりばごとの「時刻表の一覧」を、いま入っている時刻表に合わせて作り直す。
+ * 材料の時刻表を足したり差し替えたりしたあとに呼ぶ（呼ばなければ「公式の一覧と合わない」材料になる）。
+ */
+export function relist(raw: BusRawData): BusRawData {
+  for (const poles of Object.values(raw.poles)) {
+    for (const entry of Array.isArray(poles) ? (poles as Array<Record<string, unknown>>) : []) {
+      const timetables = raw.timetables[String(entry['owl:sameAs'])]
+      entry['odpt:busstopPoleTimetable'] = Array.isArray(timetables) ? timetables.map((timetable) => (timetable as Record<string, unknown>)['owl:sameAs']) : []
+    }
+  }
+  return raw
+}
+
 /** 時刻表の一覧から、のりばごとに振り分けた材料を作る。 */
 export function rawData(stops: Record<string, number[]>, timetables: Array<Record<string, unknown>>, calendars: Array<Record<string, unknown>>): BusRawData {
   const raw: BusRawData = { poles: {}, timetables: {}, calendars }
@@ -55,7 +73,7 @@ export function rawData(stops: Record<string, number[]>, timetables: Array<Recor
       raw.timetables[poleId(stop, number)] = timetables.filter((entry) => entry['odpt:busstopPole'] === poleId(stop, number))
     }
   }
-  return raw
+  return relist(raw)
 }
 
 /** 材料を、API の URL に応じて返す偽の取得関数（呼ばれた URL を記録する）。 */

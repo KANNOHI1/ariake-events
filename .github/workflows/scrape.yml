@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       accept_drop:
-        description: イベント件数の急減を正しい変化として受け入れる
+        description: イベント件数・バス時刻表の急減を正しい変化として受け入れる
         type: boolean
         default: false
       test_alert:

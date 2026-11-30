@@ -8,6 +8,7 @@ import {
   splitISODate,
   tokyoDateOf,
   tokyoTimeOf,
+  weekdayOf,
   type BusDataset,
   type BusDayKind,
   type BusRoute,
@@ -15,7 +16,9 @@ import {
 } from '@ariake/shared'
 import { ACCESS_CHECKED_ON, OPERATOR_SITES, VENUE_ACCESS, type VenueAccess } from '../data/access'
 import { BUS_OFFICIAL_URL, busDataset } from '../data/busTimetable'
-import { getDayType, isYearEndPeriod, upcomingDepartures } from '../lib/transport'
+import { formatTimestamp } from '../lib/format'
+import { estimateDayKind, isYearEndPeriod, upcomingDepartures } from '../lib/transport'
+import { STALE_AFTER_MS } from './DataNotice'
 import { ExternalLinkIcon } from './icons'
 
 const MODES = [
@@ -29,6 +32,8 @@ type Mode = (typeof MODES)[number]['key']
 const VISIBLE_DEPARTURES = 6
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const
+
+const DAY_KIND_LABEL: Record<BusDayKind, string> = { weekday: '平日', saturday: '土曜', holiday: '休日' }
 
 /** "2026年4月1日" */
 function dateLabel(date: ISODate): string {
@@ -225,14 +230,49 @@ function BusPanel({ now, holidays, bus }: { now: Date; holidays: Readonly<Record
   // 端末のタイムゾーンに関係なく、日本時間で判定する
   const today = tokyoDateOf(now)
   const currentTime = tokyoTimeOf(now)
-  const dayKind = getDayType(today, holidays)
-  // 公式の運行カレンダーに今日が載っていない方面は、曜日から推定したダイヤを出している（その曜日に走らない系統は除く）
-  const estimated = (stop?.routes ?? []).some((route) =>
-    route.directions.some((direction) => {
-      const choice = busScheduleOn(direction, today, dayKind)
-      return choice.schedule !== null && !choice.certain
-    })
-  )
+  // 曜日・祝日・年末年始などから推定した、今日のダイヤ種別。
+  // 公式の運行カレンダーに今日が載っている方面には使わない（公式のとおりに出す）
+  const dayKind = estimateDayKind(today, holidays, bus)
+
+  // 選んでいる停留所の系統のうち、表示しているダイヤに断りが要るもの
+  // - estimated: 公式の運行カレンダーに今日が載っておらず、推定したダイヤを出している（その曜日に走らない系統は除く）
+  // - weekdayOnDayOff: 今日は土日・祝日・年末年始などなのに、公式の運行カレンダーが平日のダイヤにしている
+  //   （公式カレンダーは、祝日を平日のまま載せていることがある。表示は公式に従うが、食い違いは知らせる）
+  const estimated: string[] = []
+  const weekdayOnDayOff: string[] = []
+  for (const route of stop?.routes ?? []) {
+    const choices = route.directions.map((direction) => busScheduleOn(direction, today, dayKind))
+    if (choices.some((choice) => choice.schedule !== null && !choice.certain)) estimated.push(route.name)
+    if (
+      dayKind !== 'weekday' &&
+      choices.some((choice) => choice.certain && choice.schedule !== null && choice.schedule.kinds.includes('weekday') && !choice.schedule.kinds.includes(dayKind))
+    ) {
+      weekdayOnDayOff.push(route.name)
+    }
+  }
+  const dayOffLabel =
+    today in holidays
+      ? '祝日'
+      : weekdayOf(today) === 0
+        ? '日曜日'
+        : weekdayOf(today) === 6
+          ? '土曜日'
+          : isYearEndPeriod(today)
+            ? '年末年始'
+            : 'ほかの系統が休日・土曜のダイヤで運行する日'
+  // 更新は1日2回。止まっていたら、時刻が古いかもしれないことを知らせる
+  const stale = now.getTime() - Date.parse(bus.generatedAt) > STALE_AFTER_MS
+
+  // 表示している時刻に付ける断り（1つの枠にまとめて出す）
+  const cautions: string[] = []
+  if (isYearEndPeriod(today)) cautions.push('年末年始は、特別なダイヤで運行することがあります。')
+  if (stale) cautions.push(`バス時刻表の自動更新が止まっています（最終更新 ${formatTimestamp(bus.generatedAt)}）。下の時刻は古い可能性があります。`)
+  if (estimated.length > 0) {
+    cautions.push(`${estimated.join('・')} は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で${DAY_KIND_LABEL[dayKind]}のダイヤを表示しています。`)
+  }
+  if (weekdayOnDayOff.length > 0) {
+    cautions.push(`今日は${dayOffLabel}ですが、${weekdayOnDayOff.join('・')} は公式の運行カレンダーで平日のダイヤになっているため、平日のダイヤを表示しています。`)
+  }
 
   // タブの作法: 左右の矢印キー・Home・End で、選択とフォーカスを一緒に動かす
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -256,22 +296,21 @@ function BusPanel({ now, holidays, bus }: { now: Date; holidays: Readonly<Record
       都バスの公式サイト
     </a>
   )
-  const caution = 'mx-4 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm leading-relaxed text-amber-950'
 
   return (
     <section aria-labelledby="transport-bus-heading">
       <h2 id="transport-bus-heading" className="sr-only">
         バス時刻表
       </h2>
-      {isYearEndPeriod(today) ? (
-        <p role="note" className={caution}>
-          年末年始は特別なダイヤで運行することがあります。下の時刻と異なる場合があるので、{officialLink}で確認してください。
-        </p>
-      ) : null}
-      {estimated ? (
-        <p role="note" className={caution}>
-          公式の運行カレンダーに今日の分が無い系統があり、曜日から推定したダイヤを表示しています。{officialLink}で確認してください。
-        </p>
+      {cautions.length > 0 ? (
+        <div role="note" className="mx-4 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm leading-relaxed text-amber-950">
+          <ul className={cautions.length > 1 ? 'list-disc space-y-1 pl-5' : undefined}>
+            {cautions.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+          <p className="mt-1.5">下の時刻は、実際の運行と異なる場合があります。{officialLink}で確認してください。</p>
+        </div>
       ) : null}
       <p className="px-4 pb-2 text-xs text-slate-500">{`${formatMonthDay(today)} ${currentTime} 現在`}</p>
       <div className="flex overflow-x-auto border-b border-slate-200 px-4" role="tablist" aria-label="停留所">

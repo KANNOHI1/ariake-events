@@ -7,7 +7,7 @@
  */
 import { isISODate, type ISODate } from './date'
 
-export const BUS_SCHEMA_VERSION = 1
+export const BUS_SCHEMA_VERSION = 2
 
 /** ダイヤの種別。公式の運行カレンダーの名前（平日・土曜・休日）に対応する。 */
 export const BUS_DAY_KINDS = ['weekday', 'saturday', 'holiday'] as const
@@ -21,9 +21,16 @@ export interface BusDeparture {
 }
 
 export interface BusSchedule {
-  /** 平日・土曜・休日のどれか。特定の日だけのダイヤは null */
-  kind: BusDayKind | null
-  /** このダイヤで運行する日（公式の運行カレンダーが挙げている日。昇順） */
+  /**
+   * このダイヤを使う曜日の種別（平日・土曜・休日）。公式の運行カレンダーの名前から付ける。
+   * 土曜と休日が同じ時刻表なら、1つのダイヤが両方を持つ。特定の日だけのダイヤは空。
+   * 公式の運行カレンダーに載っていない日に、曜日から代わりのダイヤを選ぶために使う。
+   */
+  kinds: BusDayKind[]
+  /**
+   * このダイヤで運行する日（公式の運行カレンダーが挙げている日。昇順）。
+   * 公式が期間内の日を1日も挙げていないダイヤは空（曜日からの推定にだけ使う）。
+   */
   dates: ISODate[]
   /**
    * 発車する便（時刻の昇順）。1便を1つの文字列で持つ: "HH:MM"、行き先が方面と違う便は "HH:MM 行き先"。
@@ -75,7 +82,7 @@ export interface BusDataset {
 // ---- その日のダイヤ --------------------------------------------------------
 
 export interface BusScheduleChoice {
-  /** その日のダイヤ。その曜日に走らない系統は null */
+  /** その日のダイヤ。その種別（平日など）の時刻表が公式データに無い方面は null（その曜日には走らない） */
   schedule: BusSchedule | null
   /**
    * 公式の運行カレンダーにその日が載っていて、それで決めたか。
@@ -88,12 +95,12 @@ export interface BusScheduleChoice {
 /**
  * その日に使うダイヤを選ぶ。
  * 公式の運行カレンダーにその日が載っていれば、そのダイヤ。
- * 載っていなければ、曜日の種別（`kind`）が合うダイヤで代用し、`certain: false` にする。
+ * 載っていなければ、曜日の種別（`kind`）を持つダイヤで代用し、`certain: false` にする。
  */
 export function busScheduleOn(direction: BusDirection, date: ISODate, kind: BusDayKind): BusScheduleChoice {
   const listed = direction.schedules.find((schedule) => schedule.dates.includes(date))
   if (listed) return { schedule: listed, certain: true }
-  return { schedule: direction.schedules.find((schedule) => schedule.kind === kind) ?? null, certain: false }
+  return { schedule: direction.schedules.find((schedule) => schedule.kinds.includes(kind)) ?? null, certain: false }
 }
 
 // ---- 検証 ---------------------------------------------------------------
@@ -120,13 +127,31 @@ function checkNames(values: unknown[], key: string, where: string, issues: strin
   }
 }
 
-function findScheduleIssues(schedule: unknown, where: string, usedDates: Set<string>): string[] {
+function findScheduleIssues(schedule: unknown, where: string, usedDates: Set<string>, usedKinds: Set<string>): string[] {
   if (!isRecord(schedule)) return [`${where}: ダイヤがオブジェクトではない`]
   const issues: string[] = []
-  if (schedule.kind !== null && !BUS_DAY_KINDS.includes(schedule.kind as BusDayKind)) issues.push(`${where}: kind が不正: ${String(schedule.kind)}`)
 
-  if (!Array.isArray(schedule.dates) || schedule.dates.length === 0) {
-    issues.push(`${where}: dates が空`)
+  const kinds: unknown[] | null = Array.isArray(schedule.kinds) ? schedule.kinds : null
+  if (kinds === null) {
+    issues.push(`${where}: kinds が配列ではない`)
+  } else {
+    for (const kind of new Set(kinds)) {
+      if (typeof kind !== 'string' || !BUS_DAY_KINDS.includes(kind as BusDayKind)) {
+        issues.push(`${where}: kinds が不正: ${String(kind)}`)
+        continue
+      }
+      // 公式カレンダーに無い日は種別で代用するので、同じ種別のダイヤが2つあると選べない
+      if (usedKinds.has(kind)) issues.push(`${where}: ${kind} のダイヤが複数ある`)
+      usedKinds.add(kind)
+    }
+    if (new Set(kinds).size !== kinds.length) issues.push(`${where}: kinds に重複がある`)
+  }
+
+  if (!Array.isArray(schedule.dates)) {
+    issues.push(`${where}: dates が配列ではない`)
+  } else if (schedule.dates.length === 0) {
+    // 運行日の無いダイヤは、曜日からの推定にだけ使う。種別も無ければ、どの日にも使われない
+    if (kinds !== null && kinds.length === 0) issues.push(`${where}: dates も kinds も空（どの日にも使われないダイヤ）`)
   } else {
     let previous = ''
     for (const date of schedule.dates) {
@@ -196,15 +221,9 @@ function findBusDatasetIssues(value: unknown): string[] {
           continue
         }
         const usedDates = new Set<string>()
-        const kinds = new Set<string>()
+        const usedKinds = new Set<string>()
         for (const schedule of direction.schedules) {
-          issues.push(...findScheduleIssues(schedule, directionLabel, usedDates))
-          const kind = isRecord(schedule) ? schedule.kind : null
-          if (typeof kind === 'string') {
-            // 期間外の日は kind で代用するので、同じ kind のダイヤが2つあると選べない
-            if (kinds.has(kind)) issues.push(`${directionLabel}: ${kind} のダイヤが複数ある`)
-            kinds.add(kind)
-          }
+          issues.push(...findScheduleIssues(schedule, directionLabel, usedDates, usedKinds))
         }
         if (issues.length > MAX_ISSUES) return issues
       }

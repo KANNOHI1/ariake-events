@@ -7,8 +7,8 @@ interface Props {
   now: Date
 }
 
-/** 更新は1日2回。これを超えて止まっていたら利用者に知らせる。 */
-const STALE_AFTER_MS = 30 * 60 * 60 * 1000
+/** 更新は1日2回。これを超えて止まっていたら利用者に知らせる（イベント情報・バス時刻表の両方で使う）。 */
+export const STALE_AFTER_MS = 30 * 60 * 60 * 1000
 
 /** データが古い・取得できていない施設があるとき、その事実を画面上部に出す。 */
 export function buildNotices(dataset: Dataset, now: Date): string[] {

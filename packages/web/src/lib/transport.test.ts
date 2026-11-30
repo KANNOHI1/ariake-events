@@ -1,5 +1,6 @@
+import type { BusDataset, BusSchedule } from '@ariake/shared'
 import { describe, expect, it } from 'vitest'
-import { getDayType, isYearEndPeriod, toMinutes, upcomingDepartures } from './transport'
+import { estimateDayKind, getDayType, isYearEndPeriod, officialDayOffKind, toMinutes, upcomingDepartures } from './transport'
 
 const HOLIDAYS = { '2026-11-23': '勤労感謝の日', '2027-01-11': '成人の日' }
 
@@ -45,6 +46,66 @@ describe('isYearEndPeriod', () => {
     expect(isYearEndPeriod('2026-12-31')).toBe(true)
     expect(isYearEndPeriod('2027-01-03')).toBe(true)
     expect(isYearEndPeriod('2027-01-04')).toBe(false)
+  })
+})
+
+describe('officialDayOffKind / estimateDayKind: 公式カレンダーに無い系統の、代わりのダイヤの決め方', () => {
+  const DAY = '2026-12-29' // 火曜。祝日ではない
+  /** 方面ごとに、DAY に当てはまるダイヤの種別（null は、DAY が公式カレンダーに載っていない方面） */
+  const busWith = (...listedKinds: Array<BusSchedule['kinds'] | null>): BusDataset => ({
+    schemaVersion: 2,
+    generatedAt: '2026-12-28T21:07:00.000Z',
+    sourceUpdatedAt: '2026-12-28T03:00:00+09:00',
+    stops: [
+      {
+        name: '有明二丁目',
+        routes: listedKinds.map((kinds, index) => ({
+          name: `系統${index}`,
+          directions: [
+            {
+              destination: '駅前',
+              schedules: [kinds === null ? { kinds: ['weekday'], dates: ['2026-12-28'], departures: ['09:00'] } : { kinds, dates: [DAY], departures: ['09:00'] }],
+            },
+          ],
+        })),
+      },
+    ],
+  })
+
+  it('その日が載っている方面の過半数が休日のダイヤなら、休日', () => {
+    expect(officialDayOffKind(busWith(['holiday'], ['holiday'], ['weekday'], null), DAY)).toBe('holiday')
+  })
+
+  it('過半数が土曜のダイヤなら、土曜', () => {
+    expect(officialDayOffKind(busWith(['saturday'], ['saturday'], ['weekday']), DAY)).toBe('saturday')
+  })
+
+  it('土曜と休日が同じ時刻表の方面は、どちらにも数える（休日を優先する）', () => {
+    expect(officialDayOffKind(busWith(['saturday', 'holiday'], ['saturday', 'holiday'], ['weekday']), DAY)).toBe('holiday')
+  })
+
+  it('半数ちょうど・平日が多い・載っている方面が無いときは、決めない', () => {
+    expect(officialDayOffKind(busWith(['holiday'], ['weekday']), DAY)).toBeNull()
+    expect(officialDayOffKind(busWith(['holiday'], ['weekday'], ['weekday']), DAY)).toBeNull()
+    expect(officialDayOffKind(busWith(null, null), DAY)).toBeNull()
+  })
+
+  it('種別の無い特定日のダイヤは、数えない', () => {
+    expect(officialDayOffKind(busWith([], [], ['holiday']), DAY)).toBe('holiday')
+    expect(officialDayOffKind(busWith([], []), DAY)).toBeNull()
+  })
+
+  it('曜日では平日でも、公式で大半が休日ダイヤの日は、休日と推定する', () => {
+    expect(estimateDayKind(DAY, HOLIDAYS, busWith(['holiday'], ['holiday'], null))).toBe('holiday')
+    expect(estimateDayKind(DAY, HOLIDAYS, busWith(['weekday'], ['weekday'], null))).toBe('weekday')
+    expect(estimateDayKind(DAY, HOLIDAYS, busWith(null))).toBe('weekday')
+  })
+
+  it('曜日・祝日から休日と分かる日は、公式が平日のダイヤにしていても、休日と推定する（公式は先の祝日を平日のまま載せていることがある）', () => {
+    const holiday = '2027-01-11' // 成人の日（月）
+    const bus = busWith(['weekday'], ['weekday'])
+    for (const route of bus.stops[0]!.routes) route.directions[0]!.schedules[0]!.dates = [holiday]
+    expect(estimateDayKind(holiday, HOLIDAYS, bus)).toBe('holiday')
   })
 })
 

@@ -96,6 +96,7 @@ export async function runCli(options: CliOptions): Promise<0 | 1 | 2> {
       now: options.now,
       fetchText: options.fetchText,
       dryRun: options.dryRun,
+      acceptDrop: options.acceptDrop,
       log,
     })
     extra.push(bus.summary)

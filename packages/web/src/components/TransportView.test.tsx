@@ -44,9 +44,11 @@ const VENUES: VenueAccess[] = [
 // 公式の運行カレンダー（どの日にどのダイヤか）を持つ、作り物のバス時刻表
 const WEEKDAYS = ['2026-04-06', '2026-04-13']
 const SATURDAYS = ['2026-04-11']
-const HOLIDAYS_LISTED = ['2026-04-12', '2026-11-23']
+// 8/13(木) は祝日ではないが、公式の運行カレンダーが休日のダイヤにしている日（年末のような特別な日の代わり）
+const HOLIDAYS_LISTED = ['2026-04-12', '2026-08-13', '2026-11-23']
 const BUS: BusDataset = {
-  schemaVersion: 1,
+  schemaVersion: 2,
+  // 作った日時は、`renderAt` が「表示している時刻の1時間前」に差し替える（更新が止まっていない状態）
   generatedAt: '2026-04-05T21:07:00.000Z',
   sourceUpdatedAt: '2026-04-01T03:00:00+09:00',
   stops: [
@@ -60,18 +62,18 @@ const BUS: BusDataset = {
               destination: '駅前',
               schedules: [
                 // 14:30 以降が 8 本（表示は 6 本まで）。14:46 は途中の「車庫前」止まり
-                { kind: 'weekday', dates: WEEKDAYS, departures: ['09:00', '14:20', '14:30', '14:38', '14:46 車庫前', '15:00', '15:10', '15:20', '15:30', '15:40'] },
-                { kind: 'saturday', dates: SATURDAYS, departures: ['08:50', '09:00', '09:10'] },
-                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['14:10', '14:35'] },
+                { kinds: ['weekday'], dates: WEEKDAYS, departures: ['09:00', '14:20', '14:30', '14:38', '14:46 車庫前', '15:00', '15:10', '15:20', '15:30', '15:40'] },
+                { kinds: ['saturday'], dates: SATURDAYS, departures: ['08:50', '09:00', '09:10'] },
+                { kinds: ['holiday'], dates: HOLIDAYS_LISTED, departures: ['14:10', '14:35'] },
               ],
             },
             {
               destination: '車庫',
               schedules: [
                 // 14:30 以降が 2 本。20:00 以降は無い
-                { kind: 'weekday', dates: WEEKDAYS, departures: ['14:26', '14:35', '19:50'] },
-                { kind: 'saturday', dates: SATURDAYS, departures: ['09:02'] },
-                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['14:32'] },
+                { kinds: ['weekday'], dates: WEEKDAYS, departures: ['14:26', '14:35', '19:50'] },
+                { kinds: ['saturday'], dates: SATURDAYS, departures: ['09:02'] },
+                { kinds: ['holiday'], dates: HOLIDAYS_LISTED, departures: ['14:32'] },
               ],
             },
           ],
@@ -81,7 +83,7 @@ const BUS: BusDataset = {
     {
       name: '二丁目',
       routes: [
-        { name: '海01', directions: [{ destination: '駅前', schedules: [{ kind: 'weekday', dates: WEEKDAYS, departures: ['14:40'] }] }] },
+        { name: '海01', directions: [{ destination: '駅前', schedules: [{ kinds: ['weekday'], dates: WEEKDAYS, departures: ['14:40'] }] }] },
         // 土日祝だけ走る系統
         {
           name: '急行05',
@@ -89,19 +91,67 @@ const BUS: BusDataset = {
             {
               destination: '科学館',
               schedules: [
-                { kind: 'saturday', dates: SATURDAYS, departures: ['09:40'] },
-                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['10:00'] },
+                { kinds: ['saturday'], dates: SATURDAYS, departures: ['09:40'] },
+                { kinds: ['holiday'], dates: HOLIDAYS_LISTED, departures: ['10:00'] },
               ],
             },
           ],
         },
       ],
     },
-    { name: '三丁目', routes: [{ name: '海01', directions: [{ destination: '駅前', schedules: [{ kind: 'weekday', dates: WEEKDAYS, departures: ['14:45'] }] }] }] },
+    {
+      name: '三丁目',
+      routes: [
+        { name: '海01', directions: [{ destination: '駅前', schedules: [{ kinds: ['weekday'], dates: WEEKDAYS, departures: ['14:45'] }] }] },
+        // 公式の運行カレンダーが、祝日（11/23）や、ほかの系統が休日ダイヤの日（8/13）を、平日のまま載せている系統。4/13(月) は載っていない
+        {
+          name: '都04',
+          directions: [
+            {
+              destination: '勝どき',
+              schedules: [
+                { kinds: ['weekday'], dates: ['2026-04-06', '2026-08-13', '2026-11-23'], departures: ['14:50', '16:00'] },
+                { kinds: ['holiday'], dates: ['2026-04-12'], departures: ['15:15'] },
+              ],
+            },
+          ],
+        },
+        // 土曜と休日が同じ時刻表の方面（駅前行）と、土曜だけ走る方面（科学館行）
+        {
+          name: '東16',
+          directions: [
+            {
+              destination: '駅前',
+              schedules: [
+                { kinds: ['weekday'], dates: WEEKDAYS, departures: ['14:55'] },
+                { kinds: ['saturday', 'holiday'], dates: SATURDAYS, departures: ['10:00', '10:30'] },
+              ],
+            },
+            { destination: '科学館', schedules: [{ kinds: ['saturday'], dates: SATURDAYS, departures: ['09:45'] }] },
+          ],
+        },
+      ],
+    },
   ],
 }
 
-const renderAt = (now: Date) => render(<TransportView now={now} holidays={HOLIDAYS} venues={VENUES} bus={BUS} />)
+const HOUR_MS = 60 * 60 * 1000
+/** その時刻の画面を出す。バス時刻表は、既定では1時間前に作られたもの（更新が止まっていない状態）として渡す */
+const renderAt = (now: Date, busAgeHours = 1) =>
+  render(
+    <TransportView
+      now={now}
+      holidays={HOLIDAYS}
+      venues={VENUES}
+      bus={{ ...BUS, generatedAt: new Date(now.getTime() - busAgeHours * HOUR_MS).toISOString() }}
+    />
+  )
+/** バス時刻表の上に出る断り（1つの枠にまとめて出る。その中の1件ずつ）。枠が無ければ空 */
+const notes = () => {
+  const box = screen.queryByRole('note')
+  return box ? within(box).getAllByRole('listitem').map((item) => item.textContent ?? '') : []
+}
+const CHECK_OFFICIAL = '下の時刻は、実際の運行と異なる場合があります。都バスの公式サイトで確認してください。'
 const openBus = () => fireEvent.click(screen.getByRole('button', { name: 'バス時刻表' }))
 const cardOf = (heading: string) => screen.getByRole('heading', { name: heading }).closest('article') as HTMLElement
 /** 会場カードの中の、ある路線の行（<dt>路線名</dt><dd>駅…</dd>） */
@@ -319,19 +369,110 @@ describe('TransportView: バス時刻表（これから出る便）', () => {
     expect(readTable(cardOf('海01')).rows[0]).toEqual(['09:00', '14:26'])
   })
 
-  it('公式の運行カレンダーに無い日は、曜日から推定したダイヤを出し、その旨を知らせる', () => {
+  it('片方の方面だけ今日は走らないときは、その列に「本日は運行なし」と出す（「運行終了」とは書かない）', () => {
+    renderAt(MONDAY_AFTERNOON)
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    // 科学館行は土曜だけ。月曜の今日は、公式カレンダーにも載っておらず、平日の時刻表も無い
+    expect(readTable(cardOf('東16'))).toEqual({ headers: ['駅前行', '科学館行'], rows: [['14:55', '本日は運行なし']] })
+    expect(notes()).toEqual([])
+  })
+
+  it('公式の運行カレンダーに無い日は、曜日から推定したダイヤを出し、どの系統が推定かを知らせる', () => {
     renderAt(new Date('2026-05-07T05:30:00Z')) // 日本時間 5/7(木) 14:30。カレンダーに載っていない
     openBus()
     expect(readTable(cardOf('海01')).rows[0]).toEqual(['14:30', '14:35']) // 平日のダイヤで代用
+    expect(notes()).toEqual(['海01 は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で平日のダイヤを表示しています。'])
+    // 断りの枠の最後に、公式サイトで確かめるよう案内する
     const note = screen.getByRole('note')
-    expect(note).toHaveTextContent('曜日から推定したダイヤを表示しています')
+    expect(note).toHaveTextContent(CHECK_OFFICIAL)
     expect(within(note).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('href', BUS_OFFICIAL_URL)
+  })
+
+  it('推定の注意書きは、選んでいる停留所の系統について出す', () => {
+    renderAt(new Date('2026-04-13T05:30:00Z')) // 日本時間 4/13(月) 14:30。一丁目の系統は公式カレンダーに載っている
+    openBus()
+    expect(notes()).toEqual([])
+
+    // 三丁目の 都04 は、4/13 が公式カレンダーに載っていない
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    expect(notes()).toEqual(['都04 は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で平日のダイヤを表示しています。'])
+    expect(readTable(cardOf('都04')).rows[0]).toEqual(['14:50'])
+  })
+
+  it('土曜と休日が同じ時刻表の方面は、公式カレンダーに無い日曜にも、その時刻表で代用する', () => {
+    renderAt(new Date('2026-05-10T00:00:00Z')) // 日本時間 5/10(日) 09:00。カレンダーに載っていない
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    // 駅前行は土曜・休日共通の時刻表で代用。科学館行は土曜だけなので、日曜は走らない
+    expect(readTable(cardOf('東16'))).toEqual({ headers: ['駅前行', '科学館行'], rows: [['10:00', '本日は運行なし'], ['10:30', '']] })
+    expect(notes()).toEqual(['都04・東16 は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で休日のダイヤを表示しています。'])
+  })
+
+  it('祝日なのに公式の運行カレンダーが平日のダイヤにしている系統は、公式どおりに出したうえで、食い違いを知らせる', () => {
+    renderAt(HOLIDAY_MONDAY) // 日本時間 11/23(月・祝) 14:30
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    expect(readTable(cardOf('都04')).rows).toEqual([['14:50'], ['16:00']]) // 公式カレンダーのとおり、平日のダイヤ
+    expect(notes()).toContain('今日は祝日ですが、都04 は公式の運行カレンダーで平日のダイヤになっているため、平日のダイヤを表示しています。')
+    expect(screen.getByRole('note')).toHaveTextContent(CHECK_OFFICIAL)
+  })
+
+  it('平日でも、公式の運行カレンダーで大半の系統が休日ダイヤの日は、載っていない系統も休日のダイヤで代用する', () => {
+    renderAt(new Date('2026-08-13T05:30:00Z')) // 日本時間 8/13(木) 14:30。祝日ではないが、一丁目・二丁目の系統は公式に休日ダイヤ
+    openBus()
+    expect(readTable(cardOf('海01')).rows).toEqual([['14:35', '14:32']]) // 公式カレンダーのとおり、休日のダイヤ
+    expect(notes()).toEqual([])
+
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    // 東16 は 8/13 が公式カレンダーに無い。曜日だけなら平日だが、ほかの系統に合わせて休日のダイヤ（10:00・10:30 は過ぎている）
+    expect(within(cardOf('東16')).getByText('本日の運行は終了しました')).toBeInTheDocument()
+    expect(notes()).toEqual([
+      '東16 は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で休日のダイヤを表示しています。',
+      // 都04 は公式カレンダーが平日のまま。公式どおりに出し、食い違いを知らせる
+      '今日はほかの系統が休日・土曜のダイヤで運行する日ですが、都04 は公式の運行カレンダーで平日のダイヤになっているため、平日のダイヤを表示しています。',
+    ])
+  })
+
+  it('平日に公式どおり平日のダイヤを出しているだけなら、食い違いの注意書きは出さない', () => {
+    renderAt(MONDAY_AFTERNOON)
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    expect(readTable(cardOf('都04')).rows[0]).toEqual(['14:50'])
+    expect(notes()).toEqual([])
+  })
+
+  it('バス時刻表の更新が 30 時間を超えて止まっていたら、時刻が古いかもしれないことを知らせる', () => {
+    renderAt(MONDAY_AFTERNOON, 31) // 31時間前（日本時間 4/5 07:30）に作られたまま
+    openBus()
+    expect(notes()).toEqual(['バス時刻表の自動更新が止まっています（最終更新 4/5 07:30）。下の時刻は古い可能性があります。'])
+    expect(within(screen.getByRole('note')).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('href', BUS_OFFICIAL_URL)
+  })
+
+  it('1日2回の更新のあいだ（30 時間以内）なら、更新停止の注意書きは出さない', () => {
+    renderAt(MONDAY_AFTERNOON, 29)
+    openBus()
+    expect(notes()).toEqual([])
   })
 
   it('年末年始は、特別ダイヤの注意書きを出す', () => {
     renderAt(YEAR_END)
     openBus()
-    expect(screen.getAllByRole('note').map((note) => note.textContent)).toContainEqual(expect.stringContaining('年末年始は特別なダイヤで運行することがあります'))
+    expect(notes()).toContain('年末年始は、特別なダイヤで運行することがあります。')
+    expect(screen.getByRole('note')).toHaveTextContent(CHECK_OFFICIAL)
+  })
+
+  it('断りが重なる日も、枠は1つにまとめる（年末に、推定の系統と、公式が平日扱いの系統がある場合）', () => {
+    // 日本時間 12/29(火) 10:00。三丁目: 海01 は平日の時刻表だけで今日は載っていない（推定で平日）、
+    // 都04・東16 も載っていない（都04 は平日・休日の時刻表を持つ → 推定で平日）
+    renderAt(YEAR_END)
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
+    expect(screen.getAllByRole('note')).toHaveLength(1)
+    expect(notes()).toEqual([
+      '年末年始は、特別なダイヤで運行することがあります。',
+      '海01・都04・東16 は、今日のダイヤを公式の運行カレンダーで確かめられないため、推定で平日のダイヤを表示しています。',
+    ])
   })
 
   it('どの時点の公式データかと、出典を明記する', () => {

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FACILITY_IDS, parseBusDataset, parseDataset, type FacilityId } from '@ariake/shared'
 import { loadPrevious, runCli } from '../src/cli'
 import type { Source, SourceResult } from '../src/sources'
-import { NOW as BUS_NOW, fakeApi, fullRaw, simpleRaw } from './bus/helpers'
+import { NOW as BUS_NOW, fakeApi, fullRaw, poleId, simpleRaw } from './bus/helpers'
 import { FIXTURE_NOW, makeDraft } from './helpers'
 
 const fetchText = async (url: string): Promise<string> => {
@@ -143,6 +143,25 @@ describe('runCli: バス時刻表', () => {
     expect(report).toContain('バス時刻表: ❌ 更新できませんでした')
     expect(report).toContain('有明小中学校前: 停留所が見つからない')
     expect(report).not.toContain('すべての施設を正常に取得しました')
+  })
+
+  it('バス時刻表が前回より大きく減っていたら書き換えず 2 を返す。急減を受け入れる指定（acceptDrop）があれば書き換える', async () => {
+    expect(await runWithBus(fakeApi(fullRaw()).fetchText, { now: BUS_NOW })).toBe(0)
+    const before = readFileSync(busPath(), 'utf-8')
+
+    // 有明二丁目 の のりば2（東京テレポート駅前方面）が、公式データから無くなった
+    const shrunk = fullRaw()
+    shrunk.poles['有明二丁目'] = (shrunk.poles['有明二丁目'] as unknown[]).slice(0, 1)
+    delete shrunk.timetables[poleId('有明二丁目', 2)]
+
+    const reportPath = path.join(dir, 'report.md')
+    expect(await runWithBus(fakeApi(shrunk).fetchText, { now: BUS_NOW, reportPath })).toBe(2)
+    expect(readFileSync(busPath(), 'utf-8')).toBe(before)
+    expect(readFileSync(reportPath, 'utf-8')).toContain('有明二丁目 海01 東京テレポート駅前行（平日）が無くなった')
+
+    expect(await runWithBus(fakeApi(shrunk).fetchText, { now: BUS_NOW, acceptDrop: true })).toBe(0)
+    const bus = parseBusDataset(JSON.parse(readFileSync(busPath(), 'utf-8')))
+    expect(bus.stops[0]?.routes[0]?.directions.map((direction) => direction.destination)).toEqual(['門前仲町'])
   })
 
   it('バス時刻表の取得に失敗しても、events.json は更新し、2 を返す', async () => {

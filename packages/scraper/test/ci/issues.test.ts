@@ -191,6 +191,13 @@ describe('decideAlert: 取得・配置の結果から、通知の内容を決め
     expect(body).not.toContain('配置ジョブが')
   })
 
+  it('終了コード 2 はバス時刻表だけの失敗でも起きるので、サイト上の表示は、イベントとバスを分けて説明する', () => {
+    const body = bodyOf({ exitCode: '2', report: 'バス時刻表: ❌ 更新できませんでした' })
+    expect(body).toContain('イベント情報またはバス時刻表の自動取得で')
+    // バス時刻表は、取得に失敗した直後には画面に何も出ない（30時間を超えて止まると出る）。「サイト上にも出る」と言い切らない
+    expect(body).toContain('バス時刻表は更新が30時間を超えて止まると時刻表の上に、その旨が出ます')
+  })
+
   it('取得ジョブ自体が失敗したときは、データを更新できなかったことを知らせる', () => {
     // 取得ジョブが失敗すると、配置ジョブは実行されない（skipped）。配置の失敗としては数えない
     const body = bodyOf({ scrapeResult: 'failure', deployResult: 'skipped', exitCode: '' })

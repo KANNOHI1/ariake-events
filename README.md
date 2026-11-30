@@ -55,8 +55,8 @@ pnpm install          # 依存関係のインストール
 pnpm test             # 全パッケージのテスト
 pnpm typecheck        # 全パッケージの型チェック
 
-pnpm scrape           # 公式サイトから取得して events.json を更新
-pnpm scrape:check     # 取得結果を表示するだけ（events.json は書き換えない）
+pnpm scrape           # 公式サイト・公式データから取得して events.json とバス時刻表（bus.json）を更新
+pnpm scrape:check     # 取得結果を表示するだけ（ファイルは書き換えない）
 
 pnpm dev              # Web の開発サーバー（http://localhost:3000）
 pnpm build            # Web のビルド（packages/web/out に書き出し）

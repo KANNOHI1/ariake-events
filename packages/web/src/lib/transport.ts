@@ -2,9 +2,10 @@
  * 交通タブ: これから出発する便の抽出と、曜日からのダイヤ種別の推定。
  *
  * どの日にどのダイヤで走るかは、バス時刻表のデータが持つ公式の運行カレンダーで決める（`busScheduleOn`）。
- * ここの `getDayType` は、公式カレンダーにその日が無いときの代わりにだけ使う。
+ * ここの `estimateDayKind` は、公式カレンダーにその日が無い系統の代わりのダイヤを選ぶときと、
+ * 公式カレンダーが曜日と食い違っていないかを確かめるときにだけ使う。
  */
-import { readBusDeparture, splitISODate, weekdayOf, type BusDayKind, type BusDeparture, type ISODate } from '@ariake/shared'
+import { readBusDeparture, splitISODate, weekdayOf, type BusDataset, type BusDayKind, type BusDeparture, type ISODate } from '@ariake/shared'
 
 export function toMinutes(time: string): number {
   const [hours = 0, minutes = 0] = time.split(':').map(Number)
@@ -36,6 +37,41 @@ export function getDayType(date: ISODate, holidays: Readonly<Record<ISODate, str
   if (weekday === 0 || date in holidays || usesHolidayScheduleAtYearEnd(date)) return 'holiday'
   if (weekday === 6) return 'saturday'
   return 'weekday'
+}
+
+/**
+ * 公式の運行カレンダーで、その日に休日（または土曜）のダイヤで走る方面が過半数なら、その種別。
+ * 過半数でなければ null。その日が載っている方面だけを数える。
+ */
+export function officialDayOffKind(bus: BusDataset, date: ISODate): 'holiday' | 'saturday' | null {
+  let listed = 0
+  const votes = { holiday: 0, saturday: 0 }
+  for (const stop of bus.stops) {
+    for (const route of stop.routes) {
+      for (const direction of route.directions) {
+        const schedule = direction.schedules.find((entry) => entry.dates.includes(date))
+        // 種別の無い特定日のダイヤは、どの曜日のダイヤとも言えないので数えない
+        if (!schedule || schedule.kinds.length === 0) continue
+        listed++
+        if (schedule.kinds.includes('holiday')) votes.holiday++
+        if (schedule.kinds.includes('saturday')) votes.saturday++
+      }
+    }
+  }
+  if (votes.holiday * 2 > listed) return 'holiday'
+  if (votes.saturday * 2 > listed) return 'saturday'
+  return null
+}
+
+/**
+ * その日のダイヤ種別の推定。
+ * 曜日・祝日・年末年始から決める（`getDayType`）。それが平日でも、公式の運行カレンダーで大半の方面が
+ * 休日・土曜のダイヤで走る日（公式が年末を休日ダイヤにしている日など）は、公式に合わせる。
+ * 逆（曜日では休日なのに公式が平日）は公式に合わせない: 公式カレンダーは、先の祝日を平日のまま載せていることがある。
+ */
+export function estimateDayKind(date: ISODate, holidays: Readonly<Record<ISODate, string>>, bus: BusDataset): BusDayKind {
+  const byWeekday = getDayType(date, holidays)
+  return byWeekday === 'weekday' ? (officialDayOffKind(bus, date) ?? 'weekday') : byWeekday
 }
 
 /** 現在時刻（"HH:MM"）以降に出発する便（データの便 "HH:MM" / "HH:MM 行き先" を読んで返す）。 */
