@@ -19,6 +19,27 @@
 
 ---
 
+## 文字（フォント）
+
+端末に入っている日本語フォントで表示する（`tailwind.config.ts` の `fontFamily.sans`）。
+
+| 端末 | 表示に使われるフォント |
+|---|---|
+| iPhone / iPad / Mac | ヒラギノ角ゴ（英数字は San Francisco） |
+| Android | Noto Sans（日本語の字形。機種によってはメーカーのフォント） |
+| Windows | Yu Gothic UI（無ければ メイリオ） |
+| Linux | Noto Sans CJK JP |
+
+- **漢字を中国語の字形にしない。** 日本語と中国語は同じ文字コードの漢字を共有していて、どちらの字形で描くかは
+  「ページの言語」と「選ばれたフォント」で決まる。`<html lang="ja">` を外さない。フォントの並びは、最後の `sans-serif` に
+  落ちる前に、各端末の日本語フォントを名前で挙げておく（`src/app/typography.test.ts` で確かめている）
+- **作業環境のスクリーンショットで、字形・書体を判断しない。** 作業用の Linux には日本語フォントが入っておらず、
+  そのまま撮ると中国語のフォント（WenQuanYi Zen Hei）で描かれる（2026-11-30、この画像を見た利用者に「中国語のようだ」と指摘された）。
+  見た目を確かめる前に `apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk` で Noto Sans CJK JP を入れる。
+  それでも iPhone（ヒラギノ角ゴ）とは別の書体なので、最終確認は実機でプレビューを開く
+
+---
+
 ## カラー
 
 ### ブランド

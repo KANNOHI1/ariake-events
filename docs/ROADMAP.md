@@ -247,7 +247,7 @@
 - `packages/web` 作り直し — 新スキーマ対応、日ごとの混雑予想カード、月の予定表、時刻表示
 - 混雑度モデルの作り直し — 想定来場者数（人数）ベース、ビッグサイトは使用ホール単位
 - `.github/workflows/` — `ci.yml`（テスト・プレビュー・本番配置）、`scrape.yml`（取得・配置・障害通知）
-- テスト: shared 70 / scraper 373 / web 248（UTC・JST など4つのタイムゾーンで確認）
+- テスト: shared 70 / scraper 373 / web 252（UTC・JST など4つのタイムゾーンで確認）
 - 独立レビュー2本（スクレイパー/CI、Web）の指摘を反映（削除の猶予、中止公演の ID 維持、モーダルのスクロール止め、URL の不正値など）
 - 設計: `docs/ARCHITECTURE.md`、運用: `docs/OPERATIONS.md`
 
