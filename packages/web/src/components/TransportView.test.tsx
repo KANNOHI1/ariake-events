@@ -1,8 +1,8 @@
-import { FACILITIES, splitISODate } from '@ariake/shared'
+import { FACILITIES, splitISODate, tokyoDateOf, type BusDataset } from '@ariake/shared'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ACCESS_CHECKED_ON, OPERATOR_SITES, VENUE_ACCESS, type VenueAccess } from '../data/access'
-import { BUS_OFFICIAL_URL, BUS_TIMETABLE_REVISED_ON, busStops, type BusStop } from '../data/busTimetable'
+import { BUS_OFFICIAL_URL, busDataset } from '../data/busTimetable'
 import TransportView from './TransportView'
 
 const HOLIDAYS = { '2026-11-23': '勤労感謝の日' }
@@ -41,43 +41,67 @@ const VENUES: VenueAccess[] = [
   },
 ]
 
-const STOPS: BusStop[] = [
-  {
-    name: '一丁目',
-    routes: [
-      {
-        name: '海01',
-        directions: [
-          {
-            label: '駅前行',
-            // 14:30 以降が 8 本（表示は 6 本まで）
-            weekday: ['09:00', '14:20', '14:30', '14:38', '14:46', '15:00', '15:10', '15:20', '15:30', '15:40'],
-            saturday: ['08:50', '09:00', '09:10'],
-            holiday: ['14:10', '14:35'],
-          },
-          {
-            label: '車庫行',
-            // 14:30 以降が 2 本。20:00 以降は無い
-            weekday: ['14:26', '14:35', '19:50'],
-            saturday: ['09:02'],
-            holiday: ['14:32'],
-          },
-        ],
-      },
-    ],
-    otherRoutes: ['都05-2', '東16'],
-  },
-  {
-    name: '二丁目',
-    routes: [
-      { name: '海01', directions: [{ label: '駅前行', weekday: ['14:40'], saturday: ['09:30'], holiday: ['14:40'] }] },
-      { name: '東16', directions: [{ label: '東京駅行', weekday: ['14:50'], saturday: ['09:40'], holiday: ['14:50'] }] },
-    ],
-  },
-  { name: '三丁目', routes: [{ name: '海01', directions: [{ label: '駅前行', weekday: ['14:45'], saturday: ['09:45'], holiday: ['14:45'] }] }] },
-]
+// 公式の運行カレンダー（どの日にどのダイヤか）を持つ、作り物のバス時刻表
+const WEEKDAYS = ['2026-04-06', '2026-04-13']
+const SATURDAYS = ['2026-04-11']
+const HOLIDAYS_LISTED = ['2026-04-12', '2026-11-23']
+const BUS: BusDataset = {
+  schemaVersion: 1,
+  generatedAt: '2026-04-05T21:07:00.000Z',
+  sourceUpdatedAt: '2026-04-01T03:00:00+09:00',
+  stops: [
+    {
+      name: '一丁目',
+      routes: [
+        {
+          name: '海01',
+          directions: [
+            {
+              destination: '駅前',
+              schedules: [
+                // 14:30 以降が 8 本（表示は 6 本まで）。14:46 は途中の「車庫前」止まり
+                { kind: 'weekday', dates: WEEKDAYS, departures: ['09:00', '14:20', '14:30', '14:38', '14:46 車庫前', '15:00', '15:10', '15:20', '15:30', '15:40'] },
+                { kind: 'saturday', dates: SATURDAYS, departures: ['08:50', '09:00', '09:10'] },
+                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['14:10', '14:35'] },
+              ],
+            },
+            {
+              destination: '車庫',
+              schedules: [
+                // 14:30 以降が 2 本。20:00 以降は無い
+                { kind: 'weekday', dates: WEEKDAYS, departures: ['14:26', '14:35', '19:50'] },
+                { kind: 'saturday', dates: SATURDAYS, departures: ['09:02'] },
+                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['14:32'] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: '二丁目',
+      routes: [
+        { name: '海01', directions: [{ destination: '駅前', schedules: [{ kind: 'weekday', dates: WEEKDAYS, departures: ['14:40'] }] }] },
+        // 土日祝だけ走る系統
+        {
+          name: '急行05',
+          directions: [
+            {
+              destination: '科学館',
+              schedules: [
+                { kind: 'saturday', dates: SATURDAYS, departures: ['09:40'] },
+                { kind: 'holiday', dates: HOLIDAYS_LISTED, departures: ['10:00'] },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    { name: '三丁目', routes: [{ name: '海01', directions: [{ destination: '駅前', schedules: [{ kind: 'weekday', dates: WEEKDAYS, departures: ['14:45'] }] }] }] },
+  ],
+}
 
-const renderAt = (now: Date) => render(<TransportView now={now} holidays={HOLIDAYS} venues={VENUES} stops={STOPS} />)
+const renderAt = (now: Date) => render(<TransportView now={now} holidays={HOLIDAYS} venues={VENUES} bus={BUS} />)
 const openBus = () => fireEvent.click(screen.getByRole('button', { name: 'バス時刻表' }))
 const cardOf = (heading: string) => screen.getByRole('heading', { name: heading }).closest('article') as HTMLElement
 /** 会場カードの中の、ある路線の行（<dt>路線名</dt><dd>駅…</dd>） */
@@ -186,8 +210,8 @@ describe('TransportView: バス時刻表（停留所の切り替え）', () => {
 
     expect(screen.getByRole('tab', { name: '二丁目' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: '一丁目' })).toHaveAttribute('aria-selected', 'false')
-    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['海01', '東16'])
-    expect(readTable(cardOf('東16'))).toEqual({ headers: ['東京駅行'], rows: [['14:50']] })
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(['海01', '急行05'])
+    expect(readTable(cardOf('海01'))).toEqual({ headers: ['駅前行'], rows: [['14:40']] })
   })
 
   it('タブと内容が結び付いている（読み上げで、どの停留所の内容かが分かる）', () => {
@@ -224,27 +248,16 @@ describe('TransportView: バス時刻表（停留所の切り替え）', () => {
     fireEvent.keyDown(tab('三丁目'), { key: 'Home' })
     expect(tab('一丁目')).toHaveAttribute('aria-selected', 'true')
   })
-
-  it('時刻を載せていない系統は、名前と公式サイトへの案内だけを出す', () => {
-    renderAt(MONDAY_AFTERNOON)
-    openBus()
-    const note = screen.getByText(/この停留所には 都05-2・東16 も停まります/)
-    expect(within(note).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('href', BUS_OFFICIAL_URL)
-    expect(screen.queryByRole('heading', { name: '都05-2' })).not.toBeInTheDocument()
-
-    fireEvent.click(screen.getByRole('tab', { name: '三丁目' }))
-    expect(screen.queryByText(/この停留所には/)).not.toBeInTheDocument()
-  })
 })
 
 describe('TransportView: バス時刻表（これから出る便）', () => {
-  it('現在時刻（日本時間）とダイヤ種別を出す', () => {
+  it('今日の日付と現在時刻を、日本時間で出す', () => {
     renderAt(MONDAY_AFTERNOON)
     openBus()
-    expect(screen.getByText('14:30 現在・平日ダイヤ')).toBeInTheDocument()
+    expect(screen.getByText('4月6日(月) 14:30 現在')).toBeInTheDocument()
   })
 
-  it('行き先ごとの列に、現在時刻以降の便を6本まで並べ、残りの本数を列ごとに出す', () => {
+  it('方面ごとの列に、現在時刻以降の便を6本まで並べ、残りの本数を列ごとに出す', () => {
     renderAt(MONDAY_AFTERNOON)
     openBus()
     expect(readTable(cardOf('海01'))).toEqual({
@@ -252,7 +265,7 @@ describe('TransportView: バス時刻表（これから出る便）', () => {
       rows: [
         ['14:30', '14:35'], // ちょうどの便は含む。14:20・14:26 は過ぎているので出さない
         ['14:38', '19:50'],
-        ['14:46', ''],
+        ['14:46車庫前行', ''], // 途中止まりの便は、行き先を添える
         ['15:00', ''],
         ['15:10', ''],
         ['15:20', ''],
@@ -261,59 +274,72 @@ describe('TransportView: バス時刻表（これから出る便）', () => {
     })
   })
 
-  it('片方の行き先だけ先に終わったときは、表を出したまま、終わった列に「運行終了」と出す', () => {
+  it('片方の方面だけ先に終わったときは、表を出したまま、終わった列に「運行終了」と出す', () => {
     renderAt(MONDAY_LATE_AFTERNOON) // 15:45: 駅前行は 15:40 が最終。車庫行は 19:50 が残っている
     openBus()
     expect(readTable(cardOf('海01'))).toEqual({ headers: ['駅前行', '車庫行'], rows: [['運行終了', '19:50']] })
   })
 
-  it('すべての行き先が終わったら、表の代わりに運行終了を知らせる', () => {
+  it('すべての方面が終わったら、表の代わりに運行終了を知らせる', () => {
     renderAt(MONDAY_EVENING) // 20:00
     openBus()
     expect(within(cardOf('海01')).getByText('本日の運行は終了しました')).toBeInTheDocument()
     expect(within(cardOf('海01')).queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('土曜は土曜ダイヤ', () => {
+  it('その曜日に走らない系統は「本日の運行はありません」と出す（推定の注意書きは出さない）', () => {
+    renderAt(MONDAY_AFTERNOON)
+    openBus()
+    fireEvent.click(screen.getByRole('tab', { name: '二丁目' }))
+    expect(within(cardOf('急行05')).getByText('本日の運行はありません')).toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('公式の運行カレンダーで土曜とされている日は、土曜のダイヤ', () => {
     renderAt(SATURDAY_MORNING)
     openBus()
-    expect(screen.getByText('09:00 現在・土曜ダイヤ')).toBeInTheDocument()
+    expect(screen.getByText('4月11日(土) 09:00 現在')).toBeInTheDocument()
     expect(readTable(cardOf('海01')).rows).toEqual([
       ['09:00', '09:02'],
       ['09:10', ''],
     ])
   })
 
-  it('平日の祝日は休日ダイヤ', () => {
+  it('平日でも、公式の運行カレンダーが休日としている日（祝日）は、休日のダイヤ', () => {
     renderAt(HOLIDAY_MONDAY)
     openBus()
-    expect(screen.getByText('14:30 現在・休日ダイヤ')).toBeInTheDocument()
     expect(readTable(cardOf('海01')).rows).toEqual([['14:35', '14:32']])
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
 
-  it('UTC で日付が変わっていなくても、日本時間の曜日で判定する', () => {
-    renderAt(LATE_UTC_SUNDAY)
+  it('UTC で日付が変わっていなくても、日本時間の日付でダイヤを選ぶ', () => {
+    renderAt(LATE_UTC_SUNDAY) // UTC では 4/12(日)、日本時間では 4/13(月) 00:30
     openBus()
-    expect(screen.getByText('00:30 現在・平日ダイヤ')).toBeInTheDocument()
+    expect(screen.getByText('4月13日(月) 00:30 現在')).toBeInTheDocument()
+    expect(readTable(cardOf('海01')).rows[0]).toEqual(['09:00', '14:26'])
   })
 
-  it('どの改正のダイヤかを明記し、公式サイトへ案内する', () => {
-    renderAt(MONDAY_AFTERNOON)
+  it('公式の運行カレンダーに無い日は、曜日から推定したダイヤを出し、その旨を知らせる', () => {
+    renderAt(new Date('2026-05-07T05:30:00Z')) // 日本時間 5/7(木) 14:30。カレンダーに載っていない
     openBus()
-    const note = screen.getByText(new RegExp(`都バスの${dateLabel(BUS_TIMETABLE_REVISED_ON)}改正のダイヤです。その後の改正・臨時ダイヤ・遅延は反映していません。`))
-    expect(within(note).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('target', '_blank')
+    expect(readTable(cardOf('海01')).rows[0]).toEqual(['14:30', '14:35']) // 平日のダイヤで代用
+    const note = screen.getByRole('note')
+    expect(note).toHaveTextContent('曜日から推定したダイヤを表示しています')
+    expect(within(note).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('href', BUS_OFFICIAL_URL)
   })
 
   it('年末年始は、特別ダイヤの注意書きを出す', () => {
     renderAt(YEAR_END)
     openBus()
-    expect(screen.getByRole('note')).toHaveTextContent('年末年始は特別なダイヤで運行します')
+    expect(screen.getAllByRole('note').map((note) => note.textContent)).toContainEqual(expect.stringContaining('年末年始は特別なダイヤで運行することがあります'))
   })
 
-  it('年末年始以外は、注意書きを出さない', () => {
+  it('どの時点の公式データかと、出典を明記する', () => {
     renderAt(MONDAY_AFTERNOON)
     openBus()
-    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    const note = screen.getByText(/都バスの公式オープンデータ（2026年4月1日更新分）から自動で作成しています。遅延・運休・臨時ダイヤは反映されません。/)
+    expect(within(note).getByRole('link', { name: '都バスの公式サイト' })).toHaveAttribute('target', '_blank')
+    expect(screen.getByText(/出典: 東京都交通局・公共交通オープンデータ協議会（クリエイティブ・コモンズ 表示 4.0 国際）/)).toBeInTheDocument()
   })
 })
 
@@ -328,15 +354,21 @@ describe('TransportView: 実際のデータ', () => {
     )
   })
 
-  it('どの停留所を選んでも、入力したすべての系統の表が出る', () => {
-    render(<TransportView now={new Date('2026-04-06T00:00:00Z')} holidays={HOLIDAYS} />) // 平日 09:00
+  it('どの停留所を選んでも、公式データにあるすべての系統が出る（データを作った日の朝の時点）', () => {
+    // データを作った日の 09:00（日本時間）。その日は公式の運行カレンダーに載っている
+    const day = tokyoDateOf(new Date(busDataset.generatedAt))
+    render(<TransportView now={new Date(`${day}T00:00:00Z`)} holidays={{}} />)
     openBus()
-    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(busStops.map((stop) => stop.name))
-    for (const stop of busStops) {
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(busDataset.stops.map((stop) => stop.name))
+    for (const stop of busDataset.stops) {
       fireEvent.click(screen.getByRole('tab', { name: stop.name }))
       expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual(stop.routes.map((route) => route.name))
       for (const route of stop.routes) {
-        expect(readTable(cardOf(route.name)).headers).toEqual(route.directions.map((direction) => direction.label))
+        // 朝9時なら、どの系統にも表（これから出る便）か「運行なし」の案内がある
+        const card = cardOf(route.name)
+        const hasTable = within(card).queryByRole('table') !== null
+        expect(hasTable || /本日の運行は/.test(card.textContent ?? ''), `${stop.name} ${route.name}`).toBe(true)
+        if (hasTable) expect(readTable(card).headers).toEqual(route.directions.map((direction) => `${direction.destination}行`))
       }
     }
   })

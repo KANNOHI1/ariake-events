@@ -96,9 +96,9 @@ describe('App: タブの切り替え', () => {
 
     fireEvent.click(within(nav()).getByRole('button', { name: '交通' }))
     expect(screen.getByRole('button', { name: '会場への行き方' })).toHaveAttribute('aria-pressed', 'true')
-    // バスの時刻表は、アプリの現在時刻（日本時間）と祝日の一覧で判定する
+    // バスの時刻表は、アプリの現在時刻（日本時間）で表示する
     fireEvent.click(screen.getByRole('button', { name: 'バス時刻表' }))
-    expect(screen.getByText('14:30 現在・休日ダイヤ')).toBeInTheDocument()
+    expect(screen.getByText('11月29日(日) 14:30 現在')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /絞り込み/ })).not.toBeInTheDocument()
     expect(window.location.search).toBe('?view=transport')
 

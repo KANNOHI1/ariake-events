@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterUpcoming, getDayType, isYearEndPeriod, toMinutes } from './transport'
+import { getDayType, isYearEndPeriod, toMinutes, upcomingDepartures } from './transport'
 
 const HOLIDAYS = { '2026-11-23': '勤労感謝の日', '2027-01-11': '成人の日' }
 
@@ -48,12 +48,28 @@ describe('isYearEndPeriod', () => {
   })
 })
 
-describe('filterUpcoming', () => {
+describe('upcomingDepartures', () => {
   it('現在時刻以降の便だけを残す（ちょうどの便は含む）', () => {
-    expect(filterUpcoming(['09:01', '14:19', '14:30', '14:34', '23:53'], '14:30')).toEqual(['14:30', '14:34', '23:53'])
+    expect(upcomingDepartures(['09:01', '14:19', '14:30', '14:34', '23:53'], '14:30').map((departure) => departure.time)).toEqual([
+      '14:30',
+      '14:34',
+      '23:53',
+    ])
   })
 
-  it('終電後は空になる', () => {
-    expect(filterUpcoming(['05:57', '23:53'], '23:59')).toEqual([])
+  it('行き先の付いた便（途中止まりなど）は、行き先を分けて返す', () => {
+    expect(upcomingDepartures(['14:30', '14:40 有明一丁目', '14:50 東京ビッグサイト 駅前'], '14:00')).toEqual([
+      { time: '14:30', destination: null },
+      { time: '14:40', destination: '有明一丁目' },
+      { time: '14:50', destination: '東京ビッグサイト 駅前' },
+    ])
+  })
+
+  it('最終便のあとは空になる', () => {
+    expect(upcomingDepartures(['05:57', '23:53'], '23:59')).toEqual([])
+  })
+
+  it('読めない便は捨てる（表示を壊さない）', () => {
+    expect(upcomingDepartures(['25:00', 'abc', '14:30'], '00:00')).toEqual([{ time: '14:30', destination: null }])
   })
 })

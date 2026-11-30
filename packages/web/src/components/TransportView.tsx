@@ -1,10 +1,21 @@
 'use client'
 
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
-import { getFacility, splitISODate, tokyoDateOf, tokyoTimeOf, type ISODate } from '@ariake/shared'
+import {
+  busScheduleOn,
+  formatMonthDay,
+  getFacility,
+  splitISODate,
+  tokyoDateOf,
+  tokyoTimeOf,
+  type BusDataset,
+  type BusDayKind,
+  type BusRoute,
+  type ISODate,
+} from '@ariake/shared'
 import { ACCESS_CHECKED_ON, OPERATOR_SITES, VENUE_ACCESS, type VenueAccess } from '../data/access'
-import { BUS_OFFICIAL_URL, BUS_TIMETABLE_REVISED_ON, busStops, type BusRoute, type BusStop } from '../data/busTimetable'
-import { DAY_TYPE_LABELS, filterUpcoming, getDayType, isYearEndPeriod, type DayType } from '../lib/transport'
+import { BUS_OFFICIAL_URL, busDataset } from '../data/busTimetable'
+import { getDayType, isYearEndPeriod, upcomingDepartures } from '../lib/transport'
 import { ExternalLinkIcon } from './icons'
 
 const MODES = [
@@ -14,7 +25,7 @@ const MODES = [
 
 type Mode = (typeof MODES)[number]['key']
 
-/** 1系統・1方向あたり、直近の何本を表示するか */
+/** 1系統・1方面あたり、直近の何本を表示するか */
 const VISIBLE_DEPARTURES = 6
 
 const EXTERNAL = { target: '_blank', rel: 'noopener noreferrer' } as const
@@ -116,17 +127,29 @@ function AccessPanel({ venues }: { venues: readonly VenueAccess[] }) {
   )
 }
 
-function RouteCard({ route, stopName, dayType, currentTime }: { route: BusRoute; stopName: string; dayType: DayType; currentTime: string }) {
+interface RouteCardProps {
+  route: BusRoute
+  stopName: string
+  today: ISODate
+  /** 公式の運行カレンダーに今日が無いときに使う、曜日から推定したダイヤの種別 */
+  dayKind: BusDayKind
+  currentTime: string
+}
+
+function RouteCard({ route, stopName, today, dayKind, currentTime }: RouteCardProps) {
   const directions = route.directions.map((direction) => {
-    const upcoming = filterUpcoming(direction[dayType], currentTime)
+    const { schedule } = busScheduleOn(direction, today, dayKind)
+    const upcoming = schedule ? upcomingDepartures(schedule.departures, currentTime) : []
     return {
-      label: direction.label,
+      label: `${direction.destination}行`,
+      runsToday: schedule !== null,
       shown: upcoming.slice(0, VISIBLE_DEPARTURES),
-      // この方向で、表示しきれなかった便の数
+      // この方面で、表示しきれなかった便の数
       more: Math.max(0, upcoming.length - VISIBLE_DEPARTURES),
     }
   })
   const rows = Math.max(0, ...directions.map((direction) => direction.shown.length))
+  const runsToday = directions.some((direction) => direction.runsToday)
   const divider = (index: number, tone: string) => (index > 0 ? `border-l ${tone}` : '')
 
   return (
@@ -137,7 +160,7 @@ function RouteCard({ route, stopName, dayType, currentTime }: { route: BusRoute;
       </header>
 
       {rows === 0 ? (
-        <p className="px-4 py-5 text-center text-sm text-slate-500">本日の運行は終了しました</p>
+        <p className="px-4 py-5 text-center text-sm text-slate-500">{runsToday ? '本日の運行は終了しました' : '本日の運行はありません'}</p>
       ) : (
         // 行き先（列の見出し）と時刻の対応が読み上げでも分かるよう、表として組む
         <table className="w-full table-fixed border-collapse text-center">
@@ -154,13 +177,23 @@ function RouteCard({ route, stopName, dayType, currentTime }: { route: BusRoute;
           <tbody>
             {Array.from({ length: rows }, (_, row) => (
               <tr key={row} className={row % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
-                {directions.map((direction, index) => (
-                  <td key={direction.label} className={`px-3 py-2 text-sm tabular-nums text-slate-800 ${divider(index, 'border-slate-100')}`}>
-                    {direction.shown[row] ??
-                      // 片方の行き先だけ先に終わったときは、空欄にせず終わったことを書く
-                      (row === 0 ? <span className="text-xs text-slate-500">運行終了</span> : null)}
-                  </td>
-                ))}
+                {directions.map((direction, index) => {
+                  const departure = direction.shown[row]
+                  return (
+                    <td key={direction.label} className={`px-3 py-2 text-sm tabular-nums text-slate-800 ${divider(index, 'border-slate-100')}`}>
+                      {departure ? (
+                        <>
+                          {departure.time}
+                          {/* 途中止まりなど、この列の行き先まで行かない便は、行き先を添える */}
+                          {departure.destination ? <span className="block text-xs leading-tight text-slate-500">{`${departure.destination}行`}</span> : null}
+                        </>
+                      ) : row === 0 ? (
+                        // 片方の方面だけ便が無いときは、空欄にせず理由を書く
+                        <span className="text-xs text-slate-500">{direction.runsToday ? '運行終了' : '本日は運行なし'}</span>
+                      ) : null}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -181,7 +214,8 @@ function RouteCard({ route, stopName, dayType, currentTime }: { route: BusRoute;
   )
 }
 
-function BusPanel({ now, holidays, stops }: { now: Date; holidays: Readonly<Record<ISODate, string>>; stops: readonly BusStop[] }) {
+function BusPanel({ now, holidays, bus }: { now: Date; holidays: Readonly<Record<ISODate, string>>; bus: BusDataset }) {
+  const stops = bus.stops
   const baseId = useId()
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
   const [stopName, setStopName] = useState(stops[0]?.name ?? '')
@@ -191,7 +225,14 @@ function BusPanel({ now, holidays, stops }: { now: Date; holidays: Readonly<Reco
   // 端末のタイムゾーンに関係なく、日本時間で判定する
   const today = tokyoDateOf(now)
   const currentTime = tokyoTimeOf(now)
-  const dayType = getDayType(today, holidays)
+  const dayKind = getDayType(today, holidays)
+  // 公式の運行カレンダーに今日が載っていない方面は、曜日から推定したダイヤを出している（その曜日に走らない系統は除く）
+  const estimated = (stop?.routes ?? []).some((route) =>
+    route.directions.some((direction) => {
+      const choice = busScheduleOn(direction, today, dayKind)
+      return choice.schedule !== null && !choice.certain
+    })
+  )
 
   // タブの作法: 左右の矢印キー・Home・End で、選択とフォーカスを一緒に動かす
   const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -215,6 +256,7 @@ function BusPanel({ now, holidays, stops }: { now: Date; holidays: Readonly<Reco
       都バスの公式サイト
     </a>
   )
+  const caution = 'mx-4 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm leading-relaxed text-amber-950'
 
   return (
     <section aria-labelledby="transport-bus-heading">
@@ -222,11 +264,16 @@ function BusPanel({ now, holidays, stops }: { now: Date; holidays: Readonly<Reco
         バス時刻表
       </h2>
       {isYearEndPeriod(today) ? (
-        <p role="note" className="mx-4 mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm leading-relaxed text-amber-950">
-          年末年始は特別なダイヤで運行します。下の時刻と異なることがあるので、{officialLink}で確認してください。
+        <p role="note" className={caution}>
+          年末年始は特別なダイヤで運行することがあります。下の時刻と異なる場合があるので、{officialLink}で確認してください。
         </p>
       ) : null}
-      <p className="px-4 pb-2 text-xs text-slate-500">{`${currentTime} 現在・${DAY_TYPE_LABELS[dayType]}`}</p>
+      {estimated ? (
+        <p role="note" className={caution}>
+          公式の運行カレンダーに今日の分が無い系統があり、曜日から推定したダイヤを表示しています。{officialLink}で確認してください。
+        </p>
+      ) : null}
+      <p className="px-4 pb-2 text-xs text-slate-500">{`${formatMonthDay(today)} ${currentTime} 現在`}</p>
       <div className="flex overflow-x-auto border-b border-slate-200 px-4" role="tablist" aria-label="停留所">
         {stops.map((entry, index) => (
           <button
@@ -252,26 +299,20 @@ function BusPanel({ now, holidays, stops }: { now: Date; holidays: Readonly<Reco
       </div>
 
       {stop ? (
-        <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${selected}`}>
-          <div className="grid gap-4 px-4 py-4 lg:grid-cols-2">
-            {stop.routes.map((route) => (
-              <RouteCard key={route.name} route={route} stopName={stop.name} dayType={dayType} currentTime={currentTime} />
-            ))}
-          </div>
-          {stop.otherRoutes ? (
-            <p className="px-4 pb-3 text-sm leading-relaxed text-slate-700">
-              {`この停留所には ${stop.otherRoutes.join('・')} も停まります。時刻は`}
-              {officialLink}
-              で確認してください。
-            </p>
-          ) : null}
+        <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${selected}`} className="grid gap-4 px-4 py-4 lg:grid-cols-2">
+          {stop.routes.map((route) => (
+            <RouteCard key={route.name} route={route} stopName={stop.name} today={today} dayKind={dayKind} currentTime={currentTime} />
+          ))}
         </div>
       ) : null}
 
       <p className="px-4 pb-2 text-xs leading-relaxed text-slate-500">
-        {`都バスの${dateLabel(BUS_TIMETABLE_REVISED_ON)}改正のダイヤです。その後の改正・臨時ダイヤ・遅延は反映していません。最新の時刻は`}
+        {`都バスの公式オープンデータ（${dateLabel(tokyoDateOf(new Date(bus.sourceUpdatedAt)))}更新分）から自動で作成しています。遅延・運休・臨時ダイヤは反映されません。最新の運行状況は`}
         {officialLink}
         で確認してください。
+      </p>
+      <p className="px-4 pb-2 text-xs leading-relaxed text-slate-500">
+        出典: 東京都交通局・公共交通オープンデータ協議会（クリエイティブ・コモンズ 表示 4.0 国際）。公開データを加工して作成。
       </p>
     </section>
   )
@@ -282,15 +323,15 @@ interface Props {
   holidays: Readonly<Record<ISODate, string>>
   /** 会場への行き方のデータ（既定は `data/access.ts`。テストで差し替える） */
   venues?: readonly VenueAccess[]
-  /** バス時刻表のデータ（既定は `data/busTimetable.ts`。テストで差し替える） */
-  stops?: readonly BusStop[]
+  /** バス時刻表のデータ（既定は公式データから作った `data/bus.json`。テストで差し替える） */
+  bus?: BusDataset
 }
 
 /**
- * 交通タブ。会場ごとの最寄り駅・停留所と、近くのバス停の時刻表。
+ * 交通タブ。会場ごとの最寄り駅・停留所と、近くのバス停の時刻表（都バスの公式オープンデータ）。
  * 電車と BRT の時刻表は持たず、各社の公式サイトに案内する。
  */
-export default function TransportView({ now, holidays, venues = VENUE_ACCESS, stops = busStops }: Props) {
+export default function TransportView({ now, holidays, venues = VENUE_ACCESS, bus = busDataset }: Props) {
   const [mode, setMode] = useState<Mode>('access')
 
   return (
@@ -313,7 +354,7 @@ export default function TransportView({ now, holidays, venues = VENUE_ACCESS, st
         </div>
       </div>
 
-      {mode === 'access' ? <AccessPanel venues={venues} /> : <BusPanel now={now} holidays={holidays} stops={stops} />}
+      {mode === 'access' ? <AccessPanel venues={venues} /> : <BusPanel now={now} holidays={holidays} bus={bus} />}
     </div>
   )
 }
