@@ -386,19 +386,17 @@ describe('testAlertChannel: 通知の経路の動作確認', () => {
 
 describe('交通データの見直しリマインダー', () => {
   it('題名に、日本時間の年・月を入れる', () => {
-    expect(issues.buildTransportReminder(new Date('2027-04-01T00:07:00Z')).title).toBe(
-      '🚌 [定期] 2027年4月の交通データ確認（バス時刻表・会場への行き方）'
-    )
+    expect(issues.buildTransportReminder(new Date('2027-04-01T00:07:00Z')).title).toBe('🚏 [定期] 2027年4月の「会場への行き方」の確認')
     expect(issues.buildTransportReminder(new Date('2026-10-01T00:07:00Z')).title).toContain('2026年10月')
     // UTC ではまだ 12/31 でも、日本時間では翌年の 1/1
     expect(issues.buildTransportReminder(new Date('2026-12-31T15:30:00Z')).title).toContain('2027年1月')
   })
 
-  it('確認する対象のファイルと、確認先を示す', () => {
+  it('確認する対象のファイルを示す（自動で作り直すバス時刻表は、対象にしない）', () => {
     const { body } = issues.buildTransportReminder(new Date('2027-04-01T00:07:00Z'))
-    expect(body).toContain('packages/web/src/data/busTimetable.ts')
     expect(body).toContain('packages/web/src/data/access.ts')
-    expect(body).toContain('https://tobus.jp/blsys/navi')
+    expect(body).toContain('ACCESS_CHECKED_ON')
+    expect(body).toContain('バス時刻表は、都バスの公式オープンデータから毎日自動で作り直している')
   })
 
   it('Issue をラベル付きで作る', async () => {

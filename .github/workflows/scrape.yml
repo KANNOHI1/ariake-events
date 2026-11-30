@@ -1,4 +1,4 @@
-# イベント情報の取得 → コミット → 配置。
+# イベント情報とバス時刻表の取得 → コミット → 配置。
 #
 # 取得と配置を1つのワークフローで行う。GitHub Actions が行った push は別のワークフローを
 # 起動しないため、「push されたら配置」という分け方では配置が走らない。
@@ -53,7 +53,8 @@ jobs:
           SCRAPE_ACCEPT_DROP: ${{ inputs.accept_drop && '1' || '0' }}
           SCRAPE_REPORT_PATH: ${{ runner.temp }}/scrape-report.md
         run: |
-          # 終了コード: 0 = 全施設正常 / 2 = 更新はしたが失敗・警告あり / それ以外 = 更新できず
+          # イベント（events.json）と、バス時刻表（bus.json）を更新する。
+          # 終了コード: 0 = すべて正常 / 2 = 更新はしたが失敗・警告あり / それ以外 = 更新できず
           set +e
           pnpm --filter scraper start
           code=$?
@@ -79,14 +80,15 @@ jobs:
           if [ "${GITHUB_REF_NAME}" = "main" ]; then
             git rm -q --ignore-unmatch packages/web/public/events.json packages/web/public/history/congestion-scores.json
           fi
-          git add packages/web/public/data/events.json
+          # バス時刻表は、更新できなかった回は書き換わらない（前回のまま）
+          git add packages/web/public/data/events.json packages/web/src/data/bus.json
           if git diff --cached --quiet; then
             echo "データに変更はありません"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(data): update events.json [skip ci]"
+          git commit -m "chore(data): update events and bus timetable [skip ci]"
           # 取得中にブランチが進んでいても、取り込んでから push する
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"

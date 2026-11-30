@@ -207,32 +207,35 @@ async function testAlertChannel({ github, context, wait, warn }) {
   }
 }
 
-/** 交通タブの手入力データを見直すための Issue の内容。 */
+/**
+ * 交通タブの手入力データ（会場への行き方）を見直すための Issue の内容。
+ * バス時刻表は公式データから自動で作るので、見直しの対象ではない。
+ */
 function buildTransportReminder(now) {
   // 実行環境は UTC なので、9時間ずらして日本時間の年・月を読む
   const tokyo = new Date(now.getTime() + 9 * 60 * 60 * 1000)
   const year = tokyo.getUTCFullYear()
   const month = tokyo.getUTCMonth() + 1
   return {
-    title: `🚌 [定期] ${year}年${month}月の交通データ確認（バス時刻表・会場への行き方）`,
+    title: `🚏 [定期] ${year}年${month}月の「会場への行き方」の確認`,
     body: [
-      '## 交通タブのデータ確認',
+      '## 交通タブ「会場への行き方」の確認',
       '',
       'この Issue は GitHub Actions が自動で作成しました。',
-      '交通タブのデータは手入力のため、自動では更新されません。次の2つを公式の情報と照らし合わせてください。',
+      '「会場への行き方」（最寄り駅・停留所と徒歩分数）は手入力のため、自動では更新されません。',
+      '各会場の公式アクセス案内と照らし合わせてください。',
       '',
-      '| 対象 | ファイル | 確認先 |',
-      '|---|---|---|',
-      '| バス時刻表（都バス） | `packages/web/src/data/busTimetable.ts` | https://tobus.jp/blsys/navi |',
-      '| 会場への行き方 | `packages/web/src/data/access.ts` | 各会場の公式アクセス案内（ファイル内の `sourceUrl`） |',
+      '- ファイル: `packages/web/src/data/access.ts`',
+      '- 確認先: ファイル内の、会場ごとの `sourceUrl`（公式アクセス案内）',
       '',
       '## 手順',
       '',
-      '1. 公式の内容と違っていれば直す（推測で足さない。ほかの停留所の時刻を流用しない）',
-      '2. 日付を更新する（`BUS_TIMETABLE_REVISED_ON` はダイヤの改正日、`ACCESS_CHECKED_ON` は確認した日）。内容が変わっていなくても、確認した日は更新する',
+      '1. 公式の内容と違っていれば直す（公式に書かれていない分数や停留所を、推測で足さない）',
+      '2. `ACCESS_CHECKED_ON` を確認した日にする（内容が変わっていなくても更新する）',
       '3. `pnpm --filter web test` が通ることを確認して commit & push',
       '4. この Issue を閉じる',
       '',
+      'バス時刻表は、都バスの公式オープンデータから毎日自動で作り直しているので、確認は不要です。',
       '電車・BRT の時刻表はサイトに持っていません（各社の公式サイトに案内しています）。',
     ].join('\n'),
   }

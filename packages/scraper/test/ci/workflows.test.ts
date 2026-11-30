@@ -140,6 +140,11 @@ describe('scrape.yml: 取得ジョブ', () => {
   it('データをコミットする権限を持つ', () => {
     expect(scrape.permissions).toEqual({ contents: 'write' })
   })
+
+  it('イベントとバス時刻表の両方のファイルをコミットする', () => {
+    const commit = stepNamed(scrape, 'Commit and push').run ?? ''
+    expect(commit).toContain('git add packages/web/public/data/events.json packages/web/src/data/bus.json')
+  })
 })
 
 describe('timetable-reminder.yml: 交通データの見直しリマインダー', () => {
