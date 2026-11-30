@@ -8,9 +8,9 @@
 
 | ワークフロー | いつ | 何をする |
 |---|---|---|
-| `scrape.yml` | 毎日 06:07 / 14:07（日本時間） | 5施設を取得 → `events.json` をコミット → 型チェック・テスト → 本番に配置 → 取得状況を通知 |
+| `scrape.yml` | 毎日 06:07 / 14:07（日本時間） | 5施設のイベントと都バスの時刻表を取得 → `events.json`・`bus.json` をコミット → 型チェック・テスト → 本番に配置 → 取得状況を通知 |
 | `ci.yml` | プルリクエスト、main への push | 型チェック・テスト・ビルド。PR はプレビュー、main は本番に配置 |
-| `timetable-reminder.yml` | 4/1・10/1 | 交通タブの手入力データ（バス時刻表・会場への行き方）を見直すための Issue を作る |
+| `timetable-reminder.yml` | 4/1・10/1 | 交通タブの手入力データ（会場への行き方）を見直すための Issue を作る |
 
 取得と配置を `scrape.yml` の1本にまとめているのは、GitHub Actions が行った push では
 別のワークフローが起動しないため（「push されたら配置」に分けると配置が走らない）。
@@ -72,6 +72,8 @@ Actions → `Scrape Events` → `Run workflow` で **test_alert にチェック�
 | `公式サイトの表示は N 件だが、取得できたのは M 件` | ページ送りの仕様変更など。該当ファイルの取得ループを直す |
 | `これから開催のイベントが急減した` | 公式サイトを見て、本当に減っているなら Actions から `Scrape Events` を **accept_drop にチェックを入れて** 手動実行。減っていないならパーサーの不具合 |
 | `開催日を読み取れない` などの警告 | 個別の項目が想定外の書き方をしている。該当ページを見てパーサーを直す |
+| `バス時刻表を更新できませんでした` | 都バスの公式オープンデータ（`api-public.odpt.org`）を取得できなかったか、内容が想定と違う。サイトは前回のバス時刻表を表示し続ける。一時的な障害なら次回の実行で直る。続くなら、理由（停留所が見つからない・運行カレンダーが無い 等）に応じて `packages/scraper/src/bus/odpt.ts` を直す |
+| `公式の運行カレンダーに今日が載っていない方面が…` | 公式データの運行カレンダーが、今日の分を持っていない。サイトは曜日から推定したダイヤを、注意書きつきで表示する。公式データが更新されれば直る |
 
 ### パーサーの直し方
 
@@ -103,8 +105,10 @@ Actions → `Scrape Events` → `Run workflow` で **test_alert にチェック�
 
 | 対象 | 時期 | 内容 |
 |---|---|---|
-| バス時刻表（`packages/web/src/data/busTimetable.ts`） | 4月・10月（Issue が自動で立つ） | 都バスの公式時刻表（https://tobus.jp/blsys/navi ）と照らし合わせる。改正があれば時刻を直し、`BUS_TIMETABLE_REVISED_ON` を改正日にする。ほかの停留所の時刻を流用しない |
-| 会場への行き方（`packages/web/src/data/access.ts`） | 同上 | 各会場の公式アクセス案内（ファイル内の `sourceUrl`）と照らし合わせ、`ACCESS_CHECKED_ON` を確認した日にする。公式に書かれていない分数や停留所を足さない |
+| 会場への行き方（`packages/web/src/data/access.ts`） | 4月・10月（Issue が自動で立つ） | 各会場の公式アクセス案内（ファイル内の `sourceUrl`）と照らし合わせ、`ACCESS_CHECKED_ON` を確認した日にする。公式に書かれていない分数や停留所を足さない |
+
+バス時刻表（`packages/web/src/data/bus.json`）は自動で作り直されるので、人が見直す必要は無い。
+時刻表を載せる停留所を変えたいときは、`packages/scraper/src/bus/odpt.ts` の `BUS_STOP_NAMES` を直す（都バスの停留所名）。
 | 混雑度の係数（`packages/scraper/src/lib/congestion.ts`） | 体感と合わないと感じたとき | 収容人数・稼働率・閾値を調整する。変更したら `docs/ARCHITECTURE.md` の表も直す |
 
 ---

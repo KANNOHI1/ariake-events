@@ -31,10 +31,17 @@ packages/scraper ──► packages/web/public/data/events.json ──► packag
 ```
 
 - `packages/shared` … スクレイパーと Web が共有するスキーマ（`events.json` の型と検証）、日付処理
-- `packages/scraper` … 5施設の取得、前回データとの統合、混雑度の推計
+- `packages/scraper` … 5施設の取得、前回データとの統合、混雑度の推計、バス時刻表の作成
 - `packages/web` … Next.js（静的書き出し）+ Tailwind CSS
 
 詳しくは [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+
+### データの出典
+
+- イベント情報: 各施設の公式サイト
+- 会場への行き方: 各会場の公式アクセス案内
+- バス時刻表: 東京都交通局・公共交通オープンデータ協議会が、クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）で
+  公開しているデータを、公共交通オープンデータセンターの公開 API から取得し、加工して掲載
 
 ---
 
