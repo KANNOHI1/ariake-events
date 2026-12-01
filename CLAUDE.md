@@ -8,7 +8,7 @@
 
 - **目的**: 有明エリアのイベント情報と混雑度を可視化する
 - **対象施設**: 有明ガーデン、東京ガーデンシアター、有明アリーナ、TOYOTA ARENA TOKYO、東京ビッグサイト
-- **実行**: GitHub Actions が1日2回（日本時間 06:07 / 14:07）取得 → コミット → 配置
+- **実行**: GitHub Actions が1日2回、取得 → コミット → 配置（予約は日本時間 06:07 / 14:07。実際の開始は数時間〜半日遅れる）
 - **出力**: `packages/web/public/data/events.json`（スキーマは `packages/shared/src/schema.ts`）と、
   バス時刻表 `packages/web/src/data/bus.json`（都バスの公式オープンデータから作る。スキーマは `packages/shared/src/bus.ts`）
 - **公開URL**: https://ariake-events.pages.dev/ （Cloudflare Pages）
@@ -83,7 +83,7 @@ pnpm --filter scraper capture-fixtures  # フィクスチャの撮り直し（�
 ## セッション開始時
 
 1. **`/recall`** を実行（`STATUS.md` の現在地・次のアクションを確認）。コマンドが無い環境では `STATUS.md` を直接読む
-2. **本番が生きているか確認** — https://ariake-events.pages.dev/ のフッター「最終更新」が当日か、ラベル `scrape-alert` の Issue が開いていないか
+2. **本番が生きているか確認** — https://ariake-events.pages.dev/ のフッター「最終更新」が 30 時間以内か（予約実行は遅れて始まるので、半日前でも正常）、ラベル `scrape-alert` の Issue が開いていないか
 3. **`docs/ROADMAP.md` を読む**（必要なら）
 4. 作業内容を1〜2行でサマリしてから開始
 

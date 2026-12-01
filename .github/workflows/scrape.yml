@@ -7,6 +7,7 @@ name: Scrape Events
 on:
   schedule:
     # 1日2回（日本時間 06:07 と 14:07）。毎時0分は GitHub 側が混むので避ける。
+    # 予約の時刻どおりには始まらない: このリポジトリでは数時間〜半日遅れて始まる（docs/OPERATIONS.md）。
     - cron: '7 21 * * *'
     - cron: '7 5 * * *'
   workflow_dispatch:
