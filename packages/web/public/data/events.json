@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T16:47:07.693Z",
+  "generatedAt": "2026-12-01T09:51:58.945Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-11-30T16:47:07.693Z",
-      "lastSuccessAt": "2026-11-30T16:47:07.693Z",
+      "checkedAt": "2026-12-01T09:51:58.945Z",
+      "lastSuccessAt": "2026-12-01T09:51:58.945Z",
       "eventCount": 27,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-11-30T16:47:07.693Z",
-      "lastSuccessAt": "2026-11-30T16:47:07.693Z",
+      "checkedAt": "2026-12-01T09:51:58.945Z",
+      "lastSuccessAt": "2026-12-01T09:51:58.945Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-11-30T16:47:07.693Z",
-      "lastSuccessAt": "2026-11-30T16:47:07.693Z",
+      "checkedAt": "2026-12-01T09:51:58.945Z",
+      "lastSuccessAt": "2026-12-01T09:51:58.945Z",
       "eventCount": 26,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-11-30T16:47:07.693Z",
-      "lastSuccessAt": "2026-11-30T16:47:07.693Z",
+      "checkedAt": "2026-12-01T09:51:58.945Z",
+      "lastSuccessAt": "2026-12-01T09:51:58.945Z",
       "eventCount": 101,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-11-30T16:47:07.693Z",
-      "lastSuccessAt": "2026-11-30T16:47:07.693Z",
-      "eventCount": 169,
+      "checkedAt": "2026-12-01T09:51:58.945Z",
+      "lastSuccessAt": "2026-12-01T09:51:58.945Z",
+      "eventCount": 177,
       "message": null
     }
   ],
@@ -1238,18 +1238,97 @@
         "toyota-arena-tokyo": 8000
       }
     },
+    "2027-05-03": {
+      "level": 2,
+      "visitors": 48000,
+      "byFacility": {
+        "tokyo-big-sight": 48000
+      }
+    },
+    "2027-05-04": {
+      "level": 2,
+      "visitors": 48000,
+      "byFacility": {
+        "tokyo-big-sight": 48000
+      }
+    },
+    "2027-05-08": {
+      "level": 1,
+      "visitors": 30000,
+      "byFacility": {
+        "tokyo-big-sight": 30000
+      }
+    },
+    "2027-05-09": {
+      "level": 1,
+      "visitors": 30000,
+      "byFacility": {
+        "tokyo-big-sight": 30000
+      }
+    },
+    "2027-05-12": {
+      "level": 1,
+      "visitors": 27500,
+      "byFacility": {
+        "tokyo-big-sight": 27500
+      }
+    },
+    "2027-05-13": {
+      "level": 1,
+      "visitors": 27500,
+      "byFacility": {
+        "tokyo-big-sight": 27500
+      }
+    },
+    "2027-05-14": {
+      "level": 1,
+      "visitors": 27500,
+      "byFacility": {
+        "tokyo-big-sight": 27500
+      }
+    },
+    "2027-05-17": {
+      "level": 1,
+      "visitors": 20000,
+      "byFacility": {
+        "tokyo-big-sight": 20000
+      }
+    },
     "2027-05-18": {
       "level": 1,
-      "visitors": 7200,
+      "visitors": 27200,
       "byFacility": {
-        "tokyo-garden-theater": 7200
+        "tokyo-garden-theater": 7200,
+        "tokyo-big-sight": 20000
       }
     },
     "2027-05-19": {
-      "level": 1,
-      "visitors": 7200,
+      "level": 2,
+      "visitors": 34700,
       "byFacility": {
-        "tokyo-garden-theater": 7200
+        "tokyo-garden-theater": 7200,
+        "tokyo-big-sight": 27500
+      }
+    },
+    "2027-05-20": {
+      "level": 0,
+      "visitors": 7500,
+      "byFacility": {
+        "tokyo-big-sight": 7500
+      }
+    },
+    "2027-05-21": {
+      "level": 0,
+      "visitors": 7500,
+      "byFacility": {
+        "tokyo-big-sight": 7500
+      }
+    },
+    "2027-05-22": {
+      "level": 1,
+      "visitors": 18000,
+      "byFacility": {
+        "tokyo-big-sight": 18000
       }
     },
     "2027-06-05": {
@@ -3416,7 +3495,7 @@
     {
       "id": "tokyo-garden-theater-5242",
       "facility": "tokyo-garden-theater",
-      "title": "CANDY TUNE JAPAN TOUR 2026 – AUTUMN –",
+      "title": "CANDY TUNE JAPAN TOUR 2026 – AUTUMN – CANDY CIRCUS",
       "performers": "CANDY TUNE",
       "category": "live",
       "status": "scheduled",
@@ -3434,7 +3513,7 @@
       "venue": null,
       "audience": null,
       "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E3%82%A2%E3%83%BC%E5%86%99_yoko-scaled.jpg",
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/CANDYTUNE_%E9%9B%86%E5%90%88_20260821_%E3%83%AD%E3%82%B4%E3%81%AA%E3%81%97-scaled.jpg",
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5242/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
@@ -5353,7 +5432,7 @@
       "id": "ariake-arena-366",
       "facility": "ariake-arena",
       "title": "乃木坂スター誕生！SIX LIVE",
-      "performers": "乃木坂46（6期生） / オズワルド and more…",
+      "performers": "乃木坂46（6期生） / オズワルド",
       "category": "live",
       "status": "scheduled",
       "periods": [
@@ -10064,6 +10143,121 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-big-sight-3824154021c3",
+      "facility": "tokyo-big-sight",
+      "title": "SUPER COMIC CITY 34",
+      "performers": null,
+      "category": "fair",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-03",
+          "end": "2027-05-04"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:30-15:00",
+      "venue": "東1-8ホール",
+      "audience": "general",
+      "description": "同人誌即売会",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26018801J.jpg",
+      "url": "https://akaboo.jp/event/item/20208466.html",
+      "visitors": 48000,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-4d54912792e0",
+      "facility": "tokyo-big-sight",
+      "title": "FIELDSTYLE TOKYO 2027",
+      "performers": null,
+      "category": "fair",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-08",
+          "end": "2027-05-09"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-18:00",
+      "venue": "東4-8ホール",
+      "audience": "general",
+      "description": "アウトドア、ライフスタイル全般の商品やサービスが集まる、暮らしと遊びの総合展示会",
+      "imageUrl": null,
+      "url": "https://www.nagoyatv.com/fieldstyle/",
+      "visitors": 30000,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-e4e295c5f4b9",
+      "facility": "tokyo-big-sight",
+      "title": "第27回 総務・人事・経理Week【東京｜5月】",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-12",
+          "end": "2027-05-14"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-18:00 （最終日は1時間前に終了）",
+      "venue": "東1-6・8ホール",
+      "audience": "business",
+      "description": "日本最大級 バックオフィス向け展示会！DX・業務効率化、働きがい向上を実現",
+      "imageUrl": null,
+      "url": "https://www.office-expo.jp/tokyo/ja-jp.html",
+      "visitors": 17500,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-d04bbdab12ea",
+      "facility": "tokyo-big-sight",
+      "title": "第4回 SPEXA -SPACE BUSINESS EXPO-",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-12",
+          "end": "2027-05-14"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:00",
+      "venue": "南1-4ホール",
+      "audience": "business",
+      "description": "宇宙ビジネスに関するすべてが集まる展示会",
+      "imageUrl": null,
+      "url": "https://www.spexa.jp/tokyo/ja-jp.html",
+      "visitors": 10000,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-0fb56bea1555",
+      "facility": "tokyo-big-sight",
+      "title": "ビューティーワールド 東京",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-17",
+          "end": "2027-05-19"
+        }
+      ],
+      "times": {},
+      "timeNote": "5/17～18 10:00～18:00, 5/19 10:00～16:30",
+      "venue": "東1-8ホール",
+      "audience": "business",
+      "description": "国内外のビューティ業界が集う国際総合見本市",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26029101J.jpg",
+      "url": "https://beautyworld-japan.jp.messefrankfurt.com/tokyo/ja.html",
+      "visitors": 20000,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
       "id": "tokyo-garden-theater-6170",
       "facility": "tokyo-garden-theater",
       "title": "槇原敬之 Concert Tour 2027 “Constellations”",
@@ -10088,6 +10282,75 @@
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6170/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "tokyo-big-sight-81b81aef89f6",
+      "facility": "tokyo-big-sight",
+      "title": "HFE JAPAN 2027[エイチエフイー・ジャパン]第25回 健康／機能性食品素材展・会議",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-19",
+          "end": "2027-05-21"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:00",
+      "venue": "南1・2・4ホール",
+      "audience": "business",
+      "description": "健康・機能性食品素材関連企業が一堂に会する健康と食を科学する展示会と会議",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26008702J.jpg",
+      "url": "https://www.ifiajapan.com/",
+      "visitors": 7500,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-598ad95a7fc8",
+      "facility": "tokyo-big-sight",
+      "title": "ifia/HFE JAPAN 2027[アイフィア・ジャパン]第32回 国際食品素材/添加物展・会議",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-19",
+          "end": "2027-05-21"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:00",
+      "venue": "南1・2・4ホール",
+      "audience": "business",
+      "description": "食の安心、美味しさ、機能性の食品素材・添加物を取り扱う技術開発者が集う展示会会議",
+      "imageUrl": null,
+      "url": "https://www.ifiajapan.com/",
+      "visitors": 7500,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
+    },
+    {
+      "id": "tokyo-big-sight-9b794a7a51ef",
+      "facility": "tokyo-big-sight",
+      "title": "キャリタス就活フォーラム",
+      "performers": null,
+      "category": "fair",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-05-22",
+          "end": "2027-05-22"
+        }
+      ],
+      "times": {},
+      "timeNote": "11:00-17:00",
+      "venue": "東1-3ホール",
+      "audience": "general",
+      "description": "インターンシップ・キャリア合同企業説明会",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26010701J.jpg",
+      "url": "https://job.career-tasu.jp/event/",
+      "visitors": 18000,
+      "firstSeenAt": "2026-12-01T09:51:58.945Z"
     },
     {
       "id": "toyota-arena-tokyo-egpczdk2ft",
