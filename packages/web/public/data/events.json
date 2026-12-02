@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T23:43:21.893Z",
+  "generatedAt": "2026-12-02T16:43:53.131Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-01T23:43:21.893Z",
-      "lastSuccessAt": "2026-12-01T23:43:21.893Z",
+      "checkedAt": "2026-12-02T16:43:53.131Z",
+      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
       "eventCount": 27,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-01T23:43:21.893Z",
-      "lastSuccessAt": "2026-12-01T23:43:21.893Z",
-      "eventCount": 53,
+      "checkedAt": "2026-12-02T16:43:53.131Z",
+      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-01T23:43:21.893Z",
-      "lastSuccessAt": "2026-12-01T23:43:21.893Z",
-      "eventCount": 26,
+      "checkedAt": "2026-12-02T16:43:53.131Z",
+      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "eventCount": 25,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-01T23:43:21.893Z",
-      "lastSuccessAt": "2026-12-01T23:43:21.893Z",
-      "eventCount": 100,
+      "checkedAt": "2026-12-02T16:43:53.131Z",
+      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "eventCount": 99,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-01T23:43:21.893Z",
-      "lastSuccessAt": "2026-12-01T23:43:21.893Z",
+      "checkedAt": "2026-12-02T16:43:53.131Z",
+      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
       "eventCount": 177,
       "message": null
     }
@@ -66,15 +66,6 @@
     "2028-01-01": "元日"
   },
   "days": {
-    "2026-11-01": {
-      "level": 2,
-      "visitors": 28700,
-      "byFacility": {
-        "ariake-arena": 13500,
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 8000
-      }
-    },
     "2026-11-02": {
       "level": 1,
       "visitors": 7200,
@@ -1519,32 +1510,6 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
-      "id": "ariake-arena-331",
-      "facility": "ariake-arena",
-      "title": "Mr.Children Tour 2026 “Saturday in the park”",
-      "performers": "Mr.Children",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-10-31",
-          "end": "2026-11-01"
-        }
-      ],
-      "times": {
-        "2026-10-31": "開場 16:00 / 開演 17:00",
-        "2026-11-01": "開場 15:00 / 開演 16:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdWtCIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--26ada7636765aad240d7dec7e0c3b973cd4dfe93/Web%E7%94%A8_Mr.Children.jpg",
-      "url": "https://tour.mrchildren.jp/",
-      "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
       "id": "ariake-garden-4900",
       "facility": "ariake-garden",
       "title": "ARIAKE GARDEN Winter Illuminations",
@@ -1611,57 +1576,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/10/HP%E3%83%90%E3%83%8A%E3%83%BC%EF%BC%88%E3%82%B0%E3%83%AB%E3%83%A1%EF%BC%89-1280%C3%97960-768x576.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5079/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5472",
-      "facility": "tokyo-garden-theater",
-      "title": "A.B.C-Z Concert Tour 2026 The Way of L.O.V-E",
-      "performers": "A.B.C-Z",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-10-31",
-          "end": "2026-11-01"
-        }
-      ],
-      "times": {
-        "2026-10-31": "開場 17:00 / 開演 18:00",
-        "2026-11-01": "開場 16:00 / 開演 17:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E6%96%B0%E3%83%AD%E3%82%B4_v1006.jpeg",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5472/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-4d_fykwgt",
-      "facility": "toyota-arena-tokyo",
-      "title": "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 宇都宮ブレックス",
-      "performers": null,
-      "category": "sports",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-01",
-          "end": "2026-11-01"
-        }
-      ],
-      "times": {
-        "2026-11-01": "TIPOFF：15:05"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/cc741971c93b42c182e80d7d4c4f6270/20261031-1101_%E3%82%A2%E3%83%AB%E3%83%90%E3%83%AB%E3%82%AFvs%E5%AE%87%E9%83%BD%E5%AE%AE%E3%83%96%E3%83%AC%E3%83%83%E3%82%AF%E3%82%B9.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/4d_fykwgt/",
-      "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
