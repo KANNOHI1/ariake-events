@@ -24,7 +24,7 @@
 
 ```
 各施設の公式サイト
-      │  1日2回（日本時間 06:07 / 14:07）GitHub Actions が取得
+      │  1日2回 GitHub Actions が取得（予約は日本時間 06:07 / 14:07。実際の開始は数時間遅れる）
       ▼
 packages/scraper ──► packages/web/public/data/events.json ──► packages/web ──► Cloudflare Pages
    取得・検査・統合          （コミットして履歴を残す）           静的サイト
