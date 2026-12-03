@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T16:43:53.131Z",
+  "generatedAt": "2026-12-03T04:50:33.297Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-02T16:43:53.131Z",
-      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "checkedAt": "2026-12-03T04:50:33.297Z",
+      "lastSuccessAt": "2026-12-03T04:50:33.297Z",
       "eventCount": 27,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-02T16:43:53.131Z",
-      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "checkedAt": "2026-12-03T04:50:33.297Z",
+      "lastSuccessAt": "2026-12-03T04:50:33.297Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-02T16:43:53.131Z",
-      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "checkedAt": "2026-12-03T04:50:33.297Z",
+      "lastSuccessAt": "2026-12-03T04:50:33.297Z",
       "eventCount": 25,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-02T16:43:53.131Z",
-      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
+      "checkedAt": "2026-12-03T04:50:33.297Z",
+      "lastSuccessAt": "2026-12-03T04:50:33.297Z",
       "eventCount": 99,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-02T16:43:53.131Z",
-      "lastSuccessAt": "2026-12-02T16:43:53.131Z",
-      "eventCount": 177,
+      "checkedAt": "2026-12-03T04:50:33.297Z",
+      "lastSuccessAt": "2026-12-03T04:50:33.297Z",
+      "eventCount": 178,
       "message": null
     }
   ],
@@ -3037,6 +3037,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-big-sight-6cbef7fb01f5",
+      "facility": "tokyo-big-sight",
+      "title": "第9回 スマートホームEXPO [東京]",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-02",
+          "end": "2026-12-04"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:00",
+      "venue": "西1・2ホール、南1-4ホール",
+      "audience": "business",
+      "description": "IoT住宅設備、スマートロック、セキュリティ設備、ZEH設備などが出展",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/25012605J.jpg",
+      "url": "https://www.japan-build.jp/hub/ja-jp/about/home.html",
+      "visitors": 15000,
+      "firstSeenAt": "2026-12-03T04:50:33.297Z"
+    },
+    {
       "id": "tokyo-big-sight-851095b32bce",
       "facility": "tokyo-big-sight",
       "title": "第9回 建物リニューアルEXPO [東京]",
@@ -4677,7 +4700,7 @@
         }
       ],
       "times": {},
-      "timeNote": null,
+      "timeNote": "10:30-15:00",
       "venue": "東1-3・7・8ホール、西1・2ホール",
       "audience": "general",
       "description": "同人誌即売会",
