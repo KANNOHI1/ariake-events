@@ -50,3 +50,6 @@ output/
 
 # personal memory (HK)
 memory
+
+# conversation logs written by /save (HK) — this repository is public, never commit them
+claude_logs
