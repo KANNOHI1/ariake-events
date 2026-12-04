@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-03T20:58:31.751Z",
+  "generatedAt": "2026-12-04T05:52:02.083Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-03T20:58:31.751Z",
-      "lastSuccessAt": "2026-12-03T20:58:31.751Z",
-      "eventCount": 28,
+      "checkedAt": "2026-12-04T05:52:02.083Z",
+      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
+      "eventCount": 32,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-03T20:58:31.751Z",
-      "lastSuccessAt": "2026-12-03T20:58:31.751Z",
+      "checkedAt": "2026-12-04T05:52:02.083Z",
+      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-03T20:58:31.751Z",
-      "lastSuccessAt": "2026-12-03T20:58:31.751Z",
+      "checkedAt": "2026-12-04T05:52:02.083Z",
+      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
       "eventCount": 25,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-03T20:58:31.751Z",
-      "lastSuccessAt": "2026-12-03T20:58:31.751Z",
-      "eventCount": 99,
+      "checkedAt": "2026-12-04T05:52:02.083Z",
+      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
+      "eventCount": 100,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-03T20:58:31.751Z",
-      "lastSuccessAt": "2026-12-03T20:58:31.751Z",
+      "checkedAt": "2026-12-04T05:52:02.083Z",
+      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
       "eventCount": 178,
       "message": null
     }
@@ -501,29 +501,40 @@
     },
     "2027-01-01": {
       "level": 1,
-      "visitors": 8000,
+      "visitors": 10000,
       "byFacility": {
+        "ariake-garden": 2000,
         "toyota-arena-tokyo": 8000
+      }
+    },
+    "2027-01-02": {
+      "level": 0,
+      "visitors": 2000,
+      "byFacility": {
+        "ariake-garden": 2000
       }
     },
     "2027-01-03": {
       "level": 1,
-      "visitors": 8000,
+      "visitors": 10000,
       "byFacility": {
+        "ariake-garden": 2000,
         "toyota-arena-tokyo": 8000
       }
     },
     "2027-01-04": {
       "level": 1,
-      "visitors": 7200,
+      "visitors": 8200,
       "byFacility": {
+        "ariake-garden": 1000,
         "tokyo-garden-theater": 7200
       }
     },
     "2027-01-05": {
       "level": 1,
-      "visitors": 8000,
+      "visitors": 9000,
       "byFacility": {
+        "ariake-garden": 1000,
         "toyota-arena-tokyo": 8000
       }
     },
@@ -546,10 +557,11 @@
     },
     "2027-01-11": {
       "level": 2,
-      "visitors": 20700,
+      "visitors": 29700,
       "byFacility": {
         "ariake-arena": 13500,
-        "tokyo-garden-theater": 7200
+        "tokyo-garden-theater": 7200,
+        "toyota-arena-tokyo": 9000
       }
     },
     "2027-01-14": {
@@ -5083,6 +5095,98 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-garden-5661",
+      "facility": "ariake-garden",
+      "title": "新春！もちつき体験",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-03"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%82%82%E3%81%A1%E3%81%A4%E3%81%8D%E4%BD%93%E9%A8%93-768x432.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5661/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-04T05:52:02.083Z"
+    },
+    {
+      "id": "ariake-garden-5961",
+      "facility": "ariake-garden",
+      "title": "新春300本引き",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-03"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E6%96%B0%E6%98%A5300%E6%9C%AC%E5%BC%95%E3%81%8D-768x432.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5961/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-04T05:52:02.083Z"
+    },
+    {
+      "id": "ariake-garden-5954",
+      "facility": "ariake-garden",
+      "title": "有明ガーデン新春特別イベント",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-05"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E5%B9%B4%E5%A7%8B%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5954/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-04T05:52:02.083Z"
+    },
+    {
+      "id": "ariake-garden-5968",
+      "facility": "ariake-garden",
+      "title": "有明ガーデン神社",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-01",
+          "end": "2027-01-05"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E6%9C%89%E6%98%8E%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E7%A5%9E%E7%A4%BE-1-768x432.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5968/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-04T05:52:02.083Z"
+    },
+    {
       "id": "toyota-arena-tokyo-scf80u2q7",
       "facility": "toyota-arena-tokyo",
       "title": "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 群馬クレインサンダーズ",
@@ -5308,6 +5412,31 @@
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5573/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "toyota-arena-tokyo-26ehgfiip",
+      "facility": "toyota-arena-tokyo",
+      "title": "PRIME VIDEO BOXING 17",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-11",
+          "end": "2027-01-11"
+        }
+      ],
+      "times": {
+        "2027-01-11": "開場 15:00 第1試合開始 16:00予定"
+      },
+      "timeNote": null,
+      "venue": "MAIN ARENA",
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.toyota-arena-tokyo.jp/_next/static/media/img_noimage.c091846e.jpg",
+      "url": "https://www.toyota-arena-tokyo.jp/events/26ehgfiip/",
+      "visitors": 9000,
+      "firstSeenAt": "2026-12-04T05:52:02.083Z"
     },
     {
       "id": "tokyo-garden-theater-6038",
@@ -5827,7 +5956,7 @@
       "venue": "MAIN ARENA",
       "audience": null,
       "description": null,
-      "imageUrl": "https://www.toyota-arena-tokyo.jp/_next/static/media/img_noimage.c091846e.jpg",
+      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/79865c8b06234568b912ac189b38ff48/20270130_Roselia.jpg?w=640&q=75&fm=webp",
       "url": "https://www.toyota-arena-tokyo.jp/events/s86zib_3e4/",
       "visitors": 9000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
