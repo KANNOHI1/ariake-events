@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T05:52:02.083Z",
+  "generatedAt": "2026-12-04T10:36:38.749Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-04T05:52:02.083Z",
-      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
-      "eventCount": 32,
+      "checkedAt": "2026-12-04T10:36:38.749Z",
+      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
+      "eventCount": 33,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-04T05:52:02.083Z",
-      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
+      "checkedAt": "2026-12-04T10:36:38.749Z",
+      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-04T05:52:02.083Z",
-      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
-      "eventCount": 25,
+      "checkedAt": "2026-12-04T10:36:38.749Z",
+      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
+      "eventCount": 27,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-04T05:52:02.083Z",
-      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
+      "checkedAt": "2026-12-04T10:36:38.749Z",
+      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
       "eventCount": 100,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-04T05:52:02.083Z",
-      "lastSuccessAt": "2026-12-04T05:52:02.083Z",
+      "checkedAt": "2026-12-04T10:36:38.749Z",
+      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
       "eventCount": 178,
       "message": null
     }
@@ -343,16 +343,18 @@
     },
     "2026-12-11": {
       "level": 2,
-      "visitors": 39500,
+      "visitors": 40000,
       "byFacility": {
+        "ariake-garden": 500,
         "toyota-arena-tokyo": 8000,
         "tokyo-big-sight": 31500
       }
     },
     "2026-12-12": {
       "level": 3,
-      "visitors": 52700,
+      "visitors": 53200,
       "byFacility": {
+        "ariake-garden": 500,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000,
@@ -361,8 +363,9 @@
     },
     "2026-12-13": {
       "level": 2,
-      "visitors": 28700,
+      "visitors": 29200,
       "byFacility": {
+        "ariake-garden": 500,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -492,11 +495,25 @@
         "toyota-arena-tokyo": 9000
       }
     },
+    "2026-12-29": {
+      "level": 1,
+      "visitors": 13500,
+      "byFacility": {
+        "ariake-arena": 13500
+      }
+    },
     "2026-12-30": {
       "level": 1,
       "visitors": 14400,
       "byFacility": {
         "tokyo-garden-theater": 14400
+      }
+    },
+    "2026-12-31": {
+      "level": 1,
+      "visitors": 13500,
+      "byFacility": {
+        "ariake-arena": 13500
       }
     },
     "2027-01-01": {
@@ -3560,6 +3577,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-garden-5992",
+      "facility": "ariake-garden",
+      "title": "UCC おうちでハンドドリップしよう ワークショップ",
+      "performers": null,
+      "category": "kids",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-11",
+          "end": "2026-12-13"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/11/Ariake_Top_1280x960px_A-768x576.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5992/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-04T10:36:38.749Z"
+    },
+    {
       "id": "toyota-arena-tokyo-o26sz-gdw_he",
       "facility": "toyota-arena-tokyo",
       "title": "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND5",
@@ -5070,6 +5110,31 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-arena-373",
+      "facility": "ariake-arena",
+      "title": "STARZ 2026",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-29"
+        }
+      ],
+      "times": {
+        "2026-12-29": "開場 13:00 / 開演14:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBandDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--8377a22790ee9feca38dbff10968cdec08ae44d0/no-image-banner.jpg",
+      "url": "https://rapstar-abema.com/",
+      "visitors": 13500,
+      "firstSeenAt": "2026-12-04T10:36:38.749Z"
+    },
+    {
       "id": "tokyo-garden-theater-6031",
       "facility": "tokyo-garden-theater",
       "title": "DAIBAKUSHOW 2026",
@@ -5093,6 +5158,31 @@
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6031/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-arena-372",
+      "facility": "ariake-arena",
+      "title": "第10回 ももいろ歌合戦",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-31",
+          "end": "2026-12-31"
+        }
+      ],
+      "times": {
+        "2026-12-31": "開場11:30 / 開演13:00 / 20:30 終演予定"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBanNDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--88b5d0d51afae17ef36a476e4c49c648978eadcd/%E7%94%BB%E5%83%8F1.jpg",
+      "url": "https://www.momoclo.net/archives/news/251221_01",
+      "visitors": 13500,
+      "firstSeenAt": "2026-12-04T10:36:38.749Z"
     },
     {
       "id": "ariake-garden-5661",
