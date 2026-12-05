@@ -1,50 +1,49 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T10:36:38.749Z",
+  "generatedAt": "2026-12-05T02:51:58.822Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-04T10:36:38.749Z",
-      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
-      "eventCount": 33,
+      "checkedAt": "2026-12-05T02:51:58.822Z",
+      "lastSuccessAt": "2026-12-05T02:51:58.822Z",
+      "eventCount": 34,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-04T10:36:38.749Z",
-      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
-      "eventCount": 52,
+      "checkedAt": "2026-12-05T02:51:58.822Z",
+      "lastSuccessAt": "2026-12-05T02:51:58.822Z",
+      "eventCount": 51,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-04T10:36:38.749Z",
-      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
-      "eventCount": 27,
+      "checkedAt": "2026-12-05T02:51:58.822Z",
+      "lastSuccessAt": "2026-12-05T02:51:58.822Z",
+      "eventCount": 26,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-04T10:36:38.749Z",
-      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
-      "eventCount": 100,
+      "checkedAt": "2026-12-05T02:51:58.822Z",
+      "lastSuccessAt": "2026-12-05T02:51:58.822Z",
+      "eventCount": 99,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-04T10:36:38.749Z",
-      "lastSuccessAt": "2026-12-04T10:36:38.749Z",
+      "checkedAt": "2026-12-05T02:51:58.822Z",
+      "lastSuccessAt": "2026-12-05T02:51:58.822Z",
       "eventCount": 178,
       "message": null
     }
   ],
   "holidays": {
-    "2026-11-03": "文化の日",
     "2026-11-23": "勤労感謝の日",
     "2027-01-01": "元日",
     "2027-01-11": "成人の日",
@@ -66,15 +65,6 @@
     "2028-01-01": "元日"
   },
   "days": {
-    "2026-11-03": {
-      "level": 2,
-      "visitors": 29700,
-      "byFacility": {
-        "tokyo-garden-theater": 7200,
-        "ariake-arena": 13500,
-        "toyota-arena-tokyo": 9000
-      }
-    },
     "2026-11-06": {
       "level": 1,
       "visitors": 16200,
@@ -1606,82 +1596,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/10/HP%E3%83%90%E3%83%8A%E3%83%BC%EF%BC%88%E3%82%B0%E3%83%AB%E3%83%A1%EF%BC%89-1280%C3%97960-768x576.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5079/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5557",
-      "facility": "tokyo-garden-theater",
-      "title": "CNBLUE AUTUMN TOUR 2026 -FULL CIRCLE-",
-      "performers": "CNBLUE",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-02",
-          "end": "2026-11-03"
-        }
-      ],
-      "times": {
-        "2026-11-02": "開場 18:00 / 開演 19:00",
-        "2026-11-03": "開場 15:00 / 開演 16:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/HP%E6%9D%B1%E4%BA%AC%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E3%82%B7%E3%82%A2%E3%82%BF%E3%83%BC-%E3%83%AD%E3%82%B4-3.png",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5557/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "ariake-arena-343",
-      "facility": "ariake-arena",
-      "title": "BALLISTIK BOYZ ARENA LIVE 2026 \"BEAT BLAST Z\" ～Our Place～",
-      "performers": "BALLISTIK BOYZ",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-03",
-          "end": "2026-11-03"
-        }
-      ],
-      "times": {
-        "2026-11-03": "開場 16:00 / 開演 17:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBaWdDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--72fa18233626f11e30f80c8885260546849be9ff/Web%E7%94%A8_B2_NEW_ol.jpg",
-      "url": "https://m.tribe-m.jp/artist/index/195",
-      "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-viek7ay6oy",
-      "facility": "toyota-arena-tokyo",
-      "title": "SUNTOWN- THE SECOND -",
-      "performers": "The BONEZ",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-03",
-          "end": "2026-11-03"
-        }
-      ],
-      "times": {
-        "2026-11-03": "開場16:30 開演18:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/feece8f5efeb450cba2ab9c4075a32ba/f5aa164d-6792-4e55-8c2b-e404efe70399.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/viek7ay6oy/",
-      "visitors": 9000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
@@ -3824,6 +3738,29 @@
       "url": "https://saucydog.jp/feature/arenatour_2026_2027",
       "visitors": 13500,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-garden-5895",
+      "facility": "ariake-garden",
+      "title": "CLAN QUEEN × 有明ガーデン コラボキャンペーン",
+      "performers": null,
+      "category": "shop",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-15",
+          "end": "2026-12-18"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%80%90CLAN-QUEEN%E3%80%91%E3%82%B3%E3%83%A9%E3%83%9CKV_1203-768x432.png",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/5895/",
+      "visitors": null,
+      "firstSeenAt": "2026-12-05T02:51:58.822Z"
     },
     {
       "id": "tokyo-garden-theater-6047",
