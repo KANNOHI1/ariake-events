@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T14:12:36.040Z",
+  "generatedAt": "2026-12-06T02:14:44.267Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-05T14:12:36.040Z",
-      "lastSuccessAt": "2026-12-05T14:12:36.040Z",
+      "checkedAt": "2026-12-06T02:14:44.267Z",
+      "lastSuccessAt": "2026-12-06T02:14:44.267Z",
       "eventCount": 34,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-05T14:12:36.040Z",
-      "lastSuccessAt": "2026-12-05T14:12:36.040Z",
+      "checkedAt": "2026-12-06T02:14:44.267Z",
+      "lastSuccessAt": "2026-12-06T02:14:44.267Z",
       "eventCount": 51,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-05T14:12:36.040Z",
-      "lastSuccessAt": "2026-12-05T14:12:36.040Z",
+      "checkedAt": "2026-12-06T02:14:44.267Z",
+      "lastSuccessAt": "2026-12-06T02:14:44.267Z",
       "eventCount": 26,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-05T14:12:36.040Z",
-      "lastSuccessAt": "2026-12-05T14:12:36.040Z",
+      "checkedAt": "2026-12-06T02:14:44.267Z",
+      "lastSuccessAt": "2026-12-06T02:14:44.267Z",
       "eventCount": 99,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-05T14:12:36.040Z",
-      "lastSuccessAt": "2026-12-05T14:12:36.040Z",
+      "checkedAt": "2026-12-06T02:14:44.267Z",
+      "lastSuccessAt": "2026-12-06T02:14:44.267Z",
       "eventCount": 178,
       "message": null
     }
@@ -62,7 +62,8 @@
     "2027-10-11": "スポーツの日",
     "2027-11-03": "文化の日",
     "2027-11-23": "勤労感謝の日",
-    "2028-01-01": "元日"
+    "2028-01-01": "元日",
+    "2028-01-10": "成人の日"
   },
   "days": {
     "2026-11-06": {
