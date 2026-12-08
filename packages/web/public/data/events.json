@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T16:51:51.717Z",
+  "generatedAt": "2026-12-08T07:04:02.633Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-07T16:51:51.717Z",
-      "lastSuccessAt": "2026-12-07T16:51:51.717Z",
-      "eventCount": 35,
+      "checkedAt": "2026-12-08T07:04:02.633Z",
+      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "eventCount": 37,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-07T16:51:51.717Z",
-      "lastSuccessAt": "2026-12-07T16:51:51.717Z",
+      "checkedAt": "2026-12-08T07:04:02.633Z",
+      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
       "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-07T16:51:51.717Z",
-      "lastSuccessAt": "2026-12-07T16:51:51.717Z",
-      "eventCount": 26,
+      "checkedAt": "2026-12-08T07:04:02.633Z",
+      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-07T16:51:51.717Z",
-      "lastSuccessAt": "2026-12-07T16:51:51.717Z",
-      "eventCount": 98,
+      "checkedAt": "2026-12-08T07:04:02.633Z",
+      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "eventCount": 99,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-07T16:51:51.717Z",
-      "lastSuccessAt": "2026-12-07T16:51:51.717Z",
+      "checkedAt": "2026-12-08T07:04:02.633Z",
+      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
       "eventCount": 179,
       "message": null
     }
@@ -335,9 +335,9 @@
     },
     "2026-12-12": {
       "level": 3,
-      "visitors": 53200,
+      "visitors": 54700,
       "byFacility": {
-        "ariake-garden": 500,
+        "ariake-garden": 2000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000,
@@ -346,9 +346,9 @@
     },
     "2026-12-13": {
       "level": 2,
-      "visitors": 29200,
+      "visitors": 30700,
       "byFacility": {
-        "ariake-garden": 500,
+        "ariake-garden": 2000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -919,24 +919,27 @@
       }
     },
     "2027-03-12": {
-      "level": 1,
-      "visitors": 30000,
+      "level": 2,
+      "visitors": 43500,
       "byFacility": {
+        "ariake-arena": 13500,
         "tokyo-big-sight": 30000
       }
     },
     "2027-03-13": {
-      "level": 1,
-      "visitors": 15200,
+      "level": 2,
+      "visitors": 28700,
       "byFacility": {
+        "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
       }
     },
     "2027-03-14": {
       "level": 2,
-      "visitors": 21200,
+      "visitors": 34700,
       "byFacility": {
+        "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000,
         "tokyo-big-sight": 6000
@@ -1118,17 +1121,19 @@
       }
     },
     "2027-04-10": {
-      "level": 1,
-      "visitors": 16200,
+      "level": 2,
+      "visitors": 29700,
       "byFacility": {
         "tokyo-garden-theater": 7200,
+        "ariake-arena": 13500,
         "toyota-arena-tokyo": 9000
       }
     },
     "2027-04-11": {
-      "level": 1,
-      "visitors": 9000,
+      "level": 2,
+      "visitors": 22500,
       "byFacility": {
+        "ariake-arena": 13500,
         "toyota-arena-tokyo": 9000
       }
     },
@@ -1333,6 +1338,13 @@
       "visitors": 8000,
       "byFacility": {
         "toyota-arena-tokyo": 8000
+      }
+    },
+    "2027-06-06": {
+      "level": 1,
+      "visitors": 9000,
+      "byFacility": {
+        "toyota-arena-tokyo": 9000
       }
     },
     "2027-06-23": {
@@ -3508,6 +3520,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-garden-6164",
+      "facility": "ariake-garden",
+      "title": "｜リリースイベント｜山﨑夢羽",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-12",
+          "end": "2026-12-12"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E5%B1%B1%EF%A8%91%E5%A4%A2%E7%BE%BD.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6164/",
+      "visitors": 1500,
+      "firstSeenAt": "2026-12-08T07:04:02.633Z"
+    },
+    {
       "id": "ariake-garden-5249",
       "facility": "ariake-garden",
       "title": "クリスマス＆お正月ワークショップ「ブーケデザイン」",
@@ -3630,6 +3665,29 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/9lc6yamwrp9o/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-garden-6163",
+      "facility": "ariake-garden",
+      "title": "｜リリースイベント｜フルコース",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-13",
+          "end": "2026-12-13"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%83%95%E3%83%AB%E3%82%B3%E3%83%BC%E3%82%B9-768x573.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6163/",
+      "visitors": 1500,
+      "firstSeenAt": "2026-12-08T07:04:02.633Z"
     },
     {
       "id": "toyota-arena-tokyo-c9r04ydfs",
@@ -7644,6 +7702,33 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-arena-374",
+      "facility": "ariake-arena",
+      "title": "『2027 ZEROBASEONE WORLD TOUR [INTO THE V] IN TOKYO』",
+      "performers": "ZEROBASEONE",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-03-12",
+          "end": "2027-03-14"
+        }
+      ],
+      "times": {
+        "2027-03-12": "開場 18:00 / 開演 19:00",
+        "2027-03-13": "開場 17:00 / 開演 18:00",
+        "2027-03-14": "開場 15:00 / 開演 16:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBajBDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--35464a97b3c33f6bd33242b3c8a7fab3b044190b/%E7%94%BB%E5%83%8F1.png",
+      "url": "https://cf.zerobaseone.jp/feature/2027zwt_intothev",
+      "visitors": 13500,
+      "firstSeenAt": "2026-12-08T07:04:02.633Z"
+    },
+    {
       "id": "tokyo-garden-theater-5548",
       "facility": "tokyo-garden-theater",
       "title": "ユニコーン2026-2027ツアー「こえてたあ」",
@@ -9288,6 +9373,32 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-arena-375",
+      "facility": "ariake-arena",
+      "title": "STARGLOW 1st Arena Tour 2027 Aurora - The Dawn -",
+      "performers": "STARGLOW",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-04-10",
+          "end": "2027-04-11"
+        }
+      ],
+      "times": {
+        "2027-04-10": "開場 16:00／開演 17:00",
+        "2027-04-11": "開場 15:00／開演 16:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBajRDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--43f8892661eaf3ab93a22fbc66ca3f457e774b74/%E2%98%85-Arena-Tour_The-Dawn_thum-scaled.png",
+      "url": "https://starglow.tokyo/special/tour2027aurora/",
+      "visitors": 13500,
+      "firstSeenAt": "2026-12-08T07:04:02.633Z"
+    },
+    {
       "id": "toyota-arena-tokyo-al11upeais7",
       "facility": "toyota-arena-tokyo",
       "title": "ゲンカイエキスポ",
@@ -10476,6 +10587,29 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/egpczdk2ft/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "toyota-arena-tokyo-z6twoi7jifv",
+      "facility": "toyota-arena-tokyo",
+      "title": "うたの☆プリンスさまっ♪ Angel Meeting HE★VENS HOME",
+      "performers": "緑川 光（鳳 瑛一 役）/ 小野大輔（皇 綺羅 役）/ 代永 翼（帝 ナギ 役）/ 内田雄馬（鳳 瑛二 役）/ 高橋英則（桐生院ヴァン 役）/ 木村良平（日向大和 役）/ 山下大輝（天草シオン 役）",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-06-06",
+          "end": "2027-06-06"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": "MAIN ARENA",
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/539c45d6f00645368301159f352188da/20270606_%E3%81%86%E3%81%9F%E3%81%AE%E2%98%86%E3%83%97%E3%83%AA%E3%83%B3%E3%82%B9%E3%81%95%E3%81%BE%E3%81%A3.jpg?w=640&q=75&fm=webp",
+      "url": "https://www.toyota-arena-tokyo.jp/events/z6twoi7jifv/",
+      "visitors": 9000,
+      "firstSeenAt": "2026-12-08T07:04:02.633Z"
     },
     {
       "id": "toyota-arena-tokyo-2udhwstqmpv",
