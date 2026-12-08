@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T07:04:02.633Z",
+  "generatedAt": "2026-12-08T16:33:34.751Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-08T07:04:02.633Z",
-      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "checkedAt": "2026-12-08T16:33:34.751Z",
+      "lastSuccessAt": "2026-12-08T16:33:34.751Z",
       "eventCount": 37,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-08T07:04:02.633Z",
-      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
-      "eventCount": 50,
+      "checkedAt": "2026-12-08T16:33:34.751Z",
+      "lastSuccessAt": "2026-12-08T16:33:34.751Z",
+      "eventCount": 51,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-08T07:04:02.633Z",
-      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "checkedAt": "2026-12-08T16:33:34.751Z",
+      "lastSuccessAt": "2026-12-08T16:33:34.751Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-08T07:04:02.633Z",
-      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
-      "eventCount": 99,
+      "checkedAt": "2026-12-08T16:33:34.751Z",
+      "lastSuccessAt": "2026-12-08T16:33:34.751Z",
+      "eventCount": 98,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-08T07:04:02.633Z",
-      "lastSuccessAt": "2026-12-08T07:04:02.633Z",
+      "checkedAt": "2026-12-08T16:33:34.751Z",
+      "lastSuccessAt": "2026-12-08T16:33:34.751Z",
       "eventCount": 179,
       "message": null
     }
@@ -66,15 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-07": {
-      "level": 2,
-      "visitors": 28700,
-      "byFacility": {
-        "ariake-arena": 13500,
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 8000
-      }
-    },
     "2026-11-08": {
       "level": 2,
       "visitors": 28700,
@@ -538,6 +529,13 @@
         "toyota-arena-tokyo": 8000
       }
     },
+    "2027-01-08": {
+      "level": 1,
+      "visitors": 7200,
+      "byFacility": {
+        "tokyo-garden-theater": 7200
+      }
+    },
     "2027-01-09": {
       "level": 1,
       "visitors": 16200,
@@ -881,9 +879,10 @@
     },
     "2027-03-06": {
       "level": 2,
-      "visitors": 21500,
+      "visitors": 28700,
       "byFacility": {
         "ariake-arena": 13500,
+        "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
       }
     },
@@ -1429,7 +1428,7 @@
       "periods": [
         {
           "start": "2024-09-23",
-          "end": "2026-12-27"
+          "end": "2027-12-27"
         }
       ],
       "times": {},
@@ -1627,56 +1626,6 @@
       "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBdjBCIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--95793c3e8f49bcd4a0389722a1dbc05447d08bfb/%E7%94%BB%E5%83%8F.png",
       "url": "https://m.tribe-m.jp/artist/index/37",
       "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5963",
-      "facility": "tokyo-garden-theater",
-      "title": "LARME FES’26",
-      "performers": "FRUITS ZIPPER / CANDY TUNE / SWEET STEADY / CUTIE STREET / ME:I / きゅるりんってしてみて / PiKi / 長浜広奈 / なえなの",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-07",
-          "end": "2026-11-07"
-        }
-      ],
-      "times": {
-        "2026-11-07": "開場 14:30 / 開演 16:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/1107_LARME%E3%83%95%E3%82%A7%E3%82%B9_KV.jpg",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5963/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-gy3i34l_hd63",
-      "facility": "toyota-arena-tokyo",
-      "title": "りそなグループ B.LEAGUE 2026-27 東京サンロッカーズ vs 京都ハンナリーズ",
-      "performers": null,
-      "category": "sports",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-07",
-          "end": "2026-11-07"
-        }
-      ],
-      "times": {
-        "2026-11-07": "TIPOFF：17:05"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/6f05da2948594460ae65534d354afc44/261107_SRvs%E4%BA%AC%E9%83%BD.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/gy3i34l_hd63/",
-      "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
@@ -5338,6 +5287,31 @@
       "firstSeenAt": "2026-12-07T16:51:51.717Z"
     },
     {
+      "id": "tokyo-garden-theater-6238",
+      "facility": "tokyo-garden-theater",
+      "title": "2026 BoA the LIVE FINALE",
+      "performers": "BoA",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-08",
+          "end": "2027-01-08"
+        }
+      ],
+      "times": {
+        "2027-01-08": "開場 18:30 / 開演 19:30"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/BoA_poster_%E4%B8%AD-scaled.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6238/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-08T16:33:34.751Z"
+    },
+    {
       "id": "tokyo-garden-theater-4872",
       "facility": "tokyo-garden-theater",
       "title": "REBECCA『Cosmic Autonomy Tour 2026-2027』",
@@ -7583,6 +7557,31 @@
       "url": "https://www.lovelive-anime.jp/yuigaoka/",
       "visitors": 13500,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "tokyo-garden-theater-6248",
+      "facility": "tokyo-garden-theater",
+      "title": "大東京茶会事件",
+      "performers": "Neru / そらる / まふまふ",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-03-06",
+          "end": "2027-03-06"
+        }
+      ],
+      "times": {
+        "2027-03-06": "開場 17:00 / 開演 18:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/neru_daitokyochakaijiken_KV_1920x1080px_261118-1.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6248/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-08T16:33:34.751Z"
     },
     {
       "id": "toyota-arena-tokyo-lr0oz4-iq0ni",
@@ -10325,7 +10324,7 @@
       "venue": null,
       "audience": null,
       "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/FRESH_%E3%82%A2%E3%83%BC%E5%86%99-scaled.jpg",
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E9%9B%86%E5%90%88-261009_i_2193_4_re02-scaled.jpg",
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5711/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
