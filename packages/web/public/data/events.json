@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T18:49:57.297Z",
+  "generatedAt": "2026-12-10T09:24:41.113Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-09T18:49:57.297Z",
-      "lastSuccessAt": "2026-12-09T18:49:57.297Z",
+      "checkedAt": "2026-12-10T09:24:41.113Z",
+      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
       "eventCount": 37,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-09T18:49:57.297Z",
-      "lastSuccessAt": "2026-12-09T18:49:57.297Z",
+      "checkedAt": "2026-12-10T09:24:41.113Z",
+      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
       "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-09T18:49:57.297Z",
-      "lastSuccessAt": "2026-12-09T18:49:57.297Z",
+      "checkedAt": "2026-12-10T09:24:41.113Z",
+      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-09T18:49:57.297Z",
-      "lastSuccessAt": "2026-12-09T18:49:57.297Z",
-      "eventCount": 97,
+      "checkedAt": "2026-12-10T09:24:41.113Z",
+      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
+      "eventCount": 98,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-09T18:49:57.297Z",
-      "lastSuccessAt": "2026-12-09T18:49:57.297Z",
+      "checkedAt": "2026-12-10T09:24:41.113Z",
+      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
       "eventCount": 179,
       "message": null
     }
@@ -392,10 +392,11 @@
       }
     },
     "2026-12-21": {
-      "level": 0,
-      "visitors": 500,
+      "level": 1,
+      "visitors": 9500,
       "byFacility": {
-        "ariake-garden": 500
+        "ariake-garden": 500,
+        "toyota-arena-tokyo": 9000
       }
     },
     "2026-12-22": {
@@ -4590,6 +4591,29 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/v_3srwc4474v/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "toyota-arena-tokyo-4g5ky9gmj8mt",
+      "facility": "toyota-arena-tokyo",
+      "title": "DAZN AWARDS 2026",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-21",
+          "end": "2026-12-21"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": "MAIN ARENA",
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/d57a6a6d56a44ac09b5c46d31b55cf2c/20261221%EF%BC%BFDAZNAWARDS.png?w=640&q=75&fm=webp",
+      "url": "https://www.toyota-arena-tokyo.jp/events/4g5ky9gmj8mt/",
+      "visitors": 9000,
+      "firstSeenAt": "2026-12-10T09:24:41.113Z"
     },
     {
       "id": "ariake-garden-5959",
@@ -10730,5 +10754,7 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     }
   ],
-  "pendingRemoval": []
+  "pendingRemoval": [
+    "tokyo-big-sight-97116c4512df"
+  ]
 }
