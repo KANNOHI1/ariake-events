@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-10T09:24:41.113Z",
+  "generatedAt": "2026-12-10T20:45:44.050Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-10T09:24:41.113Z",
-      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
+      "checkedAt": "2026-12-10T20:45:44.050Z",
+      "lastSuccessAt": "2026-12-10T20:45:44.050Z",
       "eventCount": 37,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-10T09:24:41.113Z",
-      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
+      "checkedAt": "2026-12-10T20:45:44.050Z",
+      "lastSuccessAt": "2026-12-10T20:45:44.050Z",
       "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-10T09:24:41.113Z",
-      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
+      "checkedAt": "2026-12-10T20:45:44.050Z",
+      "lastSuccessAt": "2026-12-10T20:45:44.050Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-10T09:24:41.113Z",
-      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
-      "eventCount": 98,
+      "checkedAt": "2026-12-10T20:45:44.050Z",
+      "lastSuccessAt": "2026-12-10T20:45:44.050Z",
+      "eventCount": 97,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-10T09:24:41.113Z",
-      "lastSuccessAt": "2026-12-10T09:24:41.113Z",
-      "eventCount": 179,
+      "checkedAt": "2026-12-10T20:45:44.050Z",
+      "lastSuccessAt": "2026-12-10T20:45:44.050Z",
+      "eventCount": 178,
       "message": null
     }
   ],
@@ -66,13 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-09": {
-      "level": 1,
-      "visitors": 8000,
-      "byFacility": {
-        "toyota-arena-tokyo": 8000
-      }
-    },
     "2026-11-10": {
       "level": 1,
       "visitors": 15200,
@@ -1594,31 +1587,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/10/HP%E3%83%90%E3%83%8A%E3%83%BC%EF%BC%88%E3%82%B0%E3%83%AB%E3%83%A1%EF%BC%89-1280%C3%97960-768x576.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5079/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-whevs9y2b8v",
-      "facility": "toyota-arena-tokyo",
-      "title": "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND3",
-      "performers": null,
-      "category": "sports",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-09",
-          "end": "2026-11-09"
-        }
-      ],
-      "times": {
-        "2026-11-09": "開場 17:30 / 開演 18:30"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/9dce6128088d49d0a9a9fc6c00ca6be7/D%E3%83%AA%E3%83%BC%E3%82%B02026-27%E3%82%B7%E3%83%BC%E3%82%BA%E3%83%B3.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/whevs9y2b8v/",
-      "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
@@ -9168,29 +9136,6 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
-      "id": "tokyo-big-sight-97116c4512df",
-      "facility": "tokyo-big-sight",
-      "title": "第4回 リユースビジネス EXPO【春】",
-      "performers": null,
-      "category": "expo",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2027-04-07",
-          "end": "2027-04-09"
-        }
-      ],
-      "times": {},
-      "timeNote": "10:00-17:00",
-      "venue": "西1-4ホール",
-      "audience": "business",
-      "description": "“リユースビジネス” をテーマにした展示会",
-      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26014410J.jpg",
-      "url": "https://www.fashion-tokyo.jp/hub/ja-jp/about/reuse.html",
-      "visitors": 10000,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
       "id": "tokyo-big-sight-c48f8bffb79c",
       "facility": "tokyo-big-sight",
       "title": "第5回 スポーツファッション EXPO【春】",
@@ -10754,7 +10699,5 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     }
   ],
-  "pendingRemoval": [
-    "tokyo-big-sight-97116c4512df"
-  ]
+  "pendingRemoval": []
 }
