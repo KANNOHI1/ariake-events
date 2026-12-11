@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T10:51:48.984Z",
+  "generatedAt": "2026-12-11T21:52:37.167Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-11T10:51:48.984Z",
-      "lastSuccessAt": "2026-12-11T10:51:48.984Z",
+      "checkedAt": "2026-12-11T21:52:37.167Z",
+      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
       "eventCount": 40,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-11T10:51:48.984Z",
-      "lastSuccessAt": "2026-12-11T10:51:48.984Z",
-      "eventCount": 50,
+      "checkedAt": "2026-12-11T21:52:37.167Z",
+      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "eventCount": 49,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-11T10:51:48.984Z",
-      "lastSuccessAt": "2026-12-11T10:51:48.984Z",
+      "checkedAt": "2026-12-11T21:52:37.167Z",
+      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-11T10:51:48.984Z",
-      "lastSuccessAt": "2026-12-11T10:51:48.984Z",
-      "eventCount": 97,
+      "checkedAt": "2026-12-11T21:52:37.167Z",
+      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "eventCount": 96,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-11T10:51:48.984Z",
-      "lastSuccessAt": "2026-12-11T10:51:48.984Z",
+      "checkedAt": "2026-12-11T21:52:37.167Z",
+      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
       "eventCount": 178,
       "message": null
     }
@@ -66,14 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-10": {
-      "level": 1,
-      "visitors": 15200,
-      "byFacility": {
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 8000
-      }
-    },
     "2026-11-11": {
       "level": 1,
       "visitors": 8000,
@@ -1594,56 +1586,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/10/HP%E3%83%90%E3%83%8A%E3%83%BC%EF%BC%88%E3%82%B0%E3%83%AB%E3%83%A1%EF%BC%89-1280%C3%97960-768x576.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5079/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5449",
-      "facility": "tokyo-garden-theater",
-      "title": "Asia 2026",
-      "performers": "Jason Mraz",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-10",
-          "end": "2026-11-10"
-        }
-      ],
-      "times": {
-        "2026-11-10": "開場 18:00 / 開演 19:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/jm-2026-tour_jpn_4-5_OsakaSold.png",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5449/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-9kxeyl0g8",
-      "facility": "toyota-arena-tokyo",
-      "title": "第一生命 D.LEAGUE 26-27 REGULAR SEASON ROUND3",
-      "performers": null,
-      "category": "sports",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-10",
-          "end": "2026-11-10"
-        }
-      ],
-      "times": {
-        "2026-11-10": "開場 17:30 / 開演 18:30"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/9dce6128088d49d0a9a9fc6c00ca6be7/D%E3%83%AA%E3%83%BC%E3%82%B02026-27%E3%82%B7%E3%83%BC%E3%82%BA%E3%83%B3.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/9kxeyl0g8/",
-      "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
