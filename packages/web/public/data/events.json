@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T21:52:37.167Z",
+  "generatedAt": "2026-12-12T10:58:11.273Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-11T21:52:37.167Z",
-      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "checkedAt": "2026-12-12T10:58:11.273Z",
+      "lastSuccessAt": "2026-12-12T10:58:11.273Z",
       "eventCount": 40,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-11T21:52:37.167Z",
-      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
-      "eventCount": 49,
+      "checkedAt": "2026-12-12T10:58:11.273Z",
+      "lastSuccessAt": "2026-12-12T10:58:11.273Z",
+      "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-11T21:52:37.167Z",
-      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "checkedAt": "2026-12-12T10:58:11.273Z",
+      "lastSuccessAt": "2026-12-12T10:58:11.273Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-11T21:52:37.167Z",
-      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "checkedAt": "2026-12-12T10:58:11.273Z",
+      "lastSuccessAt": "2026-12-12T10:58:11.273Z",
       "eventCount": 96,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-11T21:52:37.167Z",
-      "lastSuccessAt": "2026-12-11T21:52:37.167Z",
+      "checkedAt": "2026-12-12T10:58:11.273Z",
+      "lastSuccessAt": "2026-12-12T10:58:11.273Z",
       "eventCount": 178,
       "message": null
     }
@@ -342,8 +342,9 @@
     },
     "2026-12-17": {
       "level": 2,
-      "visitors": 41500,
+      "visitors": 48700,
       "byFacility": {
+        "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 9000,
         "tokyo-big-sight": 32500
       }
@@ -4311,6 +4312,31 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/tbnfsgc0cch3/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "tokyo-garden-theater-6253",
+      "facility": "tokyo-garden-theater",
+      "title": "Penthouse ONE MAN LIVE TOUR 2026 “Neon Garden”",
+      "performers": "Penthouse",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-17",
+          "end": "2026-12-17"
+        }
+      ],
+      "times": {
+        "2026-12-17": "開場 18:00 / 開演 19:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/cut1_0814A-scaled.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6253/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-12T10:58:11.273Z"
     },
     {
       "id": "toyota-arena-tokyo-yfoa4y1jwk",
