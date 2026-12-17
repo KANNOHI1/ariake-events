@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-17T01:45:15.813Z",
+  "generatedAt": "2026-12-17T11:35:31.451Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-17T01:45:15.813Z",
-      "lastSuccessAt": "2026-12-17T01:45:15.813Z",
+      "checkedAt": "2026-12-17T11:35:31.451Z",
+      "lastSuccessAt": "2026-12-17T11:35:31.451Z",
       "eventCount": 43,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-17T01:45:15.813Z",
-      "lastSuccessAt": "2026-12-17T01:45:15.813Z",
+      "checkedAt": "2026-12-17T11:35:31.451Z",
+      "lastSuccessAt": "2026-12-17T11:35:31.451Z",
       "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-17T01:45:15.813Z",
-      "lastSuccessAt": "2026-12-17T01:45:15.813Z",
+      "checkedAt": "2026-12-17T11:35:31.451Z",
+      "lastSuccessAt": "2026-12-17T11:35:31.451Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-17T01:45:15.813Z",
-      "lastSuccessAt": "2026-12-17T01:45:15.813Z",
+      "checkedAt": "2026-12-17T11:35:31.451Z",
+      "lastSuccessAt": "2026-12-17T11:35:31.451Z",
       "eventCount": 93,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-17T01:45:15.813Z",
-      "lastSuccessAt": "2026-12-17T01:45:15.813Z",
-      "eventCount": 178,
+      "checkedAt": "2026-12-17T11:35:31.451Z",
+      "lastSuccessAt": "2026-12-17T11:35:31.451Z",
+      "eventCount": 179,
       "message": null
     }
   ],
@@ -369,19 +369,21 @@
     },
     "2026-12-24": {
       "level": 2,
-      "visitors": 24000,
+      "visitors": 31000,
       "byFacility": {
         "ariake-garden": 1500,
         "ariake-arena": 13500,
-        "toyota-arena-tokyo": 9000
+        "toyota-arena-tokyo": 9000,
+        "tokyo-big-sight": 7000
       }
     },
     "2026-12-25": {
       "level": 2,
-      "visitors": 19500,
+      "visitors": 26500,
       "byFacility": {
         "ariake-garden": 1500,
-        "toyota-arena-tokyo": 18000
+        "toyota-arena-tokyo": 18000,
+        "tokyo-big-sight": 7000
       }
     },
     "2026-12-26": {
@@ -4614,6 +4616,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-big-sight-43db934951f2",
+      "facility": "tokyo-big-sight",
+      "title": "WOODコレクション（モクコレ）2026Plus",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-24",
+          "end": "2026-12-25"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:30 （最終日は1時間前に終了）",
+      "venue": "西1・2ホール",
+      "audience": "mixed",
+      "description": "日本各地の地域材を活用した建材や家具などの木材製品展示商談会",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26025901J.jpeg",
+      "url": "https://www.mokucolle.com/",
+      "visitors": 7000,
+      "firstSeenAt": "2026-12-17T11:35:31.451Z"
+    },
+    {
       "id": "toyota-arena-tokyo-azt8uj4jnh",
       "facility": "toyota-arena-tokyo",
       "title": "≠ME GRAND CONCERT",
@@ -5864,7 +5889,7 @@
         }
       ],
       "times": {
-        "2027-01-30": "開場 15:00 / 開演 16:00"
+        "2027-01-30": "開場 16:00 / 開演 17:00"
       },
       "timeNote": null,
       "venue": null,
