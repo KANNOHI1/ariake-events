@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T10:38:46.044Z",
+  "generatedAt": "2026-12-19T23:49:51.063Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-19T10:38:46.044Z",
-      "lastSuccessAt": "2026-12-19T10:38:46.044Z",
+      "checkedAt": "2026-12-19T23:49:51.063Z",
+      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
       "eventCount": 44,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-19T10:38:46.044Z",
-      "lastSuccessAt": "2026-12-19T10:38:46.044Z",
-      "eventCount": 50,
+      "checkedAt": "2026-12-19T23:49:51.063Z",
+      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "eventCount": 49,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-19T10:38:46.044Z",
-      "lastSuccessAt": "2026-12-19T10:38:46.044Z",
+      "checkedAt": "2026-12-19T23:49:51.063Z",
+      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-19T10:38:46.044Z",
-      "lastSuccessAt": "2026-12-19T10:38:46.044Z",
-      "eventCount": 92,
+      "checkedAt": "2026-12-19T23:49:51.063Z",
+      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "eventCount": 91,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-19T10:38:46.044Z",
-      "lastSuccessAt": "2026-12-19T10:38:46.044Z",
+      "checkedAt": "2026-12-19T23:49:51.063Z",
+      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
       "eventCount": 179,
       "message": null
     }
@@ -66,15 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-18": {
-      "level": 3,
-      "visitors": 42200,
-      "byFacility": {
-        "ariake-arena": 27000,
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 8000
-      }
-    },
     "2026-11-19": {
       "level": 2,
       "visitors": 27000,
@@ -1568,56 +1559,6 @@
       "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBZ1VDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--91b468fc26c43048b542f41221dcbfe2caa6b3ce/%E7%94%BB%E5%83%8F2.jpg",
       "url": "https://www.ldh-liveschedule.jp/sys/high-low-sg-lovehate/?_bdld=3mz9KI.q0j41Pn.1787027531",
       "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5649",
-      "facility": "tokyo-garden-theater",
-      "title": "Da-iCE DAY HALL PHASE 2026 Side B(a-i side)",
-      "performers": "Da-iCE",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-18",
-          "end": "2026-11-18"
-        }
-      ],
-      "times": {
-        "2026-11-18": "開場 17:30 / 開演 18:30"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/1118-Da-iCE_Side-B-scaled.jpg",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5649/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-6neqzg2a5rvu",
-      "facility": "toyota-arena-tokyo",
-      "title": "りそなグループ B.LEAGUE 2026-27 東京サンロッカーズ vs アルバルク東京",
-      "performers": null,
-      "category": "sports",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-18",
-          "end": "2026-11-18"
-        }
-      ],
-      "times": {
-        "2026-11-18": "TIPOFF：19:05"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/b4084a3340514ae5b6bf1aaa79f24df9/261118_SRvsALV.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/6neqzg2a5rvu/",
-      "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
