@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T23:49:51.063Z",
+  "generatedAt": "2026-12-20T10:43:34.937Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-19T23:49:51.063Z",
-      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "checkedAt": "2026-12-20T10:43:34.937Z",
+      "lastSuccessAt": "2026-12-20T10:43:34.937Z",
       "eventCount": 44,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-19T23:49:51.063Z",
-      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "checkedAt": "2026-12-20T10:43:34.937Z",
+      "lastSuccessAt": "2026-12-20T10:43:34.937Z",
       "eventCount": 49,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-19T23:49:51.063Z",
-      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "checkedAt": "2026-12-20T10:43:34.937Z",
+      "lastSuccessAt": "2026-12-20T10:43:34.937Z",
       "eventCount": 28,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-19T23:49:51.063Z",
-      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "checkedAt": "2026-12-20T10:43:34.937Z",
+      "lastSuccessAt": "2026-12-20T10:43:34.937Z",
       "eventCount": 91,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-19T23:49:51.063Z",
-      "lastSuccessAt": "2026-12-19T23:49:51.063Z",
+      "checkedAt": "2026-12-20T10:43:34.937Z",
+      "lastSuccessAt": "2026-12-20T10:43:34.937Z",
       "eventCount": 179,
       "message": null
     }
