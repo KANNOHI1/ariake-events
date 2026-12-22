@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T02:38:08.571Z",
+  "generatedAt": "2026-12-22T12:34:11.106Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-22T02:38:08.571Z",
-      "lastSuccessAt": "2026-12-22T02:38:08.571Z",
-      "eventCount": 46,
+      "checkedAt": "2026-12-22T12:34:11.106Z",
+      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
+      "eventCount": 48,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-22T02:38:08.571Z",
-      "lastSuccessAt": "2026-12-22T02:38:08.571Z",
+      "checkedAt": "2026-12-22T12:34:11.106Z",
+      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
       "eventCount": 49,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-22T02:38:08.571Z",
-      "lastSuccessAt": "2026-12-22T02:38:08.571Z",
+      "checkedAt": "2026-12-22T12:34:11.106Z",
+      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-22T02:38:08.571Z",
-      "lastSuccessAt": "2026-12-22T02:38:08.571Z",
+      "checkedAt": "2026-12-22T12:34:11.106Z",
+      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
       "eventCount": 92,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-22T02:38:08.571Z",
-      "lastSuccessAt": "2026-12-22T02:38:08.571Z",
+      "checkedAt": "2026-12-22T12:34:11.106Z",
+      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
       "eventCount": 181,
       "message": null
     }
@@ -331,18 +331,18 @@
     },
     "2026-12-23": {
       "level": 1,
-      "visitors": 20700,
+      "visitors": 21200,
       "byFacility": {
-        "ariake-garden": 1500,
+        "ariake-garden": 2000,
         "tokyo-garden-theater": 7200,
         "tokyo-big-sight": 12000
       }
     },
     "2026-12-24": {
       "level": 2,
-      "visitors": 31000,
+      "visitors": 31500,
       "byFacility": {
-        "ariake-garden": 1500,
+        "ariake-garden": 2000,
         "ariake-arena": 13500,
         "toyota-arena-tokyo": 9000,
         "tokyo-big-sight": 7000
@@ -350,18 +350,18 @@
     },
     "2026-12-25": {
       "level": 2,
-      "visitors": 26500,
+      "visitors": 27000,
       "byFacility": {
-        "ariake-garden": 1500,
+        "ariake-garden": 2000,
         "toyota-arena-tokyo": 18000,
         "tokyo-big-sight": 7000
       }
     },
     "2026-12-26": {
       "level": 2,
-      "visitors": 29200,
+      "visitors": 29700,
       "byFacility": {
-        "ariake-garden": 500,
+        "ariake-garden": 1000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -369,9 +369,9 @@
     },
     "2026-12-27": {
       "level": 2,
-      "visitors": 29200,
+      "visitors": 29700,
       "byFacility": {
-        "ariake-garden": 500,
+        "ariake-garden": 1000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -379,8 +379,9 @@
     },
     "2026-12-28": {
       "level": 1,
-      "visitors": 16200,
+      "visitors": 16700,
       "byFacility": {
+        "ariake-garden": 500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 9000
       }
@@ -4422,6 +4423,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "ariake-garden-6275",
+      "facility": "ariake-garden",
+      "title": "『aoen LIVE TOUR 2026 ～青のはじまり 47+1～』東京追加公演開催記念 スペシャルイベント",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-23",
+          "end": "2026-12-28"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/aoen_%E6%9C%89%E6%98%8E%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3_%E5%91%8A%E7%9F%A5_%E6%A8%AA_1920x1080_v4-768x432.png",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6275/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-22T12:34:11.106Z"
+    },
+    {
       "id": "tokyo-garden-theater-5784",
       "facility": "tokyo-garden-theater",
       "title": "RINDO LIVE X’mas Special",
@@ -4699,7 +4723,7 @@
       "id": "toyota-arena-tokyo-y-jpfllejd4",
       "facility": "toyota-arena-tokyo",
       "title": "Sammy presents NEW HORIZON FEST 2026",
-      "performers": "4 Limited Sazabys / Age Factory / coldrain / Crystal Lake / Dragon Ash / Earthists. / ENTH / FOMARE / HIKAGE / NOISEMAKER / PassCode / PROMPTS / ROTTENGRAFFTY / Sable Hills / SHADOWS / SHANK / SPARK!!SOUND!!SHOW!! / Survive Said The Prophet / The BONEZ / 粗品 【O.A.】AFTERVOID",
+      "performers": "4 Limited Sazabys / Age Factory / coldrain / Crystal Lake / Dragon Ash / Earthists. / ENTH / FOMARE / HIKAGE / NOISEMAKER / PassCode / PROMPTS / ROTTENGRAFFTY / Sable Hills / SHADOWS / SHANK / SPARK!!SOUND!!SHOW!! / Survive Said The Prophet / 粗品 【O.A.】AFTERVOID",
       "category": "live",
       "status": "scheduled",
       "periods": [
@@ -5304,6 +5328,29 @@
       "url": "https://ariake.shopping-sumitomo-rd.com/event/6354/",
       "visitors": null,
       "firstSeenAt": "2026-12-19T10:38:46.044Z"
+    },
+    {
+      "id": "ariake-garden-6394",
+      "facility": "ariake-garden",
+      "title": "｜POP-UP｜生珍味・かつおたたき販売 「海楽縁・たたき道場」",
+      "performers": null,
+      "category": "shop",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-01-15",
+          "end": "2027-01-24"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%83%A1%E3%82%A4%E3%83%B3%E7%94%BB%E5%83%8F_%E5%A4%A9%E5%B9%B3%E3%83%95%E3%83%BC%E3%82%BA-768x649.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6394/",
+      "visitors": null,
+      "firstSeenAt": "2026-12-22T12:34:11.106Z"
     },
     {
       "id": "toyota-arena-tokyo-jx373vf6m7-5",
