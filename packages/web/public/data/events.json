@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T12:34:11.106Z",
+  "generatedAt": "2026-12-23T01:14:30.736Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-22T12:34:11.106Z",
-      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
+      "checkedAt": "2026-12-23T01:14:30.736Z",
+      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
       "eventCount": 48,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-22T12:34:11.106Z",
-      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
-      "eventCount": 49,
+      "checkedAt": "2026-12-23T01:14:30.736Z",
+      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "eventCount": 48,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-22T12:34:11.106Z",
-      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
+      "checkedAt": "2026-12-23T01:14:30.736Z",
+      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-22T12:34:11.106Z",
-      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
-      "eventCount": 92,
+      "checkedAt": "2026-12-23T01:14:30.736Z",
+      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "eventCount": 91,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-22T12:34:11.106Z",
-      "lastSuccessAt": "2026-12-22T12:34:11.106Z",
+      "checkedAt": "2026-12-23T01:14:30.736Z",
+      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
       "eventCount": 181,
       "message": null
     }
@@ -66,13 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-21": {
-      "level": 1,
-      "visitors": 7200,
-      "byFacility": {
-        "tokyo-garden-theater": 7200
-      }
-    },
     "2026-11-22": {
       "level": 2,
       "visitors": 20700,
@@ -1629,56 +1622,6 @@
       "description": null,
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/11/fitfit_%E6%9C%89%E6%98%8E%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E3%82%BA_HP%E3%83%AD%E3%82%B4-002-768x435.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5478/",
-      "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5770",
-      "facility": "tokyo-garden-theater",
-      "title": "ヒカルフェス 2026",
-      "performers": "ヒカル",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-21",
-          "end": "2026-11-21"
-        }
-      ],
-      "times": {
-        "2026-11-21": "開場 16:00 / 開演 17:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E4%BF%AE%E6%AD%A320261119_HIKARU-FES_%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%93%E3%82%B8%E3%83%A5%E3%82%A2%E3%83%AB_v5_%EF%BC%88%E6%A8%AA%EF%BC%89-2-scaled.png",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5770/",
-      "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-ywsl_ev2q3f",
-      "facility": "toyota-arena-tokyo",
-      "title": "2026 P1Harmony ASIA STAGE [BE UNIQUE] IN JAPAN",
-      "performers": "P1Harmony",
-      "category": "live",
-      "status": "cancelled",
-      "periods": [
-        {
-          "start": "2026-11-21",
-          "end": "2026-11-21"
-        }
-      ],
-      "times": {
-        "2026-11-21": "OPEN 14:00 / START 15:00"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/081cc36705bb4fe7a189e13c53fcb998/P1Harmony_ASIA%20TOUR%20Poster_JP_s%20(1).jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/ywsl_ev2q3f/",
       "visitors": null,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
@@ -4465,7 +4408,7 @@
       "venue": null,
       "audience": null,
       "description": null,
-      "imageUrl": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/1223_RINDO-scaled.png",
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5784/",
       "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
