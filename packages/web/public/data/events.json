@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T01:14:30.736Z",
+  "generatedAt": "2026-12-23T12:10:05.013Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-23T01:14:30.736Z",
-      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "checkedAt": "2026-12-23T12:10:05.013Z",
+      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
       "eventCount": 48,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-23T01:14:30.736Z",
-      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "checkedAt": "2026-12-23T12:10:05.013Z",
+      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
       "eventCount": 48,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-23T01:14:30.736Z",
-      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
-      "eventCount": 29,
+      "checkedAt": "2026-12-23T12:10:05.013Z",
+      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
+      "eventCount": 30,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-23T01:14:30.736Z",
-      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "checkedAt": "2026-12-23T12:10:05.013Z",
+      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
       "eventCount": 91,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-23T01:14:30.736Z",
-      "lastSuccessAt": "2026-12-23T01:14:30.736Z",
+      "checkedAt": "2026-12-23T12:10:05.013Z",
+      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
       "eventCount": 181,
       "message": null
     }
@@ -333,11 +333,10 @@
     },
     "2026-12-24": {
       "level": 2,
-      "visitors": 31500,
+      "visitors": 22500,
       "byFacility": {
         "ariake-garden": 2000,
         "ariake-arena": 13500,
-        "toyota-arena-tokyo": 9000,
         "tokyo-big-sight": 7000
       }
     },
@@ -1004,16 +1003,18 @@
     },
     "2027-04-03": {
       "level": 2,
-      "visitors": 29000,
+      "visitors": 42500,
       "byFacility": {
+        "ariake-arena": 13500,
         "toyota-arena-tokyo": 8000,
         "tokyo-big-sight": 21000
       }
     },
     "2027-04-04": {
-      "level": 1,
-      "visitors": 21000,
+      "level": 2,
+      "visitors": 34500,
       "byFacility": {
+        "ariake-arena": 13500,
         "tokyo-big-sight": 21000
       }
     },
@@ -4467,7 +4468,7 @@
       "title": "≠ME GRAND CONCERT",
       "performers": "≠ME",
       "category": "live",
-      "status": "scheduled",
+      "status": "cancelled",
       "periods": [
         {
           "start": "2026-12-24",
@@ -4483,7 +4484,7 @@
       "description": null,
       "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/b090bb85a96646b297845ac407e3ecca/20261224_%E2%89%A0ME.jpg?w=640&q=75&fm=webp",
       "url": "https://www.toyota-arena-tokyo.jp/events/azt8uj4jnh/",
-      "visitors": 9000,
+      "visitors": null,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
@@ -8752,6 +8753,32 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/gs2pyizwgv9/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-arena-383",
+      "facility": "ariake-arena",
+      "title": "STARTS presents MISIA BIG BAND ORCHESTRA 2027 BEYOND FREEDOM",
+      "performers": "MISIA",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-04-03",
+          "end": "2027-04-04"
+        }
+      ],
+      "times": {
+        "2027-04-03": "開場16:00 / 開演 17:00",
+        "2027-04-04": "開場 15:00 / 開演 16:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBa2dDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--109c45f49340d933d68ad042925da4abd5436987/%E7%94%BB%E5%83%8F1.jpg",
+      "url": "https://misiasp.com/beyondfreedom2027/",
+      "visitors": 13500,
+      "firstSeenAt": "2026-12-23T12:10:05.013Z"
     },
     {
       "id": "toyota-arena-tokyo-l4mp6piu8bz",
