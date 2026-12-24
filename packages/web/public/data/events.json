@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T12:10:05.013Z",
+  "generatedAt": "2026-12-24T01:20:27.881Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-23T12:10:05.013Z",
-      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
+      "checkedAt": "2026-12-24T01:20:27.881Z",
+      "lastSuccessAt": "2026-12-24T01:20:27.881Z",
       "eventCount": 48,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-23T12:10:05.013Z",
-      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
-      "eventCount": 48,
+      "checkedAt": "2026-12-24T01:20:27.881Z",
+      "lastSuccessAt": "2026-12-24T01:20:27.881Z",
+      "eventCount": 47,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-23T12:10:05.013Z",
-      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
+      "checkedAt": "2026-12-24T01:20:27.881Z",
+      "lastSuccessAt": "2026-12-24T01:20:27.881Z",
       "eventCount": 30,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-23T12:10:05.013Z",
-      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
+      "checkedAt": "2026-12-24T01:20:27.881Z",
+      "lastSuccessAt": "2026-12-24T01:20:27.881Z",
       "eventCount": 91,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-23T12:10:05.013Z",
-      "lastSuccessAt": "2026-12-23T12:10:05.013Z",
+      "checkedAt": "2026-12-24T01:20:27.881Z",
+      "lastSuccessAt": "2026-12-24T01:20:27.881Z",
       "eventCount": 181,
       "message": null
     }
@@ -66,14 +66,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-22": {
-      "level": 2,
-      "visitors": 20700,
-      "byFacility": {
-        "ariake-arena": 13500,
-        "tokyo-garden-theater": 7200
-      }
-    },
     "2026-11-23": {
       "level": 2,
       "visitors": 22500,
@@ -1650,31 +1642,6 @@
       "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBaGdDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--25d0045c44db0db25aa1200fd1d6e40e386325f1/no-image-banner.jpg",
       "url": "https://hearts2heartsofficial.jp/",
       "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "tokyo-garden-theater-5525",
-      "facility": "tokyo-garden-theater",
-      "title": "歌ってみたは好きですか？ -Amatsuki Cover Live 2026-",
-      "performers": "天月",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-22",
-          "end": "2026-11-22"
-        }
-      ],
-      "times": {
-        "2026-11-22": "開場 16:00 / 開演 17:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/amatsuki_utattemitaLive_illustlogo_YOKO_240815_w1920px.jpg",
-      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5525/",
-      "visitors": 7200,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
