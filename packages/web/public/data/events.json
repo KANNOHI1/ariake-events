@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T01:13:46.902Z",
+  "generatedAt": "2026-12-25T12:03:46.469Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-25T01:13:46.902Z",
-      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
-      "eventCount": 49,
+      "checkedAt": "2026-12-25T12:03:46.469Z",
+      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
+      "eventCount": 51,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-25T01:13:46.902Z",
-      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "checkedAt": "2026-12-25T12:03:46.469Z",
+      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
       "eventCount": 47,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-25T01:13:46.902Z",
-      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "checkedAt": "2026-12-25T12:03:46.469Z",
+      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-25T01:13:46.902Z",
-      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "checkedAt": "2026-12-25T12:03:46.469Z",
+      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
       "eventCount": 90,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-25T01:13:46.902Z",
-      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
-      "eventCount": 181,
+      "checkedAt": "2026-12-25T12:03:46.469Z",
+      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
+      "eventCount": 183,
       "message": null
     }
   ],
@@ -334,9 +334,9 @@
     },
     "2026-12-26": {
       "level": 2,
-      "visitors": 31200,
+      "visitors": 31700,
       "byFacility": {
-        "ariake-garden": 2500,
+        "ariake-garden": 3000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -344,9 +344,9 @@
     },
     "2026-12-27": {
       "level": 2,
-      "visitors": 29700,
+      "visitors": 31700,
       "byFacility": {
-        "ariake-garden": 1000,
+        "ariake-garden": 3000,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -354,32 +354,35 @@
     },
     "2026-12-28": {
       "level": 1,
-      "visitors": 16700,
+      "visitors": 17200,
       "byFacility": {
-        "ariake-garden": 500,
+        "ariake-garden": 1000,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 9000
       }
     },
     "2026-12-29": {
-      "level": 1,
-      "visitors": 13500,
+      "level": 3,
+      "visitors": 91500,
       "byFacility": {
-        "ariake-arena": 13500
+        "ariake-arena": 13500,
+        "tokyo-big-sight": 78000
       }
     },
     "2026-12-30": {
-      "level": 1,
-      "visitors": 14400,
+      "level": 3,
+      "visitors": 92400,
       "byFacility": {
-        "tokyo-garden-theater": 14400
+        "tokyo-garden-theater": 14400,
+        "tokyo-big-sight": 78000
       }
     },
     "2026-12-31": {
-      "level": 1,
-      "visitors": 13500,
+      "level": 3,
+      "visitors": 91500,
       "byFacility": {
-        "ariake-arena": 13500
+        "ariake-arena": 13500,
+        "tokyo-big-sight": 78000
       }
     },
     "2027-01-01": {
@@ -1133,11 +1136,19 @@
         "toyota-arena-tokyo": 8000
       }
     },
+    "2027-04-27": {
+      "level": 0,
+      "visitors": 5000,
+      "byFacility": {
+        "tokyo-big-sight": 5000
+      }
+    },
     "2027-04-28": {
       "level": 1,
-      "visitors": 8000,
+      "visitors": 13000,
       "byFacility": {
-        "toyota-arena-tokyo": 8000
+        "toyota-arena-tokyo": 8000,
+        "tokyo-big-sight": 5000
       }
     },
     "2027-04-29": {
@@ -4469,6 +4480,29 @@
       "firstSeenAt": "2026-12-25T01:13:46.902Z"
     },
     {
+      "id": "ariake-garden-6142",
+      "facility": "ariake-garden",
+      "title": "ソフトバンクPRイベント",
+      "performers": null,
+      "category": "other",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-26",
+          "end": "2026-12-28"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%80%90POP%E3%80%91%E3%83%AC%E3%82%B7%E3%83%BC%E3%83%88%E6%8A%BD%E9%81%B8%E4%BC%9A_%E6%A8%AA%E2%91%A0%E3%82%A2%E3%83%B3%E3%82%B1%E3%83%BC%E3%83%88%E5%9B%9E%E7%AD%94%E3%81%82%E3%82%8A_page-0001-3-768x543.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6142/",
+      "visitors": 500,
+      "firstSeenAt": "2026-12-25T12:03:46.469Z"
+    },
+    {
       "id": "tokyo-garden-theater-6276",
       "facility": "tokyo-garden-theater",
       "title": "aoen LIVE TOUR 2026～青のはじまり 47+1～ 東京追加公演 “The Blue Hour”",
@@ -4517,6 +4551,29 @@
       "url": "https://www.toyota-arena-tokyo.jp/events/mukk-34xpq2/",
       "visitors": 8000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-garden-6503",
+      "facility": "ariake-garden",
+      "title": "｜リリースイベント｜ROMAN",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-27",
+          "end": "2026-12-27"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/ROMAN-768x512.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6503/",
+      "visitors": 1500,
+      "firstSeenAt": "2026-12-25T12:03:46.469Z"
     },
     {
       "id": "tokyo-garden-theater-5656",
@@ -4642,6 +4699,29 @@
       "url": "https://rapstar-abema.com/",
       "visitors": 13500,
       "firstSeenAt": "2026-12-04T10:36:38.749Z"
+    },
+    {
+      "id": "tokyo-big-sight-564d040cba6a",
+      "facility": "tokyo-big-sight",
+      "title": "コミックマーケット109",
+      "performers": null,
+      "category": "fair",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-29",
+          "end": "2026-12-31"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:30-17:00 （最終日は1時間前に終了）",
+      "venue": "東1-3・7・8ホール、西1-4ホール、南1-4ホール、屋上展示場",
+      "audience": "general",
+      "description": "同人誌展示即売会等",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/25028201J.jpg",
+      "url": "https://www.comiket.co.jp/",
+      "visitors": 78000,
+      "firstSeenAt": "2026-12-25T12:03:46.469Z"
     },
     {
       "id": "tokyo-garden-theater-6031",
@@ -10254,6 +10334,29 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-big-sight-3582ee0857f0",
+      "facility": "tokyo-big-sight",
+      "title": "Startup JAPAN 2027【春】",
+      "performers": null,
+      "category": "expo",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-04-27",
+          "end": "2027-04-28"
+        }
+      ],
+      "times": {},
+      "timeNote": "10:00-17:00",
+      "venue": "西1・2ホール",
+      "audience": "business",
+      "description": "600社が集結する日本最大級のスタートアップ展示会！次の一手が見つかります。",
+      "imageUrl": "https://www.bigsight.jp/visitor/event/img/thumbnail/26031701J.jpg",
+      "url": "https://eight-event.8card.net/lp/startup-japan/?code=sj_venue_bigsight&utm_source=venue&utm_medium=offline&utm_campaign=sj&utm_content=bigsight",
+      "visitors": 5000,
+      "firstSeenAt": "2026-12-25T12:03:46.469Z"
+    },
+    {
       "id": "toyota-arena-tokyo-i0_ygdipn",
       "facility": "toyota-arena-tokyo",
       "title": "りそなグループ B.LEAGUE 2026-27 東京サンロッカーズ vs 宇都宮ブレックス",
@@ -10759,5 +10862,7 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     }
   ],
-  "pendingRemoval": []
+  "pendingRemoval": [
+    "tokyo-big-sight-543b1f7354d0"
+  ]
 }
