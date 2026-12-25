@@ -1,50 +1,49 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T12:18:55.766Z",
+  "generatedAt": "2026-12-25T01:13:46.902Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-24T12:18:55.766Z",
-      "lastSuccessAt": "2026-12-24T12:18:55.766Z",
-      "eventCount": 48,
+      "checkedAt": "2026-12-25T01:13:46.902Z",
+      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "eventCount": 49,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-24T12:18:55.766Z",
-      "lastSuccessAt": "2026-12-24T12:18:55.766Z",
+      "checkedAt": "2026-12-25T01:13:46.902Z",
+      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
       "eventCount": 47,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-24T12:18:55.766Z",
-      "lastSuccessAt": "2026-12-24T12:18:55.766Z",
-      "eventCount": 30,
+      "checkedAt": "2026-12-25T01:13:46.902Z",
+      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-24T12:18:55.766Z",
-      "lastSuccessAt": "2026-12-24T12:18:55.766Z",
-      "eventCount": 91,
+      "checkedAt": "2026-12-25T01:13:46.902Z",
+      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
+      "eventCount": 90,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-24T12:18:55.766Z",
-      "lastSuccessAt": "2026-12-24T12:18:55.766Z",
+      "checkedAt": "2026-12-25T01:13:46.902Z",
+      "lastSuccessAt": "2026-12-25T01:13:46.902Z",
       "eventCount": 181,
       "message": null
     }
   ],
   "holidays": {
-    "2026-11-23": "勤労感謝の日",
     "2027-01-01": "元日",
     "2027-01-11": "成人の日",
     "2027-02-11": "建国記念の日",
@@ -66,14 +65,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-23": {
-      "level": 2,
-      "visitors": 22500,
-      "byFacility": {
-        "ariake-arena": 13500,
-        "toyota-arena-tokyo": 9000
-      }
-    },
     "2026-11-25": {
       "level": 1,
       "visitors": 8000,
@@ -343,9 +334,9 @@
     },
     "2026-12-26": {
       "level": 2,
-      "visitors": 29700,
+      "visitors": 31200,
       "byFacility": {
-        "ariake-garden": 1000,
+        "ariake-garden": 2500,
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000
@@ -1616,57 +1607,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/11/fitfit_%E6%9C%89%E6%98%8E%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E3%82%BA_HP%E3%83%AD%E3%82%B4-002-768x435.jpg",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5478/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "ariake-arena-352",
-      "facility": "ariake-arena",
-      "title": "Hearts2Hearts JAPAN 1st Fan Event “READY！S2U”",
-      "performers": "Hearts2Hearts",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-22",
-          "end": "2026-11-23"
-        }
-      ],
-      "times": {
-        "2026-11-22": "開場 17:00 / 開演 18:00",
-        "2026-11-23": "開場 15:00 / 開演 16:00"
-      },
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://reserve.ariake-arena.tokyo/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsibWVzc2FnZSI6IkJBaHBBaGdDIiwiZXhwIjpudWxsLCJwdXIiOiJibG9iX2lkIn19--25d0045c44db0db25aa1200fd1d6e40e386325f1/no-image-banner.jpg",
-      "url": "https://hearts2heartsofficial.jp/",
-      "visitors": 13500,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-usiaatmeca",
-      "facility": "toyota-arena-tokyo",
-      "title": "ジグザグ 10周年記念禊",
-      "performers": "-真天地開闢集団-ジグザグ",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-23",
-          "end": "2026-11-23"
-        }
-      ],
-      "times": {
-        "2026-11-23": "開場／17:30 開演／18:30"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/8dc2e7be63d34d49b3fe3ea35b8f8a0c/zigzag_As%20(1).jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/usiaatmeca/",
-      "visitors": 9000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
@@ -4504,6 +4444,29 @@
       "url": "https://www.larc-en-ciel.com/",
       "visitors": 13500,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-garden-6471",
+      "facility": "ariake-garden",
+      "title": "｜リリースイベント｜MISS MERCY",
+      "performers": null,
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-26",
+          "end": "2026-12-26"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/MISSMERCY-768x512.jpg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6471/",
+      "visitors": 1500,
+      "firstSeenAt": "2026-12-25T01:13:46.902Z"
     },
     {
       "id": "tokyo-garden-theater-6276",
