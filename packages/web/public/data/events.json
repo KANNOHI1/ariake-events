@@ -1,45 +1,45 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T12:03:46.469Z",
+  "generatedAt": "2026-12-26T01:03:15.902Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-25T12:03:46.469Z",
-      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
-      "eventCount": 51,
+      "checkedAt": "2026-12-26T01:03:15.902Z",
+      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "eventCount": 52,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-25T12:03:46.469Z",
-      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
-      "eventCount": 47,
+      "checkedAt": "2026-12-26T01:03:15.902Z",
+      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "eventCount": 48,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-25T12:03:46.469Z",
-      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
+      "checkedAt": "2026-12-26T01:03:15.902Z",
+      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-25T12:03:46.469Z",
-      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
+      "checkedAt": "2026-12-26T01:03:15.902Z",
+      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
       "eventCount": 90,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-25T12:03:46.469Z",
-      "lastSuccessAt": "2026-12-25T12:03:46.469Z",
-      "eventCount": 183,
+      "checkedAt": "2026-12-26T01:03:15.902Z",
+      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "eventCount": 182,
       "message": null
     }
   ],
@@ -850,12 +850,11 @@
     },
     "2027-03-14": {
       "level": 2,
-      "visitors": 34700,
+      "visitors": 28700,
       "byFacility": {
         "ariake-arena": 13500,
         "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 8000,
-        "tokyo-big-sight": 6000
+        "toyota-arena-tokyo": 8000
       }
     },
     "2027-03-16": {
@@ -1277,6 +1276,13 @@
       "visitors": 9000,
       "byFacility": {
         "toyota-arena-tokyo": 9000
+      }
+    },
+    "2027-06-30": {
+      "level": 1,
+      "visitors": 7200,
+      "byFacility": {
+        "tokyo-garden-theater": 7200
       }
     },
     "2027-07-10": {
@@ -4455,6 +4461,29 @@
       "url": "https://www.larc-en-ciel.com/",
       "visitors": 13500,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "ariake-garden-6482",
+      "facility": "ariake-garden",
+      "title": "｜POP-UP｜正月飾り販売「Petaria flower」",
+      "performers": null,
+      "category": "shop",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2026-12-26",
+          "end": "2026-12-30"
+        }
+      ],
+      "times": {},
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/12/%E3%81%8A%E6%AD%A3%E6%9C%88%E9%A3%BE%E3%82%8A-768x576.jpeg",
+      "url": "https://ariake.shopping-sumitomo-rd.com/event/6482/",
+      "visitors": null,
+      "firstSeenAt": "2026-12-26T01:03:15.902Z"
     },
     {
       "id": "ariake-garden-6471",
@@ -7779,29 +7808,6 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
-      "id": "tokyo-big-sight-543b1f7354d0",
-      "facility": "tokyo-big-sight",
-      "title": "グロース就活DXPO’27【春】",
-      "performers": null,
-      "category": "fair",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2027-03-14",
-          "end": "2027-03-14"
-        }
-      ],
-      "times": {},
-      "timeNote": "10:00-17:00",
-      "venue": "南1ホール",
-      "audience": "general",
-      "description": "29卒・28卒・第二新卒向け「選考直結型」就職合同説明会",
-      "imageUrl": null,
-      "url": "https://growth.dxpo.jp/real/",
-      "visitors": 6000,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
       "id": "toyota-arena-tokyo-rnw6p2gsw4_0",
       "facility": "toyota-arena-tokyo",
       "title": "りそなグループ B.LEAGUE 2026-27 アルバルク東京 vs 川崎ブレイブサンダース",
@@ -10709,6 +10715,31 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-garden-theater-6321",
+      "facility": "tokyo-garden-theater",
+      "title": "モナキ 2ndツアー",
+      "performers": "モナキ",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-06-30",
+          "end": "2027-06-30"
+        }
+      ],
+      "times": {
+        "2027-06-30": "開場 18:00 / 開演 19:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E3%83%A2%E3%83%8A%E3%82%AD2027%E3%82%A2%E3%83%BC%E5%86%99-scaled.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6321/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-26T01:03:15.902Z"
+    },
+    {
       "id": "toyota-arena-tokyo-9m-oncemnux",
       "facility": "toyota-arena-tokyo",
       "title": "THE ENLIGHTENMENT",
@@ -10862,7 +10893,5 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     }
   ],
-  "pendingRemoval": [
-    "tokyo-big-sight-543b1f7354d0"
-  ]
+  "pendingRemoval": []
 }
