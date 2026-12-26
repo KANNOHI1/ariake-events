@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-26T01:03:15.902Z",
+  "generatedAt": "2026-12-26T11:36:00.493Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-26T01:03:15.902Z",
-      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "checkedAt": "2026-12-26T11:36:00.493Z",
+      "lastSuccessAt": "2026-12-26T11:36:00.493Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-26T01:03:15.902Z",
-      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "checkedAt": "2026-12-26T11:36:00.493Z",
+      "lastSuccessAt": "2026-12-26T11:36:00.493Z",
       "eventCount": 48,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-26T01:03:15.902Z",
-      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "checkedAt": "2026-12-26T11:36:00.493Z",
+      "lastSuccessAt": "2026-12-26T11:36:00.493Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-26T01:03:15.902Z",
-      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "checkedAt": "2026-12-26T11:36:00.493Z",
+      "lastSuccessAt": "2026-12-26T11:36:00.493Z",
       "eventCount": 90,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-26T01:03:15.902Z",
-      "lastSuccessAt": "2026-12-26T01:03:15.902Z",
+      "checkedAt": "2026-12-26T11:36:00.493Z",
+      "lastSuccessAt": "2026-12-26T11:36:00.493Z",
       "eventCount": 182,
       "message": null
     }
@@ -5441,7 +5441,7 @@
       "id": "ariake-arena-378",
       "facility": "ariake-arena",
       "title": "乃木坂スター誕生！LIVE アンコール",
-      "performers": "乃木坂46 6期生 / オズワルド ４期生（遠藤さくら、金川紗耶、柴田柚菜、田村真佑、林瑠奈、弓木奈於） ５期生（小川彩、奥田いろは、菅原咲月、冨里奈央、中西アルノ） ※出演者は予告なく変更となる場合がございます。",
+      "performers": "乃木坂46 6期生 / オズワルド ４期生（遠藤さくら、金川紗耶、柴田柚菜、田村真佑、林瑠奈、弓木奈於） ５期生（小川彩、菅原咲月、冨里奈央、中西アルノ）",
       "category": "live",
       "status": "scheduled",
       "periods": [
