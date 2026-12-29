@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T03:36:15.165Z",
+  "generatedAt": "2026-12-29T13:26:42.414Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-29T03:36:15.165Z",
-      "lastSuccessAt": "2026-12-29T03:36:15.165Z",
+      "checkedAt": "2026-12-29T13:26:42.414Z",
+      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-29T03:36:15.165Z",
-      "lastSuccessAt": "2026-12-29T03:36:15.165Z",
-      "eventCount": 49,
+      "checkedAt": "2026-12-29T13:26:42.414Z",
+      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
+      "eventCount": 51,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-29T03:36:15.165Z",
-      "lastSuccessAt": "2026-12-29T03:36:15.165Z",
+      "checkedAt": "2026-12-29T13:26:42.414Z",
+      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-29T03:36:15.165Z",
-      "lastSuccessAt": "2026-12-29T03:36:15.165Z",
+      "checkedAt": "2026-12-29T13:26:42.414Z",
+      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
       "eventCount": 87,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-29T03:36:15.165Z",
-      "lastSuccessAt": "2026-12-29T03:36:15.165Z",
+      "checkedAt": "2026-12-29T13:26:42.414Z",
+      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
       "eventCount": 182,
       "message": null
     }
@@ -684,8 +684,9 @@
     },
     "2027-02-21": {
       "level": 3,
-      "visitors": 81000,
+      "visitors": 88200,
       "byFacility": {
+        "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 9000,
         "tokyo-big-sight": 72000
       }
@@ -880,16 +881,18 @@
     },
     "2027-03-21": {
       "level": 3,
-      "visitors": 62000,
+      "visitors": 69200,
       "byFacility": {
+        "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000,
         "tokyo-big-sight": 54000
       }
     },
     "2027-03-22": {
-      "level": 1,
-      "visitors": 14000,
+      "level": 2,
+      "visitors": 21200,
       "byFacility": {
+        "tokyo-garden-theater": 7200,
         "toyota-arena-tokyo": 8000,
         "tokyo-big-sight": 6000
       }
@@ -6731,6 +6734,31 @@
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
+      "id": "tokyo-garden-theater-6395",
+      "facility": "tokyo-garden-theater",
+      "title": "KYUHYUN ASIA TOUR ‘CONTINUE’ IN TOKYO",
+      "performers": "KYUHYUN",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-02-21",
+          "end": "2027-02-21"
+        }
+      ],
+      "times": {
+        "2027-02-21": "開場 16:00 / 開演 17:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/0221-KYUHYUN%E5%91%8A%E7%9F%A5.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6395/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-29T13:26:42.414Z"
+    },
+    {
       "id": "toyota-arena-tokyo-sfb8941mkb7",
       "facility": "toyota-arena-tokyo",
       "title": "LISANI！TOKYO 2027",
@@ -8257,6 +8285,32 @@
       "url": "https://www.akaboo.jp/event/item/20207630.html",
       "visitors": 48000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
+    },
+    {
+      "id": "tokyo-garden-theater-6384",
+      "facility": "tokyo-garden-theater",
+      "title": "浦島坂田船 Spring Tour 2027 -詠-",
+      "performers": "浦島坂田船(うらたぬき・志麻・となりの坂田。・センラ)",
+      "category": "live",
+      "status": "scheduled",
+      "periods": [
+        {
+          "start": "2027-03-21",
+          "end": "2027-03-22"
+        }
+      ],
+      "times": {
+        "2027-03-21": "開場 16:00 / 開演 17:00",
+        "2027-03-22": "開場 14:00 / 開演 15:00"
+      },
+      "timeNote": null,
+      "venue": null,
+      "audience": null,
+      "description": null,
+      "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/%E5%AE%B9%E9%87%8F%E5%A4%89%E6%9B%B4%E6%B8%88%E3%81%BFusss-sp27-mvlogo_v2-cardon_ol-scaled.jpg",
+      "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/6384/",
+      "visitors": 7200,
+      "firstSeenAt": "2026-12-29T13:26:42.414Z"
     },
     {
       "id": "toyota-arena-tokyo-8u9919le4y9",
