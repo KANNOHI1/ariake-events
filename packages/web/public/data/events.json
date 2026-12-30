@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-29T13:26:42.414Z",
+  "generatedAt": "2026-12-30T01:50:02.639Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2026-12-29T13:26:42.414Z",
-      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
+      "checkedAt": "2026-12-30T01:50:02.639Z",
+      "lastSuccessAt": "2026-12-30T01:50:02.639Z",
       "eventCount": 52,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2026-12-29T13:26:42.414Z",
-      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
+      "checkedAt": "2026-12-30T01:50:02.639Z",
+      "lastSuccessAt": "2026-12-30T01:50:02.639Z",
       "eventCount": 51,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2026-12-29T13:26:42.414Z",
-      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
+      "checkedAt": "2026-12-30T01:50:02.639Z",
+      "lastSuccessAt": "2026-12-30T01:50:02.639Z",
       "eventCount": 29,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2026-12-29T13:26:42.414Z",
-      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
-      "eventCount": 87,
+      "checkedAt": "2026-12-30T01:50:02.639Z",
+      "lastSuccessAt": "2026-12-30T01:50:02.639Z",
+      "eventCount": 86,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2026-12-29T13:26:42.414Z",
-      "lastSuccessAt": "2026-12-29T13:26:42.414Z",
+      "checkedAt": "2026-12-30T01:50:02.639Z",
+      "lastSuccessAt": "2026-12-30T01:50:02.639Z",
       "eventCount": 182,
       "message": null
     }
@@ -65,16 +65,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-11-28": {
-      "level": 2,
-      "visitors": 30200,
-      "byFacility": {
-        "ariake-arena": 13500,
-        "ariake-garden": 500,
-        "tokyo-garden-theater": 7200,
-        "toyota-arena-tokyo": 9000
-      }
-    },
     "2026-11-29": {
       "level": 3,
       "visitors": 62900,
@@ -1661,31 +1651,6 @@
       "imageUrl": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/wp-content/uploads/SHOCKConcert_PosterKV_nyuko0917_ol-1-scaled.jpg",
       "url": "https://www.shopping-sumitomo-rd.com/tokyo_garden_theater/schedule/5807/",
       "visitors": 7200,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "toyota-arena-tokyo-vdrkagf8c3gb",
-      "facility": "toyota-arena-tokyo",
-      "title": "GIFT ～Girls Idol Festival Tokyo～",
-      "performers": "AKB48、OCHA NORMA、CANDY TUNE、きゅるりんってしてみて、超ときめき♡宣伝部、 日向坂46、MORE STAR、モーニング娘。’26、Rain Tree",
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-11-28",
-          "end": "2026-11-28"
-        }
-      ],
-      "times": {
-        "2026-11-28": "開場11:30 開演13:00"
-      },
-      "timeNote": null,
-      "venue": "MAIN ARENA",
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://images.microcms-assets.io/assets/d9e8e9e4ffa445ba916b25a2feba8c76/fdb53bfd52c84d63b9545f7bf248b2b3/20261128-29_GIFT.jpg?w=640&q=75&fm=webp",
-      "url": "https://www.toyota-arena-tokyo.jp/events/vdrkagf8c3gb/",
-      "visitors": 9000,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
