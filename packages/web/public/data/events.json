@@ -1,44 +1,44 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2027-01-01T13:31:16.346Z",
+  "generatedAt": "2027-01-02T01:55:22.496Z",
   "sources": [
     {
       "facility": "ariake-garden",
       "ok": true,
-      "checkedAt": "2027-01-01T13:31:16.346Z",
-      "lastSuccessAt": "2027-01-01T13:31:16.346Z",
-      "eventCount": 45,
+      "checkedAt": "2027-01-02T01:55:22.496Z",
+      "lastSuccessAt": "2027-01-02T01:55:22.496Z",
+      "eventCount": 44,
       "message": null
     },
     {
       "facility": "tokyo-garden-theater",
       "ok": true,
-      "checkedAt": "2027-01-01T13:31:16.346Z",
-      "lastSuccessAt": "2027-01-01T13:31:16.346Z",
+      "checkedAt": "2027-01-02T01:55:22.496Z",
+      "lastSuccessAt": "2027-01-02T01:55:22.496Z",
       "eventCount": 50,
       "message": null
     },
     {
       "facility": "ariake-arena",
       "ok": true,
-      "checkedAt": "2027-01-01T13:31:16.346Z",
-      "lastSuccessAt": "2027-01-01T13:31:16.346Z",
+      "checkedAt": "2027-01-02T01:55:22.496Z",
+      "lastSuccessAt": "2027-01-02T01:55:22.496Z",
       "eventCount": 32,
       "message": null
     },
     {
       "facility": "toyota-arena-tokyo",
       "ok": true,
-      "checkedAt": "2027-01-01T13:31:16.346Z",
-      "lastSuccessAt": "2027-01-01T13:31:16.346Z",
+      "checkedAt": "2027-01-02T01:55:22.496Z",
+      "lastSuccessAt": "2027-01-02T01:55:22.496Z",
       "eventCount": 85,
       "message": null
     },
     {
       "facility": "tokyo-big-sight",
       "ok": true,
-      "checkedAt": "2027-01-01T13:31:16.346Z",
-      "lastSuccessAt": "2027-01-01T13:31:16.346Z",
+      "checkedAt": "2027-01-02T01:55:22.496Z",
+      "lastSuccessAt": "2027-01-02T01:55:22.496Z",
       "eventCount": 181,
       "message": null
     }
@@ -65,13 +65,6 @@
     "2028-01-10": "成人の日"
   },
   "days": {
-    "2026-12-01": {
-      "level": 0,
-      "visitors": 1500,
-      "byFacility": {
-        "ariake-garden": 1500
-      }
-    },
     "2026-12-02": {
       "level": 1,
       "visitors": 34000,
@@ -1483,29 +1476,6 @@
       "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/11/%E2%98%85%E3%80%90%E5%BC%81%E8%AB%962026%E3%80%91%E3%82%B3%E3%83%A9%E3%83%9C%E3%82%AD%E3%83%BC%E3%83%93%E3%82%B8%E3%83%A5%E3%82%A2%E3%83%AB_HP%E7%94%A8-768x432.png",
       "url": "https://ariake.shopping-sumitomo-rd.com/event/5315/",
       "visitors": null,
-      "firstSeenAt": "2026-11-29T11:48:58.026Z"
-    },
-    {
-      "id": "ariake-garden-5781",
-      "facility": "ariake-garden",
-      "title": "Bリーグコラボイベント",
-      "performers": null,
-      "category": "live",
-      "status": "scheduled",
-      "periods": [
-        {
-          "start": "2026-12-01",
-          "end": "2026-12-01"
-        }
-      ],
-      "times": {},
-      "timeNote": null,
-      "venue": null,
-      "audience": null,
-      "description": null,
-      "imageUrl": "https://ariake.shopping-sumitomo-rd.com/wp-content/uploads/2026/11/%E3%80%90%E6%9C%89%E6%98%8E%E3%80%91%E5%91%8A%E7%9F%A5%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%89v2_%E9%81%B8%E6%89%8B%E5%A4%89%E6%9B%B4-768x432.png",
-      "url": "https://ariake.shopping-sumitomo-rd.com/event/5781/",
-      "visitors": 1500,
       "firstSeenAt": "2026-11-29T11:48:58.026Z"
     },
     {
